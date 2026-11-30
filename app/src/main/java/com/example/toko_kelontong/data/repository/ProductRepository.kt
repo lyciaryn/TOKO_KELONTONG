@@ -12,6 +12,7 @@ class ProductRepository(private val api: CatalogApi) {
         config = PagingConfig(
             pageSize = ProductPagingSource.PAGE_SIZE,
             initialLoadSize = ProductPagingSource.PAGE_SIZE,
+            prefetchDistance = PREFETCH_DISTANCE,
             enablePlaceholders = false,
             maxSize = MAX_CACHED_ITEMS,
         ),
@@ -19,6 +20,7 @@ class ProductRepository(private val api: CatalogApi) {
     ).flow
 
     private companion object {
+        const val PREFETCH_DISTANCE = 5
         const val MAX_CACHED_ITEMS = ProductPagingSource.PAGE_SIZE * 5
     }
 }
