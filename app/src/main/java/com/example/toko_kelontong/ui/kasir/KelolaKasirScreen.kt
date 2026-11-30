@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -26,6 +27,7 @@ import com.example.toko_kelontong.ui.components.PillTone
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.SearchField
 import com.example.toko_kelontong.ui.components.SkeletonList
+import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.components.screenContentPadding
@@ -33,7 +35,11 @@ import com.example.toko_kelontong.ui.theme.LarisDimens
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
-fun KelolaKasirScreen(viewModel: KelolaKasirViewModel, onBack: () -> Unit) {
+fun KelolaKasirScreen(
+    viewModel: KelolaKasirViewModel,
+    onBack: () -> Unit,
+    onTambah: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val jumlah = (state.daftar as? UiState.Success)?.data?.size
 
@@ -41,6 +47,7 @@ fun KelolaKasirScreen(viewModel: KelolaKasirViewModel, onBack: () -> Unit) {
         title = "Kelola Kasir",
         subtitle = jumlah?.let { "$it kasir" },
         onBack = onBack,
+        actions = { SquareIconButton(Icons.Outlined.PersonAdd, "Tambah kasir", onTambah) },
     ) {
         SearchField(
             value = state.cari,

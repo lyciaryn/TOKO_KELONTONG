@@ -16,6 +16,9 @@ import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.common.appViewModel
 import com.example.toko_kelontong.ui.kasir.KelolaKasirScreen
 import com.example.toko_kelontong.ui.kasir.KelolaKasirViewModel
+import com.example.toko_kelontong.ui.kasir.TambahKasirScreen
+import com.example.toko_kelontong.ui.kasir.TambahKasirViewModel
+import androidx.compose.runtime.LaunchedEffect
 import com.example.toko_kelontong.ui.profil.GantiPasswordScreen
 import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.ProfilScreen
@@ -51,10 +54,25 @@ fun NavGraphBuilder.accountGraph(
         GantiPasswordScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
     }
 
-    detailScreen(Routes.KELOLA_KASIR) {
+    detailScreen(Routes.KELOLA_KASIR) { entry ->
         if (session().isPemilik) {
             val viewModel = appViewModel { KelolaKasirViewModel(container.kasirRepository) }
-            KelolaKasirScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+
+            // Pesan titipan dari layar Tambah Kasir (lihat TAMBAH_KASIR di bawah).
+            val pesan by entry.savedStateHandle.getStateFlow<String?>(PESAN_KASIR, null)
+                .collectAsStateWithLifecycle()
+            LaunchedEffect(pesan) {
+                pesan?.let {
+                    viewModel.muatUlang(it)
+                    entry.savedStateHandle[PESAN_KASIR] = null
+                }
+            }
+
+            KelolaKasirScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onTambah = { navController.navigate(Routes.TAMBAH_KASIR) },
+            )
         } else {
             ScreenLayout(title = "Kelola Kasir") {
                 EmptyState(
@@ -65,4 +83,24 @@ fun NavGraphBuilder.accountGraph(
             }
         }
     }
+
+    detailScreen(Routes.TAMBAH_KASIR) {
+        if (session().isPemilik) {
+            val viewModel = appViewModel { TambahKasirViewModel(container.kasirRepository) }
+            TambahKasirScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onBerhasil = { nama ->
+                    // Titipkan pesan ke layar sebelumnya (daftar kasir), lalu kembali ke sana.
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        PESAN_KASIR, "$nama berhasil ditambahkan sebagai kasir.",
+                    )
+                    navController.popBackStack()
+                },
+            )
+        }
+    }
 }
+
+/** Kunci untuk menitipkan pesan antar-layar lewat savedStateHandle. */
+private const val PESAN_KASIR = "pesan_kasir"

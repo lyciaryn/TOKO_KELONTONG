@@ -50,6 +50,12 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
         }
     }
 
+    /** Dipanggil saat kembali dari layar lain (mis. setelah kasir baru ditambahkan). */
+    fun muatUlang(pesan: String? = null) {
+        _state.update { it.copy(pesan = pesan) }
+        muat()
+    }
+
     /** Dipanggil setiap ketikan di kolom cari. Pencarian baru dikirim setelah 400 ms tanpa ketikan. */
     fun ubahCari(teks: String) {
         _state.update { it.copy(cari = teks) }

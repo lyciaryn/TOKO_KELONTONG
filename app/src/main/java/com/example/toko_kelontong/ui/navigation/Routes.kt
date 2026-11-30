@@ -11,6 +11,7 @@ object Routes {
     const val ACCOUNT = "account"
 
     const val KELOLA_KASIR = "kelola-kasir"
+    const val TAMBAH_KASIR = "kelola-kasir/tambah"
     const val PROFIL = "profil"
     const val GANTI_PASSWORD = "ganti-password"
 
