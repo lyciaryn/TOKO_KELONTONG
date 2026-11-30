@@ -80,6 +80,8 @@ fun RegisterScreen(
     var nama by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    var noHp by rememberSaveable { mutableStateOf("") }
+    var konfirmasi by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(state.success) { if (state.success) onSuccess() }
 
@@ -104,6 +106,16 @@ fun RegisterScreen(
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
+            value = noHp,
+            onValueChange = { noHp = it },
+            label = { Text("No HP (opsional)") },
+            isError = state.noHpError != null,
+            supportingText = state.noHpError?.let { { Text(it) } },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
             value = password,
             onValueChange = { password = it },
             label = { Text("Password") },
@@ -114,7 +126,18 @@ fun RegisterScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        SubmitButton("Daftar", state.isLoading) { viewModel.register(nama, email, password) }
+        OutlinedTextField(
+            value = konfirmasi,
+            onValueChange = { konfirmasi = it },
+            label = { Text("Konfirmasi password") },
+            isError = state.konfirmasiError != null,
+            supportingText = state.konfirmasiError?.let { { Text(it) } },
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        SubmitButton("Daftar", state.isLoading) { viewModel.register(nama, email, noHp, password, konfirmasi) }
         TextButton(onClick = onBackToLogin) { Text("Sudah punya akun? Masuk") }
     }
 }

@@ -18,10 +18,12 @@ class AuthRepository(
     suspend fun register(
         nama: String,
         email: String,
+        noHp: String,
         password: String,
+        konfirmasi: String,
     ): ApiResult<AuthData> {
         val result = safeApiCall {
-            api.register(RegisterRequest(nama, email, null, password, password))
+            api.register(RegisterRequest(nama, email, noHp.ifBlank { null }, password, konfirmasi))
         }
         return saveIfSuccess(result)
     }

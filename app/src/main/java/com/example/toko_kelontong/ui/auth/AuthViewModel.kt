@@ -17,6 +17,8 @@ data class AuthUiState(
     val namaError: String? = null,
     val emailError: String? = null,
     val passwordError: String? = null,
+    val noHpError: String? = null,
+    val konfirmasiError: String? = null,
     val success: Boolean = false,
 )
 
@@ -37,22 +39,23 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         submit { repository.login(email.trim(), password) }
     }
 
-    fun register(nama: String, email: String, password: String) {
-        val namaError = Validators.required(nama, "Nama")
-        val emailError = Validators.email(email)
-        val passwordError = Validators.password(password)
-        if (namaError != null || emailError != null || passwordError != null) {
-            _state.update {
-                it.copy(
-                    namaError = namaError,
-                    emailError = emailError,
-                    passwordError = passwordError,
-                    errorMessage = null,
-                )
-            }
+    fun register(nama: String, email: String, noHp: String, password: String, konfirmasi: String) {
+        val errorBaru = AuthUiState(
+            namaError = Validators.required(nama, "Nama"),
+            emailError = Validators.email(email),
+            noHpError = Validators.noHp(noHp),
+            passwordError = Validators.password(password),
+            konfirmasiError = Validators.konfirmasiPassword(password, konfirmasi),
+        )
+        val adaError = listOf(
+            errorBaru.namaError, errorBaru.emailError, errorBaru.noHpError,
+            errorBaru.passwordError, errorBaru.konfirmasiError,
+        ).any { it != null }
+        if (adaError) {
+            _state.value = errorBaru
             return
         }
-        submit { repository.register(nama.trim(), email.trim(), password) }
+        submit { repository.register(nama.trim(), email.trim(), noHp.trim(), password, konfirmasi) }
     }
 
     private fun submit(call: suspend () -> ApiResult<*>) {
@@ -61,7 +64,13 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         viewModelScope.launch {
             _state.value = when (val result = call()) {
                 is ApiResult.Success -> AuthUiState(success = true)
-                is ApiResult.Error -> AuthUiState(errorMessage = result.message)
+                is ApiResult.Error -> AuthUiState(
+                    errorMessage = result.message,
+                    namaError = result.fieldErrors["nama"],
+                    emailError = result.fieldErrors["email"],
+                    noHpError = result.fieldErrors["no_hp"],
+                    passwordError = result.fieldErrors["password"],
+                )
             }
         }
     }
