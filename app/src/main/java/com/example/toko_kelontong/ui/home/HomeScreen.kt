@@ -11,7 +11,7 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 fun HomeScreen(session: Session) {
     ScreenLayout(
         title = "Halo, ${session.nama.orEmpty()}",
-        subtitle = "Peran: ${session.peran.orEmpty()}",
+        subtitle = "Peran: ${session.labelPeran}",
     ) {
         EmptyState(
             icon = Icons.Outlined.Dashboard,

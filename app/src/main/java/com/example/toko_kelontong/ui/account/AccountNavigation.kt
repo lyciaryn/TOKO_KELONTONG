@@ -1,5 +1,8 @@
 package com.example.toko_kelontong.ui.account
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -7,7 +10,11 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
+import com.example.toko_kelontong.ui.components.ComingSoonScreen
+import com.example.toko_kelontong.ui.components.EmptyState
+import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.navigation.tabScreen
 import kotlinx.coroutines.launch
 
@@ -23,7 +30,21 @@ fun NavGraphBuilder.accountGraph(
             session = session(),
             themeMode = themeMode,
             onThemeModeChange = container.themeManager::setMode,
+            onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             onLogout = { scope.launch { container.authRepository.logout() } },
         )
+    }
+    detailScreen(Routes.KELOLA_KASIR) {
+        if (session().isPemilik) {
+            ComingSoonScreen(title = "Kelola Kasir", icon = Icons.Outlined.Group)
+        } else {
+            ScreenLayout(title = "Kelola Kasir") {
+                EmptyState(
+                    icon = Icons.Outlined.Lock,
+                    title = "Akses ditolak",
+                    message = "Halaman ini hanya untuk pemilik toko.",
+                )
+            }
+        }
     }
 }

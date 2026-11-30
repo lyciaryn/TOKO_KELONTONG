@@ -19,7 +19,12 @@ data class Session(
     val email: String? = null,
 ) {
     val isLoggedIn: Boolean get() = !token.isNullOrBlank()
-    val isPemilik: Boolean get() = peran.equals("pemilik", ignoreCase = true)
+    val isPemilik: Boolean get() = peran == "pemilik"
+    val isKasir: Boolean get() = peran == "kasir"
+
+    /** Peran untuk ditampilkan di layar, mis. "pemilik" -> "Pemilik". */
+    val labelPeran: String
+        get() = peran?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() } ?: "-"
 }
 
 /**

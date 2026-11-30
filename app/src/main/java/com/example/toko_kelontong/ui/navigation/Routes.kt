@@ -10,5 +10,7 @@ object Routes {
     const val HISTORY = "history"
     const val ACCOUNT = "account"
 
+    const val KELOLA_KASIR = "kelola-kasir"
+
     val Auth = setOf(LOGIN, REGISTER)
 }
