@@ -53,6 +53,15 @@ class SessionManager(context: Context) {
         }
     }
 
+    /** Perbarui nama/email/peran di sesi tanpa mengganti token. */
+    suspend fun perbaruiPengguna(pengguna: Pengguna) {
+        store.edit { prefs ->
+            prefs[KEY_PERAN] = pengguna.peran
+            prefs[KEY_NAMA] = pengguna.nama
+            prefs[KEY_EMAIL] = pengguna.email
+        }
+    }
+
     suspend fun clear() {
         store.edit { it.clear() }
     }
