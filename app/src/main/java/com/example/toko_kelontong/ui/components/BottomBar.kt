@@ -38,10 +38,10 @@ import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 private val BarHeight = 70.dp
-private val BarBottomMargin = 10.dp
-private val BarClearance = 32.dp
+private val BarBottomMargin = 2.dp
+private val BarClearance = 28.dp
 private val PrimaryButtonSize = 54.dp
-private val PrimaryButtonLift = 24.dp
+private val PrimaryButtonLift = 14.dp
 private val IconSlotWidth = 46.dp
 private val IconSlotHeight = 30.dp
 
@@ -142,7 +142,7 @@ private fun PrimaryTabIcon(icon: ImageVector, selected: Boolean) {
     val shape = MaterialTheme.shapes.large
     Box(
         modifier = Modifier
-            .offset(y = -(PrimaryButtonSize - IconSlotHeight + PrimaryButtonLift) / 2)
+            .offset(y = -PrimaryButtonLift)
             .requiredSize(PrimaryButtonSize)
             .softShadow(shape, Elevation.Primary)
             .background(colors.primary, shape)

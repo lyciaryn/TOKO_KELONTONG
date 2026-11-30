@@ -44,7 +44,7 @@ class ProductPagingSource(
     private fun failure(message: String) = LoadResult.Error<Int, Product>(ApiException(message))
 
     companion object {
-        const val PAGE_SIZE = 20
+        const val PAGE_SIZE = 5
         private const val FIRST_PAGE = 1
     }
 }
