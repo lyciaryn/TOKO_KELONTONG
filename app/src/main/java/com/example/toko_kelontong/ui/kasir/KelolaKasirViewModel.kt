@@ -45,6 +45,8 @@ data class KelolaKasirUiState(
     val sedangDiproses: Set<Int> = emptySet(),
     /** Pesan singkat hasil aksi terakhir, mis. "Kasir dinonaktifkan." */
     val pesan: String? = null,
+    /** Kasir yang sedang dibuka di lembar aksi bawah (bottom sheet). */
+    val kasirDipilih: Kasir? = null,
     val dialog: DialogKasir? = null,
     val dialogMenyimpan: Boolean = false,
     /** Pesan error umum di dalam dialog, mis. kasir tidak bisa dihapus karena sudah bertransaksi. */
@@ -96,7 +98,9 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
 
     fun ubahStatus(kasir: Kasir, aktif: Boolean) {
         if (kasir.idPengguna in _state.value.sedangDiproses) return
-        _state.update { it.copy(sedangDiproses = it.sedangDiproses + kasir.idPengguna, pesan = null) }
+        _state.update {
+            it.copy(kasirDipilih = null, sedangDiproses = it.sedangDiproses + kasir.idPengguna, pesan = null)
+        }
 
         viewModelScope.launch {
             when (val result = repository.ubahStatus(kasir.idPengguna, aktif)) {
@@ -111,6 +115,12 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
         }
     }
 
+    // ---------- Lembar aksi bawah ----------
+
+    fun pilihKasir(kasir: Kasir) = _state.update { it.copy(kasirDipilih = kasir, pesan = null) }
+
+    fun tutupLembar() = _state.update { it.copy(kasirDipilih = null) }
+
     // ---------- Dialog: buka, isi, tutup ----------
 
     fun bukaUbah(kasir: Kasir) = bukaDialog(DialogKasir.Ubah(kasir))
@@ -118,7 +128,8 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
     fun bukaHapus(kasir: Kasir) = bukaDialog(DialogKasir.Hapus(kasir))
 
     private fun bukaDialog(dialog: DialogKasir) = _state.update {
-        it.copy(dialog = dialog, dialogError = null, pesan = null)
+        // Lembar aksi ditutup dulu, lalu dialog yang dipilih dibuka.
+        it.copy(kasirDipilih = null, dialog = dialog, dialogError = null, pesan = null)
     }
 
     fun tutupDialog() = _state.update {

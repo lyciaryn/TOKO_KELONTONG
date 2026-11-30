@@ -1,16 +1,12 @@
 package com.example.toko_kelontong.ui.profil
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.toko_kelontong.ui.components.LarisTextField
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
@@ -58,23 +54,18 @@ fun GantiPasswordScreen(viewModel: GantiPasswordViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Satu kolom password. Dipakai 3 kali supaya kodenya tidak diulang. */
+/** Satu kolom password: memakai LarisTextField dengan tombol mata. */
 @Composable
 private fun KolomPassword(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
     error: String?,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
+) = LarisTextField(
+    label = label,
+    value = value,
+    onValueChange = onValueChange,
+    error = error,
+    keyboardType = KeyboardType.Password,
+    isPassword = true,
+)

@@ -1,18 +1,13 @@
 package com.example.toko_kelontong.ui.kasir
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.toko_kelontong.ui.components.LarisTextField
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
@@ -32,10 +27,10 @@ fun TambahKasirScreen(
 
     ScreenLayout(title = "Tambah Kasir", subtitle = "Kasir login dengan email & password ini", onBack = onBack) {
         ScreenScrollColumn {
-            Kolom("Nama", state.nama, viewModel::ubahNama, state.namaError)
-            Kolom("Email", state.email, viewModel::ubahEmail, state.emailError, KeyboardType.Email)
-            Kolom("No HP (opsional)", state.noHp, viewModel::ubahNoHp, state.noHpError, KeyboardType.Phone)
-            Kolom("Password", state.password, viewModel::ubahPassword, state.passwordError, KeyboardType.Password, rahasia = true)
+            Kolom("Nama", state.nama, viewModel::ubahNama, state.namaError, placeholder = "mis. Dimas Prasetyo")
+            Kolom("Email", state.email, viewModel::ubahEmail, state.emailError, KeyboardType.Email, placeholder = "kasir@toko.id")
+            Kolom("No HP (opsional)", state.noHp, viewModel::ubahNoHp, state.noHpError, KeyboardType.Phone, placeholder = "08xxxxxxxxxx")
+            Kolom("Password", state.password, viewModel::ubahPassword, state.passwordError, KeyboardType.Password, rahasia = true, placeholder = "Minimal 8 karakter")
             Kolom(
                 "Konfirmasi password", state.konfirmasi, viewModel::ubahKonfirmasi, state.konfirmasiError,
                 KeyboardType.Password, rahasia = true,
@@ -50,7 +45,7 @@ fun TambahKasirScreen(
     }
 }
 
-/** Satu kolom isian. `rahasia = true` menyembunyikan teks (untuk password). */
+/** Satu kolom isian: LarisTextField, label di atas. `rahasia = true` untuk password. */
 @Composable
 private fun Kolom(
     label: String,
@@ -59,16 +54,13 @@ private fun Kolom(
     error: String?,
     keyboardType: KeyboardType = KeyboardType.Text,
     rahasia: Boolean = false,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        visualTransformation = if (rahasia) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
+    placeholder: String? = null,
+) = LarisTextField(
+    label = label,
+    value = value,
+    onValueChange = onValueChange,
+    error = error,
+    keyboardType = keyboardType,
+    isPassword = rahasia,
+    placeholder = placeholder,
+)
