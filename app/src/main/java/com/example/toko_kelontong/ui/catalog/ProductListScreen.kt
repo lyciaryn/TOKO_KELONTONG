@@ -1,0 +1,195 @@
+package com.example.toko_kelontong.ui.catalog
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
+import com.example.toko_kelontong.data.model.CategoryList
+import com.example.toko_kelontong.data.model.Product
+import com.example.toko_kelontong.data.repository.ProductFilter
+import com.example.toko_kelontong.ui.common.UiState
+import com.example.toko_kelontong.ui.components.EmptyState
+import com.example.toko_kelontong.ui.components.ErrorState
+import com.example.toko_kelontong.ui.components.FilterChipRow
+import com.example.toko_kelontong.ui.components.FilterOption
+import com.example.toko_kelontong.ui.components.ScreenLayout
+import com.example.toko_kelontong.ui.components.SearchField
+import com.example.toko_kelontong.ui.components.SkeletonChipRow
+import com.example.toko_kelontong.ui.components.SkeletonList
+import com.example.toko_kelontong.ui.components.SquareIconButton
+import com.example.toko_kelontong.ui.components.screenContentPadding
+import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisTheme
+
+@Composable
+fun ProductListScreen(
+    productViewModel: ProductViewModel,
+    categoryViewModel: CategoryViewModel,
+    onOpenCategories: () -> Unit,
+) {
+    val filter by productViewModel.filter.collectAsStateWithLifecycle()
+    val categoryState by categoryViewModel.categories.collectAsStateWithLifecycle()
+    val products = productViewModel.products.collectAsLazyPagingItems()
+    val overview = (categoryState as? UiState.Success)?.data
+
+    ScreenLayout(
+        title = "Produk",
+        subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
+        isSubtitleLoading = categoryState is UiState.Loading,
+        actions = {
+            SquareIconButton(Icons.Outlined.Category, "Daftar kategori", onOpenCategories)
+        },
+    ) {
+        SearchField(
+            value = filter.search,
+            onValueChange = productViewModel::onSearchChange,
+            placeholder = "Cari nama produk atau barcode",
+            modifier = Modifier.padding(horizontal = LarisDimens.screenPadding),
+        )
+        if (categoryState is UiState.Loading) {
+            SkeletonChipRow(Modifier.padding(top = LarisDimens.sectionSpacing))
+        }
+        if (overview != null) {
+            FilterChipRow(
+                options = overview.toFilterOptions(),
+                selectedId = filter.categoryId,
+                onSelect = productViewModel::onCategoryChange,
+                modifier = Modifier.padding(top = LarisDimens.sectionSpacing),
+            )
+        }
+        ProductResults(
+            products = products,
+            filter = filter,
+            onRefresh = {
+                products.refresh()
+                categoryViewModel.load()
+            },
+            modifier = Modifier
+                .weight(1f)
+                .padding(top = LarisDimens.itemSpacing),
+        )
+    }
+}
+
+private fun CategoryList.toFilterOptions(): List<FilterOption> =
+    listOf(FilterOption(null, "Semua", totalProduk)) +
+        data.map { FilterOption(it.id, it.nama, it.jumlahProduk) }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProductResults(
+    products: LazyPagingItems<Product>,
+    filter: ProductFilter,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val refresh = products.loadState.refresh
+    val isEmpty = products.itemCount == 0
+
+    PullToRefreshBox(
+        isRefreshing = !isEmpty && refresh is LoadState.Loading,
+        onRefresh = onRefresh,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        when {
+            refresh is LoadState.Error -> ErrorState(refresh.error.message.orEmpty(), onRefresh)
+            !isEmpty -> ProductLazyList(products, filter.search)
+            refresh is LoadState.NotLoading && products.loadState.append.endOfPaginationReached ->
+                EmptyProducts(filter)
+            else -> SkeletonList()
+        }
+    }
+}
+
+@Composable
+private fun EmptyProducts(filter: ProductFilter) {
+    if (filter.search.isNotBlank()) {
+        EmptyState(
+            icon = Icons.Outlined.SearchOff,
+            title = "Tidak ada “${filter.search.trim()}”",
+            message = "Periksa ejaan atau coba kata kunci lain.",
+        )
+    } else {
+        EmptyState(
+            icon = Icons.Outlined.Inventory2,
+            title = if (filter.categoryId == null) "Belum ada produk" else "Kategori ini masih kosong",
+            message = "Produk yang ditambahkan akan tampil di sini.",
+        )
+    }
+}
+
+@Composable
+private fun ProductLazyList(products: LazyPagingItems<Product>, searchTerm: String) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = screenContentPadding(),
+        verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+    ) {
+        val prepend = products.loadState.prepend
+        if (prepend is LoadState.Loading || prepend is LoadState.Error) {
+            item(key = "prepend", contentType = "status") { PageStatus(prepend, products::retry) }
+        }
+        items(
+            count = products.itemCount,
+            key = products.itemKey { it.id },
+            contentType = products.itemContentType { "product" },
+        ) { index ->
+            products[index]?.let { ProductRow(it, searchTerm) }
+        }
+        item(key = "append", contentType = "status") {
+            PageStatus(products.loadState.append, products::retry) {
+                Text(
+                    "Semua produk sudah ditampilkan",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LarisTheme.colors.ink3,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PageStatus(
+    state: LoadState,
+    onRetry: () -> Unit,
+    endContent: @Composable () -> Unit = {},
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            state is LoadState.Loading -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            state is LoadState.Error -> TextButton(onClick = onRetry) {
+                Text("Gagal memuat. Coba lagi")
+            }
+            state.endOfPaginationReached -> endContent()
+        }
+    }
+}

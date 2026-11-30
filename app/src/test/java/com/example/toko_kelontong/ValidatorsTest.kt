@@ -15,7 +15,7 @@ class ValidatorsTest {
 
     @Test
     fun password_minimumLength() {
-        assertNotNull(Validators.password("12345"))
-        assertNull(Validators.password("123456"))
+        assertNotNull(Validators.password("1234567"))
+        assertNull(Validators.password("12345678"))
     }
 }
