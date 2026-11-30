@@ -1,0 +1,30 @@
+package com.example.toko_kelontong.data.model
+
+import com.google.gson.annotations.SerializedName
+
+data class Transaction(
+    @SerializedName("id_transaksi") val id: Int = 0,
+    @SerializedName("no_transaksi") val nomor: String = "",
+    val waktu: String = "",
+    val total: Double = 0.0,
+    @SerializedName("metode_bayar") val metodeBayar: String = "tunai",
+    @SerializedName("uang_diterima") val uangDiterima: Double = 0.0,
+    val kembalian: Double = 0.0,
+    val items: List<TransactionItem> = emptyList(),
+)
+
+data class TransactionItem(
+    @SerializedName("id_produk") val productId: Int = 0,
+    @SerializedName("nama_produk") val namaProduk: String? = null,
+    val qty: Double = 0.0,
+    @SerializedName("harga_jual") val hargaSatuan: Double = 0.0,
+    val subtotal: Double = 0.0,
+)
+
+data class TransactionRequest(
+    @SerializedName("id_permintaan") val idPermintaan: String,
+    @SerializedName("metode_bayar") val metodeBayar: String,
+    @SerializedName("uang_diterima") val uangDiterima: Double? = null,
+    @SerializedName("dana_dikonfirmasi") val danaDikonfirmasi: Boolean? = null,
+    val catatan: String? = null,
+)

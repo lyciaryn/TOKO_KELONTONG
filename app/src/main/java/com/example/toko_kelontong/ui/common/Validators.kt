@@ -20,5 +20,5 @@ object Validators {
         else -> null
     }
 
-    private const val MIN_PASSWORD = 6
+    private const val MIN_PASSWORD = 8
 }

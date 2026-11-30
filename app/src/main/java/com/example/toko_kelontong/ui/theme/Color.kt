@@ -1,0 +1,79 @@
+package com.example.toko_kelontong.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+private val Ink = Color(0xFF212121)
+private val Paper = Color(0xFFF6F5FA)
+private val Mist = Color(0xFFD8DFE9)
+private val Sage = Color(0xFFCFDECA)
+private val Lime = Color(0xFFEFF0A3)
+
+@Immutable
+data class LarisColors(
+    val paper: Color,
+    val card: Color,
+    val ink: Color,
+    val ink2: Color,
+    val ink3: Color,
+    val line: Color,
+    val track: Color,
+    val primary: Color,
+    val primaryIcon: Color,
+    val danger: Color,
+    val dangerSoft: Color,
+    val skeletonBase: Color,
+    val skeletonHighlight: Color,
+    val shadowStrength: Float,
+    val accent: Color = Lime,
+    val onAccent: Color = Ink,
+    val sage: Color = Sage,
+    val onSage: Color = Color(0xFF46623F),
+    val mist: Color = Mist,
+    val onLime: Color = Color(0xFF5E5C10),
+    val tones: List<Color> = listOf(
+        Sage,
+        Mist,
+        Lime,
+        Color(0xFFE3EBDF),
+        Color(0xFFE7EBF2),
+        Color(0xFFF5F6D0),
+    ),
+)
+
+val LightLarisColors = LarisColors(
+    paper = Paper,
+    card = Color.White,
+    ink = Ink,
+    ink2 = Color(0xFF595B63),
+    ink3 = Color(0xFF9799A3),
+    line = Color(0xFFE6E6EE),
+    track = Color(0xFFEAEBF1),
+    primary = Ink,
+    primaryIcon = Lime,
+    danger = Color(0xFFB3443A),
+    dangerSoft = Color(0xFFF7E3E0),
+    skeletonBase = Color(0xFFE3E3EB),
+    skeletonHighlight = Color(0xFFEFEFF4),
+    shadowStrength = 1f,
+)
+
+val DarkLarisColors = LarisColors(
+    paper = Color(0xFF18181A),
+    card = Color(0xFF232326),
+    ink = Paper,
+    ink2 = Color(0xFFB5B7C0),
+    ink3 = Color(0xFF7F818B),
+    line = Color(0xFF323238),
+    track = Color(0xFF2C2C31),
+    primary = Paper,
+    primaryIcon = Ink,
+    danger = Color(0xFFEE958B),
+    dangerSoft = Color(0xFF3A2624),
+    skeletonBase = Color(0xFF242428),
+    skeletonHighlight = Color(0xFF303035),
+    shadowStrength = 3f,
+)
+
+val LocalLarisColors = staticCompositionLocalOf { LightLarisColors }
