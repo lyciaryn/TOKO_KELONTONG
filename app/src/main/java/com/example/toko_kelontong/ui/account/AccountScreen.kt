@@ -22,6 +22,7 @@ fun AccountScreen(
     session: Session,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onOpenProfil: () -> Unit,
     onOpenKelolaKasir: () -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -38,6 +39,9 @@ fun AccountScreen(
                 }
             }
             ThemeSelector(selected = themeMode, onSelect = onThemeModeChange)
+            OutlinedButton(onClick = onOpenProfil, modifier = Modifier.fillMaxWidth()) {
+                Text("Ubah Profil")
+            }
             if (session.isPemilik) {
                 OutlinedButton(onClick = onOpenKelolaKasir, modifier = Modifier.fillMaxWidth()) {
                     Text("Kelola Kasir")
