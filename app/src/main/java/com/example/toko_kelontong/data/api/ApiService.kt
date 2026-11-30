@@ -4,14 +4,17 @@ import com.example.toko_kelontong.data.model.ApiResponse
 import com.example.toko_kelontong.data.model.AuthData
 import com.example.toko_kelontong.data.model.Category
 import com.example.toko_kelontong.data.model.CategoryRequest
+import com.example.toko_kelontong.data.model.GantiPasswordRequest
 import com.example.toko_kelontong.data.model.ImportResult
 import com.example.toko_kelontong.data.model.LoginRequest
+import com.example.toko_kelontong.data.model.Pengguna
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.model.ProductRequest
 import com.example.toko_kelontong.data.model.RegisterRequest
 import com.example.toko_kelontong.data.model.ReportSummary
 import com.example.toko_kelontong.data.model.Transaction
 import com.example.toko_kelontong.data.model.TransactionRequest
+import com.example.toko_kelontong.data.model.UbahProfilRequest
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -19,6 +22,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
@@ -32,14 +36,23 @@ import retrofit2.http.Streaming
 interface ApiService {
 
     // ----- Auth -----
-    @POST("register")
+    @POST("auth/register")
     suspend fun register(@Body body: RegisterRequest): Response<ApiResponse<AuthData>>
 
-    @POST("login")
+    @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): Response<ApiResponse<AuthData>>
 
-    @POST("logout")
+    @POST("auth/logout")
     suspend fun logout(): Response<ApiResponse<Unit>>
+
+    @GET("auth/me")
+    suspend fun me(): Response<ApiResponse<Pengguna>>
+
+    @PATCH("auth/profil")
+    suspend fun ubahProfil(@Body body: UbahProfilRequest): Response<ApiResponse<Pengguna>>
+
+    @PUT("auth/password")
+    suspend fun gantiPassword(@Body body: GantiPasswordRequest): Response<ApiResponse<Unit>>
 
     // ----- Kategori -----
     @GET("categories")

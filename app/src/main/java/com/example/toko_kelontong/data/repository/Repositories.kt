@@ -28,7 +28,7 @@ class AuthRepository(
         password: String,
     ): ApiResult<AuthData> {
         val result = safeApiCall {
-            api.register(RegisterRequest(nama, email, password, password))
+            api.register(RegisterRequest(nama, email, null, password, password))
         }
         return saveIfSuccess(result)
     }
@@ -43,7 +43,7 @@ class AuthRepository(
         if (result is ApiResult.Success) {
             val data = result.data
                 ?: return ApiResult.Error("Respons server tidak berisi data login.")
-            session.save(data.token, data.user)
+            session.save(data.token, data.pengguna)
         }
         return result
     }

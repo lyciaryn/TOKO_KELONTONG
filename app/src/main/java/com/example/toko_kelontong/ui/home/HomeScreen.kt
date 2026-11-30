@@ -37,7 +37,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Halo, ${session.nama ?: "-"}", style = MaterialTheme.typography.titleLarge)
-            Text("Peran: ${session.role ?: "-"}")
+            Text("Peran: ${session.peran ?: "-"}")
 
             Button(onClick = onOpenProducts, modifier = Modifier.fillMaxWidth()) {
                 Text("Daftar Produk")

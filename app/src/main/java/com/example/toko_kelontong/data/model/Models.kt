@@ -2,42 +2,55 @@ package com.example.toko_kelontong.data.model
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Format respons seragam dari server (PRD C6/C10): {success, message, data}.
- */
+/** Format respons seragam dari API: {message, data}, plus "errors" untuk error validasi 422. */
 data class ApiResponse<T>(
-    val success: Boolean = false,
     val message: String? = null,
     val data: T? = null,
+    val errors: Map<String, List<String>>? = null,
 )
 
 // ---------- Auth ----------
 
-data class User(
-    val id: Int = 0,
+data class Pengguna(
+    @SerializedName("id_pengguna") val idPengguna: Int = 0,
     val nama: String = "",
     val email: String = "",
-    val role: String = "",
+    @SerializedName("no_hp") val noHp: String? = null,
+    val peran: String = "",
+    val status: String = "aktif",
 ) {
-    /** Sesuaikan string role dengan yang dikirim backend. */
-    val isOwner: Boolean get() = role.equals("pemilik", ignoreCase = true)
+    val isPemilik: Boolean get() = peran == "pemilik"
 }
 
 data class AuthData(
     val token: String = "",
-    val user: User = User(),
+    @SerializedName("token_type") val tokenType: String = "Bearer",
+    val pengguna: Pengguna = Pengguna(),
 )
 
 data class LoginRequest(
     val email: String,
     val password: String,
+    @SerializedName("nama_perangkat") val namaPerangkat: String = "Aplikasi Android",
 )
 
 data class RegisterRequest(
     val nama: String,
     val email: String,
+    @SerializedName("no_hp") val noHp: String?,
     val password: String,
     @SerializedName("password_confirmation") val passwordConfirmation: String,
+)
+
+data class UbahProfilRequest(
+    val nama: String,
+    @SerializedName("no_hp") val noHp: String?,
+)
+
+data class GantiPasswordRequest(
+    @SerializedName("password_lama") val passwordLama: String,
+    @SerializedName("password_baru") val passwordBaru: String,
+    @SerializedName("password_baru_confirmation") val passwordBaruConfirmation: String,
 )
 
 // ---------- Kategori & Produk ----------

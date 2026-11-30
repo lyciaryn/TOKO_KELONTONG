@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.toko_kelontong.data.model.User
+import com.example.toko_kelontong.data.model.Pengguna
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -14,12 +14,12 @@ private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataS
 
 data class Session(
     val token: String? = null,
-    val role: String? = null,
+    val peran: String? = null,
     val nama: String? = null,
     val email: String? = null,
 ) {
     val isLoggedIn: Boolean get() = !token.isNullOrBlank()
-    val isOwner: Boolean get() = role.equals("pemilik", ignoreCase = true)
+    val isPemilik: Boolean get() = peran.equals("pemilik", ignoreCase = true)
 }
 
 /**
@@ -33,18 +33,18 @@ class SessionManager(context: Context) {
     val session: Flow<Session> = store.data.map { prefs ->
         Session(
             token = prefs[KEY_TOKEN],
-            role = prefs[KEY_ROLE],
+            peran = prefs[KEY_PERAN],
             nama = prefs[KEY_NAMA],
             email = prefs[KEY_EMAIL],
         )
     }
 
-    suspend fun save(token: String, user: User) {
+    suspend fun save(token: String, pengguna: Pengguna) {
         store.edit { prefs ->
             prefs[KEY_TOKEN] = token
-            prefs[KEY_ROLE] = user.role
-            prefs[KEY_NAMA] = user.nama
-            prefs[KEY_EMAIL] = user.email
+            prefs[KEY_PERAN] = pengguna.peran
+            prefs[KEY_NAMA] = pengguna.nama
+            prefs[KEY_EMAIL] = pengguna.email
         }
     }
 
@@ -54,7 +54,7 @@ class SessionManager(context: Context) {
 
     private companion object {
         val KEY_TOKEN = stringPreferencesKey("token")
-        val KEY_ROLE = stringPreferencesKey("role")
+        val KEY_PERAN = stringPreferencesKey("peran")
         val KEY_NAMA = stringPreferencesKey("nama")
         val KEY_EMAIL = stringPreferencesKey("email")
     }
