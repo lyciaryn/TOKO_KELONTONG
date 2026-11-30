@@ -18,6 +18,7 @@ import com.example.toko_kelontong.ui.account.accountGraph
 import com.example.toko_kelontong.ui.auth.authGraph
 import com.example.toko_kelontong.ui.cashier.cashierGraph
 import com.example.toko_kelontong.ui.catalog.catalogGraph
+import com.example.toko_kelontong.ui.common.MintaIzinJaringanLokal
 import com.example.toko_kelontong.ui.components.LoadingView
 import com.example.toko_kelontong.ui.history.historyGraph
 import com.example.toko_kelontong.ui.home.homeGraph
@@ -52,6 +53,8 @@ fun TokoApp(container: AppContainer) {
                 }
             }
     }
+
+    MintaIzinJaringanLokal()
 
     Surface(Modifier.fillMaxSize()) {
         NavHost(

@@ -36,6 +36,7 @@ fun LoginScreen(
     viewModel: AuthViewModel,
     onSuccess: () -> Unit,
     onGoToRegister: () -> Unit,
+    alasanKeluar: String? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var email by rememberSaveable { mutableStateOf("") }
@@ -43,7 +44,8 @@ fun LoginScreen(
 
     LaunchedEffect(state.success) { if (state.success) onSuccess() }
 
-    AuthScaffold(title = "Masuk", errorMessage = state.errorMessage) {
+    // Error dari percobaan login lebih penting; kalau belum ada, tampilkan alasan sesi berakhir.
+    AuthScaffold(title = "Masuk", errorMessage = state.errorMessage ?: alasanKeluar) {
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },

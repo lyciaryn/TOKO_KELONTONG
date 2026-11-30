@@ -27,8 +27,11 @@ class AuthInterceptor(private val sessionManager: SessionManager) : Interceptor 
         val response = chain.proceed(request)
 
         if (response.code == 401 && !token.isNullOrBlank()) {
-            runBlocking { sessionManager.clear() }
+            runBlocking { sessionManager.akhiriSesi(PESAN_SESI_BERAKHIR) }
         }
         return response
     }
 }
+
+private const val PESAN_SESI_BERAKHIR =
+    "Sesi kamu sudah berakhir (akun dinonaktifkan atau password diganti). Silakan login kembali."

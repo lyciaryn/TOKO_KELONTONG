@@ -1,5 +1,7 @@
 package com.example.toko_kelontong.ui.auth
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -13,9 +15,11 @@ fun NavGraphBuilder.authGraph(container: AppContainer, navController: NavHostCon
 
     composable(Routes.LOGIN) {
         val viewModel = appViewModel { AuthViewModel(container.authRepository) }
+        val session by container.sessionManager.session.collectAsStateWithLifecycle(initialValue = null)
         AuthTheme {
             LoginScreen(
                 viewModel = viewModel,
+                alasanKeluar = session?.alasanKeluar,
                 onSuccess = openHome,
                 onGoToRegister = { navController.navigate(Routes.REGISTER) },
             )
