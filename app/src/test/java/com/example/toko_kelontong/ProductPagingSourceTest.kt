@@ -39,6 +39,17 @@ class ProductPagingSourceTest {
     }
 
     @Test
+    fun load_middlePage_returnsPreviousAndNextKeys() = runTest {
+        val api = FakeCatalogApi(Response.success(page(current = 2, last = 3)))
+        val params = PagingSource.LoadParams.Append(key = 2, loadSize = 20, placeholdersEnabled = false)
+
+        val result = ProductPagingSource(api, ProductFilter()).load(params) as PagingSource.LoadResult.Page
+
+        assertEquals(1, result.prevKey)
+        assertEquals(3, result.nextKey)
+    }
+
+    @Test
     fun load_serverError_returnsMessageFromServer() = runTest {
         val body = """{"message":"Sesi berakhir."}""".toResponseBody()
         val api = FakeCatalogApi(Response.error(401, body))

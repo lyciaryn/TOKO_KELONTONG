@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.data.local.Session
+import com.example.toko_kelontong.data.local.ThemeMode
 import com.example.toko_kelontong.ui.components.ListCard
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
@@ -15,7 +16,12 @@ import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
-fun AccountScreen(session: Session, onLogout: () -> Unit) {
+fun AccountScreen(
+    session: Session,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onLogout: () -> Unit,
+) {
     ScreenLayout(title = "Akun") {
         ScreenScrollColumn {
             ListCard {
@@ -28,6 +34,7 @@ fun AccountScreen(session: Session, onLogout: () -> Unit) {
                     )
                 }
             }
+            ThemeSelector(selected = themeMode, onSelect = onThemeModeChange)
             PrimaryButton(text = "Keluar", onClick = onLogout)
         }
     }

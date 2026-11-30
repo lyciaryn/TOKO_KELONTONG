@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.example.toko_kelontong.data.model.CategoryList
 import com.example.toko_kelontong.data.model.Product
@@ -148,16 +149,35 @@ private fun ProductLazyList(products: LazyPagingItems<Product>, searchTerm: Stri
         contentPadding = screenContentPadding(),
         verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
     ) {
-        items(count = products.itemCount, key = products.itemKey { it.id }) { index ->
+        val prepend = products.loadState.prepend
+        if (prepend is LoadState.Loading || prepend is LoadState.Error) {
+            item(key = "prepend", contentType = "status") { PageStatus(prepend, products::retry) }
+        }
+        items(
+            count = products.itemCount,
+            key = products.itemKey { it.id },
+            contentType = products.itemContentType { "product" },
+        ) { index ->
             products[index]?.let { ProductRow(it, searchTerm) }
         }
-        item { AppendFooter(products) }
+        item(key = "append", contentType = "status") {
+            PageStatus(products.loadState.append, products::retry) {
+                Text(
+                    "Semua produk sudah ditampilkan",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LarisTheme.colors.ink3,
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun AppendFooter(products: LazyPagingItems<Product>) {
-    val append = products.loadState.append
+private fun PageStatus(
+    state: LoadState,
+    onRetry: () -> Unit,
+    endContent: @Composable () -> Unit = {},
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -165,15 +185,11 @@ private fun AppendFooter(products: LazyPagingItems<Product>) {
         contentAlignment = Alignment.Center,
     ) {
         when {
-            append is LoadState.Loading -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-            append is LoadState.Error -> TextButton(onClick = products::retry) {
+            state is LoadState.Loading -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            state is LoadState.Error -> TextButton(onClick = onRetry) {
                 Text("Gagal memuat. Coba lagi")
             }
-            append.endOfPaginationReached -> Text(
-                "Semua produk sudah ditampilkan",
-                style = MaterialTheme.typography.bodySmall,
-                color = LarisTheme.colors.ink3,
-            )
+            state.endOfPaginationReached -> endContent()
         }
     }
 }

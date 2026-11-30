@@ -32,7 +32,7 @@ class ProductPagingSource(
             is ApiResult.Success -> result.data?.let { body ->
                 LoadResult.Page(
                     data = body.data,
-                    prevKey = null,
+                    prevKey = (page - 1).takeIf { page > FIRST_PAGE },
                     nextKey = (page + 1).takeIf { page < body.meta.lastPage },
                 )
             } ?: failure("Respons server kosong.")

@@ -8,6 +8,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+
+val LocalDarkTheme = staticCompositionLocalOf { false }
 
 object LarisTheme {
     val colors: LarisColors
@@ -49,7 +52,10 @@ fun TokoKelontongTheme(
     val colors = if (darkTheme) DarkLarisColors else LightLarisColors
     val baseScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
 
-    CompositionLocalProvider(LocalLarisColors provides colors) {
+    CompositionLocalProvider(
+        LocalLarisColors provides colors,
+        LocalDarkTheme provides darkTheme,
+    ) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(baseScheme),
             typography = LarisTypography,

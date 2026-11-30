@@ -157,6 +157,7 @@ Nama route didaftarkan di `ui/navigation/Routes.kt`. Pada layar detail, isi `onB
 | `SearchField`, `FilterChipRow` | Pencarian dan filter |
 | `ListCard`, `Thumbnail`, `StatusPill` | Isi daftar |
 | `SkeletonList`, `SkeletonChipRow`, `SkeletonBlock` | Keadaan memuat |
+| `SegmentedControl` | Pilihan beberapa opsi |
 | `EmptyState`, `ErrorState`, `ComingSoonScreen` | Keadaan kosong, gagal, belum tersedia |
 
 ### Gaya
@@ -166,6 +167,7 @@ Nama route didaftarkan di `ui/navigation/Routes.kt`. Pada layar detail, isi `onB
 - Jarak memakai `LarisDimens`, bayangan memakai `Modifier.softShadow(shape)`.
 - Ikon memakai Material Icons varian `Outlined`.
 - `AuthTheme` khusus untuk layar login dan register.
+- Mode terang atau gelap dipilih di menu Akun. Untuk memeriksanya di kode, pakai `LocalDarkTheme`, bukan `isSystemInDarkTheme()`.
 
 ## Kontrak API
 

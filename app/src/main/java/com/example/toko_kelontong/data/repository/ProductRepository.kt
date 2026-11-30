@@ -13,7 +13,12 @@ class ProductRepository(private val api: CatalogApi) {
             pageSize = ProductPagingSource.PAGE_SIZE,
             initialLoadSize = ProductPagingSource.PAGE_SIZE,
             enablePlaceholders = false,
+            maxSize = MAX_CACHED_ITEMS,
         ),
         pagingSourceFactory = { ProductPagingSource(api, filter) },
     ).flow
+
+    private companion object {
+        const val MAX_CACHED_ITEMS = ProductPagingSource.PAGE_SIZE * 5
+    }
 }

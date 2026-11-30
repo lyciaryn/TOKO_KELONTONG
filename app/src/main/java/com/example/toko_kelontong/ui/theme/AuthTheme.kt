@@ -1,6 +1,5 @@
 package com.example.toko_kelontong.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -25,7 +24,7 @@ private val AuthDarkColors = darkColorScheme(
 @Composable
 fun AuthTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) AuthDarkColors else AuthLightColors,
+        colorScheme = if (LocalDarkTheme.current) AuthDarkColors else AuthLightColors,
         typography = Typography(),
         shapes = Shapes(),
     ) {

@@ -7,6 +7,7 @@ import com.example.toko_kelontong.data.api.TransactionApi
 import com.example.toko_kelontong.data.api.AuthInterceptor
 import com.example.toko_kelontong.data.api.CatalogApi
 import com.example.toko_kelontong.data.local.SessionManager
+import com.example.toko_kelontong.data.local.ThemeManager
 import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
@@ -21,6 +22,7 @@ import java.util.concurrent.TimeUnit
 class AppContainer(context: Context) {
 
     val sessionManager = SessionManager(context)
+    val themeManager = ThemeManager(context)
 
     private val okHttpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
