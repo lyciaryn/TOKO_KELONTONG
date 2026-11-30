@@ -23,6 +23,7 @@ fun AccountScreen(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     onOpenProfil: () -> Unit,
+    onOpenGantiPassword: () -> Unit,
     onOpenKelolaKasir: () -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -41,6 +42,9 @@ fun AccountScreen(
             ThemeSelector(selected = themeMode, onSelect = onThemeModeChange)
             OutlinedButton(onClick = onOpenProfil, modifier = Modifier.fillMaxWidth()) {
                 Text("Ubah Profil")
+            }
+            OutlinedButton(onClick = onOpenGantiPassword, modifier = Modifier.fillMaxWidth()) {
+                Text("Ganti Password")
             }
             if (session.isPemilik) {
                 OutlinedButton(onClick = onOpenKelolaKasir, modifier = Modifier.fillMaxWidth()) {

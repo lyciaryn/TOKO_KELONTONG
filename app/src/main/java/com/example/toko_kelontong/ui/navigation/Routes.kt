@@ -12,6 +12,7 @@ object Routes {
 
     const val KELOLA_KASIR = "kelola-kasir"
     const val PROFIL = "profil"
+    const val GANTI_PASSWORD = "ganti-password"
 
     val Auth = setOf(LOGIN, REGISTER)
 }

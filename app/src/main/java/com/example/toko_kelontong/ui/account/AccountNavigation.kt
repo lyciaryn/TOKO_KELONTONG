@@ -16,6 +16,8 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.common.appViewModel
+import com.example.toko_kelontong.ui.profil.GantiPasswordScreen
+import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.ProfilScreen
 import com.example.toko_kelontong.ui.profil.ProfilViewModel
 import com.example.toko_kelontong.ui.navigation.tabScreen
@@ -34,6 +36,7 @@ fun NavGraphBuilder.accountGraph(
             themeMode = themeMode,
             onThemeModeChange = container.themeManager::setMode,
             onOpenProfil = { navController.navigate(Routes.PROFIL) },
+            onOpenGantiPassword = { navController.navigate(Routes.GANTI_PASSWORD) },
             onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             onLogout = { scope.launch { container.authRepository.logout() } },
         )
@@ -41,6 +44,11 @@ fun NavGraphBuilder.accountGraph(
     detailScreen(Routes.PROFIL) {
         val viewModel = appViewModel { ProfilViewModel(container.authRepository) }
         ProfilScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+    }
+
+    detailScreen(Routes.GANTI_PASSWORD) {
+        val viewModel = appViewModel { GantiPasswordViewModel(container.authRepository) }
+        GantiPasswordScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
     }
 
     detailScreen(Routes.KELOLA_KASIR) {
