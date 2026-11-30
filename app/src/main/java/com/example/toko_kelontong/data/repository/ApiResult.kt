@@ -54,3 +54,18 @@ private fun parseErrorMessage(response: Response<*>): String {
         else -> "Gagal (kode ${response.code()})."
     }
 }
+
+data class ErrorBody(val message: String?, val fieldErrors: Map<String, String>)
+
+fun parseErrorBody(json: String?): ErrorBody {
+    if (json.isNullOrBlank()) return ErrorBody(null, emptyMap())
+    return try {
+        val body = gson.fromJson(json, ApiResponse::class.java)
+        val perKolom = body?.errors.orEmpty()
+            .mapNotNull { (kolom, pesan) -> pesan.firstOrNull()?.let { kolom to it } }
+            .toMap()
+        ErrorBody(body?.message, perKolom)
+    } catch (_: Exception) {
+        ErrorBody(null, emptyMap())
+    }
+}
