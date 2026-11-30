@@ -1,6 +1,7 @@
 package com.example.toko_kelontong.ui.kasir
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -8,13 +9,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.PersonSearch
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,10 +94,26 @@ fun KelolaKasirScreen(
                         kasir = kasir,
                         sedangDiproses = kasir.idPengguna in state.sedangDiproses,
                         onUbahStatus = { aktif -> viewModel.ubahStatus(kasir, aktif) },
+                        onUbah = { viewModel.bukaUbah(kasir) },
+                        onResetPassword = { viewModel.bukaResetPassword(kasir) },
+                        onHapus = { viewModel.bukaHapus(kasir) },
                     )
                 }
             }
         }
+    }
+
+    // Dialog digambar di atas layar kalau ada yang sedang terbuka.
+    state.dialog?.let { dialog ->
+        DialogKasirView(
+            dialog = dialog,
+            menyimpan = state.dialogMenyimpan,
+            errorUmum = state.dialogError,
+            onIsiUbah = viewModel::isiUbah,
+            onIsiResetPassword = viewModel::isiResetPassword,
+            onKonfirmasi = viewModel::konfirmasiDialog,
+            onBatal = viewModel::tutupDialog,
+        )
     }
 }
 
@@ -97,7 +122,12 @@ private fun BarisKasir(
     kasir: Kasir,
     sedangDiproses: Boolean,
     onUbahStatus: (Boolean) -> Unit,
+    onUbah: () -> Unit,
+    onResetPassword: () -> Unit,
+    onHapus: () -> Unit,
 ) {
+    var menuTerbuka by remember { mutableStateOf(false) }
+
     ListCard {
         Thumbnail(fallbackIcon = Icons.Outlined.Badge, toneKey = kasir.idPengguna, size = 42.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -113,5 +143,18 @@ private fun BarisKasir(
             onCheckedChange = onUbahStatus,
             enabled = !sedangDiproses,
         )
+        Box {
+            IconButton(onClick = { menuTerbuka = true }) {
+                Icon(Icons.Outlined.MoreVert, contentDescription = "Menu ${kasir.nama}")
+            }
+            DropdownMenu(expanded = menuTerbuka, onDismissRequest = { menuTerbuka = false }) {
+                DropdownMenuItem(text = { Text("Ubah data") }, onClick = { menuTerbuka = false; onUbah() })
+                DropdownMenuItem(text = { Text("Reset password") }, onClick = { menuTerbuka = false; onResetPassword() })
+                DropdownMenuItem(
+                    text = { Text("Hapus", color = MaterialTheme.colorScheme.error) },
+                    onClick = { menuTerbuka = false; onHapus() },
+                )
+            }
+        }
     }
 }
