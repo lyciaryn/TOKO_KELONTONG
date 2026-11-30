@@ -6,10 +6,12 @@ import com.example.toko_kelontong.data.api.ReportApi
 import com.example.toko_kelontong.data.api.TransactionApi
 import com.example.toko_kelontong.data.api.AuthInterceptor
 import com.example.toko_kelontong.data.api.CatalogApi
+import com.example.toko_kelontong.data.api.KasirApi
 import com.example.toko_kelontong.data.local.SessionManager
 import com.example.toko_kelontong.data.local.ThemeManager
 import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.CategoryRepository
+import com.example.toko_kelontong.data.repository.KasirRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
 import com.example.toko_kelontong.data.repository.ReportRepository
 import com.example.toko_kelontong.data.repository.TransactionRepository
@@ -48,10 +50,12 @@ class AppContainer(context: Context) {
     private val transactionApi: TransactionApi = retrofit.create(TransactionApi::class.java)
     private val reportApi: ReportApi = retrofit.create(ReportApi::class.java)
     private val catalogApi: CatalogApi = retrofit.create(CatalogApi::class.java)
+    private val kasirApi: KasirApi = retrofit.create(KasirApi::class.java)
 
     val authRepository = AuthRepository(authApi, sessionManager)
     val categoryRepository = CategoryRepository(catalogApi)
     val productRepository = ProductRepository(catalogApi)
     val transactionRepository = TransactionRepository(transactionApi)
     val reportRepository = ReportRepository(reportApi)
+    val kasirRepository = KasirRepository(kasirApi)
 }

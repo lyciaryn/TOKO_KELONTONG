@@ -3,8 +3,11 @@ package com.example.toko_kelontong.data.repository
 import com.example.toko_kelontong.data.api.AuthApi
 import com.example.toko_kelontong.data.local.SessionManager
 import com.example.toko_kelontong.data.model.AuthData
+import com.example.toko_kelontong.data.model.GantiPasswordRequest
 import com.example.toko_kelontong.data.model.LoginRequest
+import com.example.toko_kelontong.data.model.Pengguna
 import com.example.toko_kelontong.data.model.RegisterRequest
+import com.example.toko_kelontong.data.model.UbahProfilRequest
 
 class AuthRepository(
     private val api: AuthApi,
@@ -18,12 +21,32 @@ class AuthRepository(
     suspend fun register(
         nama: String,
         email: String,
+        noHp: String,
         password: String,
+        konfirmasi: String,
     ): ApiResult<AuthData> {
         val result = safeApiCall {
-            api.register(RegisterRequest(nama, email, null, password, password))
+            api.register(RegisterRequest(nama, email, noHp.ifBlank { null }, password, konfirmasi))
         }
         return saveIfSuccess(result)
+    }
+
+    suspend fun me(): ApiResult<Pengguna> = safeApiCall { api.me() }
+
+    suspend fun ubahProfil(nama: String, noHp: String): ApiResult<Pengguna> {
+        val result = safeApiCall { api.ubahProfil(UbahProfilRequest(nama, noHp.ifBlank { null })) }
+        if (result is ApiResult.Success) {
+            result.data?.let { session.perbaruiPengguna(it) }
+        }
+        return result
+    }
+
+    suspend fun gantiPassword(
+        passwordLama: String,
+        passwordBaru: String,
+        konfirmasi: String,
+    ): ApiResult<Unit> = safeApiCall {
+        api.gantiPassword(GantiPasswordRequest(passwordLama, passwordBaru, konfirmasi))
     }
 
     suspend fun logout() {

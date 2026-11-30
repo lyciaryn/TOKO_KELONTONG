@@ -20,5 +20,16 @@ object Validators {
         else -> null
     }
 
+    fun konfirmasiPassword(password: String, konfirmasi: String): String? = when {
+        konfirmasi.isEmpty() -> "Konfirmasi password wajib diisi"
+        konfirmasi != password -> "Konfirmasi password tidak sama"
+        else -> null
+    }
+
+    fun noHp(value: String): String? {
+        val v = value.trim()
+        if (v.isEmpty()) return null
+        return if (Regex("^08[0-9]{8,11}$").matches(v)) null else "No HP diawali 08, 10-13 angka"
+    }
     private const val MIN_PASSWORD = 8
 }
