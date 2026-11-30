@@ -1,7 +1,6 @@
 package com.example.toko_kelontong.ui.account
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -10,12 +9,13 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
-import com.example.toko_kelontong.ui.components.ComingSoonScreen
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.common.appViewModel
+import com.example.toko_kelontong.ui.kasir.KelolaKasirScreen
+import com.example.toko_kelontong.ui.kasir.KelolaKasirViewModel
 import com.example.toko_kelontong.ui.profil.GantiPasswordScreen
 import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.ProfilScreen
@@ -53,7 +53,8 @@ fun NavGraphBuilder.accountGraph(
 
     detailScreen(Routes.KELOLA_KASIR) {
         if (session().isPemilik) {
-            ComingSoonScreen(title = "Kelola Kasir", icon = Icons.Outlined.Group)
+            val viewModel = appViewModel { KelolaKasirViewModel(container.kasirRepository) }
+            KelolaKasirScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         } else {
             ScreenLayout(title = "Kelola Kasir") {
                 EmptyState(
