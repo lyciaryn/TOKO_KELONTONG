@@ -28,7 +28,7 @@ fun AccountScreen(
                 Column(Modifier.padding(6.dp)) {
                     Text(session.nama.orEmpty(), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        listOfNotNull(session.email, session.role).joinToString(" · "),
+                        listOfNotNull(session.email, session.peran).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = LarisTheme.colors.ink3,
                     )
