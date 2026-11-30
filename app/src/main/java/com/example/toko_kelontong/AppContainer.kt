@@ -1,8 +1,11 @@
 package com.example.toko_kelontong
 
 import android.content.Context
-import com.example.toko_kelontong.data.api.ApiService
+import com.example.toko_kelontong.data.api.AuthApi
+import com.example.toko_kelontong.data.api.ReportApi
+import com.example.toko_kelontong.data.api.TransactionApi
 import com.example.toko_kelontong.data.api.AuthInterceptor
+import com.example.toko_kelontong.data.api.CatalogApi
 import com.example.toko_kelontong.data.local.SessionManager
 import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.CategoryRepository
@@ -15,10 +18,6 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-/**
- * Dependency injection manual (cukup untuk tugas ini; tanpa Hilt).
- * Dibuat sekali di [TokoApplication].
- */
 class AppContainer(context: Context) {
 
     val sessionManager = SessionManager(context)
@@ -37,16 +36,20 @@ class AppContainer(context: Context) {
         }
         .build()
 
-    private val api: ApiService = Retrofit.Builder()
+    private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl(BuildConfig.BASE_URL)
         .client(okHttpClient)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
-        .create(ApiService::class.java)
 
-    val authRepository = AuthRepository(api, sessionManager)
-    val categoryRepository = CategoryRepository(api)
-    val productRepository = ProductRepository(api)
-    val transactionRepository = TransactionRepository(api)
-    val reportRepository = ReportRepository(api)
+    private val authApi: AuthApi = retrofit.create(AuthApi::class.java)
+    private val transactionApi: TransactionApi = retrofit.create(TransactionApi::class.java)
+    private val reportApi: ReportApi = retrofit.create(ReportApi::class.java)
+    private val catalogApi: CatalogApi = retrofit.create(CatalogApi::class.java)
+
+    val authRepository = AuthRepository(authApi, sessionManager)
+    val categoryRepository = CategoryRepository(catalogApi)
+    val productRepository = ProductRepository(catalogApi)
+    val transactionRepository = TransactionRepository(transactionApi)
+    val reportRepository = ReportRepository(reportApi)
 }

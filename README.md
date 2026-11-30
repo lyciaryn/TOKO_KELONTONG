@@ -4,7 +4,7 @@ Aplikasi Android untuk mendigitalkan operasional toko kelontong: mencatat produk
 
 Tugas Besar Pengembangan Aplikasi Bergerak (PAB) 2026.
 
-> Status: **Draf awal.** Kerangka proyek dan layar Login, Register, Home, serta Daftar Produk sudah ada. Fitur lain masih dikerjakan (lihat [Progres](#progres)).
+> Status: **Dalam pengerjaan.** Kerangka tampilan, autentikasi, serta daftar produk dan kategori (baca) sudah ada (lihat [Progres](#progres)).
 
 ## Fitur (sesuai PRD)
 
@@ -28,6 +28,7 @@ Tugas Besar Pengembangan Aplikasi Bergerak (PAB) 2026.
 - **Gambar:** Coil 3
 - **Penyimpanan token:** DataStore Preferences
 - **Navigasi:** Navigation Compose
+- **Pagination:** Paging 3
 - **Asynchronous:** Kotlin Coroutines / Flow
 - **Backend:** bebas (Laravel atau Express) + MySQL, dengan JWT atau Sanctum
 
@@ -76,74 +77,111 @@ Build lewat terminal:
 
 ```
 app/src/main/java/com/example/toko_kelontong/
-├── MainActivity.kt          # Titik masuk, memasang tema dan TokoApp
-├── TokoApplication.kt       # Membuat AppContainer sekali
 ├── AppContainer.kt          # DI manual: OkHttp, Retrofit, repository
 ├── data/
-│   ├── api/                 # ApiService (endpoint), AuthInterceptor (token + 401)
-│   ├── local/               # SessionManager (DataStore: token, role, nama)
-│   ├── model/               # Model data dan request/response
-│   └── repository/          # Repository, ApiResult, safeApiCall
+│   ├── api/                 # Satu interface per fitur (AuthApi, CatalogApi, ...)
+│   ├── local/               # SessionManager (DataStore)
+│   ├── model/               # Satu file per fitur
+│   └── repository/          # Satu repository per fitur, ApiResult
 └── ui/
-    ├── TokoApp.kt           # NavHost dan rute
-    ├── theme/               # Tema Material 3
-    ├── common/              # UiState, Validators, komponen umum
+    ├── TokoApp.kt           # NavHost, hanya merangkai graph tiap fitur
+    ├── theme/               # Warna, tipografi, bentuk, bayangan
+    ├── components/          # Partial layout dan komponen bersama
+    ├── navigation/          # Routes, MainTabs, tabScreen, detailScreen, transisi
+    ├── common/              # UiState, appViewModel, formatter, validator
     ├── auth/                # Login dan Register
-    ├── home/                # Beranda
-    └── product/             # Daftar produk + pencarian
+    ├── home/                # Menu Beranda
+    ├── catalog/             # Menu Produk dan Kategori
+    ├── cashier/             # Menu Kasir
+    ├── history/             # Menu Riwayat
+    └── account/             # Menu Akun
 ```
 
 ### Pola MVVM
 
-Setiap layar punya `ViewModel` yang mengeluarkan `StateFlow`. Layar Compose hanya merender state tersebut:
-
 ```
-Screen (Compose) ──► ViewModel ──► Repository ──► ApiService (Retrofit)
+Screen (Compose) ──► ViewModel ──► Repository ──► Api (Retrofit)
         ▲                │
         └── UiState ◄────┘   (Loading / Success / Empty / Error)
 ```
 
-Untuk layar baru, tiru pola di `ui/product/ProductViewModel.kt` dan `ProductListScreen.kt`.
+Contoh lengkap ada di `ui/catalog/`.
+
+## Panduan Mengembangkan Fitur
+
+Setiap menu bekerja di foldernya sendiri: `ui/<fitur>/<Fitur>Screen.kt` dan `<Fitur>Navigation.kt`. `TokoApp.kt` hanya berubah saat ada graph fitur baru.
+
+### Kerangka layar
+
+```kotlin
+@Composable
+fun HistoryScreen() {
+    ScreenLayout(title = "Riwayat", subtitle = "Hari ini") {
+        LazyColumn(
+            contentPadding = screenContentPadding(),
+            verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        ) {
+        }
+    }
+}
+```
+
+`screenContentPadding()` sudah memperhitungkan navbar dan area gestur. Untuk layar yang bukan daftar, pakai `ScreenScrollColumn`.
+
+### Navigasi
+
+| Fungsi | Dipakai untuk | Perilaku |
+|---|---|---|
+| `tabScreen(route, navController)` | Menu utama di navbar | Berpindah tanpa animasi, navbar otomatis |
+| `detailScreen(route, arguments)` | Layar yang dibuka dari menu | Slide dari kanan, tanpa navbar |
+
+```kotlin
+fun NavGraphBuilder.historyGraph(navController: NavHostController) {
+    tabScreen(Routes.HISTORY, navController) {
+        HistoryScreen()
+    }
+    detailScreen(Routes.HISTORY_DETAIL) {
+        HistoryDetailScreen(onBack = { navController.popBackStack() })
+    }
+}
+```
+
+Nama route didaftarkan di `ui/navigation/Routes.kt`. Pada layar detail, isi `onBack` di `ScreenLayout` agar tombol kembali tampil. ViewModel dibuat dengan `appViewModel { ... }`.
+
+### Komponen bersama
+
+| Komponen | Kegunaan |
+|---|---|
+| `ScreenLayout`, `ScreenScrollColumn`, `screenContentPadding` | Kerangka layar |
+| `SquareIconButton`, `PrimaryButton` | Tombol |
+| `SearchField`, `FilterChipRow` | Pencarian dan filter |
+| `ListCard`, `Thumbnail`, `StatusPill` | Isi daftar |
+| `SkeletonList`, `SkeletonChipRow`, `SkeletonBlock` | Keadaan memuat |
+| `EmptyState`, `ErrorState`, `ComingSoonScreen` | Keadaan kosong, gagal, belum tersedia |
+
+### Gaya
+
+- Warna diambil dari `LarisTheme.colors` atau `MaterialTheme.colorScheme`, bukan nilai hex langsung.
+- Teks memakai `MaterialTheme.typography`, sudut memakai `MaterialTheme.shapes`.
+- Jarak memakai `LarisDimens`, bayangan memakai `Modifier.softShadow(shape)`.
+- Ikon memakai Material Icons varian `Outlined`.
+- `AuthTheme` khusus untuk layar login dan register.
 
 ## Kontrak API
 
-Format respons seragam:
+Backend: Laravel + Sanctum ([toko-kelontong-api](https://github.com/lyciaryn/toko-kelontong-api)). Dokumentasi Swagger tersedia di `http://localhost:8000/api/documentation` saat server berjalan.
 
-```json
-{ "success": true, "message": "...", "data": {} }
-```
-
-Kode status: 200, 201, 400, 401, 403, 404, 422.
-
-| Kelompok | Endpoint | Akses |
-|---|---|---|
-| Auth | `POST /register`, `POST /login`, `POST /logout` | Publik / token |
-| Kategori | `GET, POST /categories`, `PUT, DELETE /categories/{id}` | Token; tulis: Pemilik |
-| Produk | `GET /products?search=&category_id=&page=`, `GET /products/{id}`, `POST /products`, `PUT /products/{id}`, `DELETE /products/{id}`, `POST /products/{id}/image` | Token; tulis: Pemilik |
-| Transaksi | `GET /transactions`, `POST /transactions`, `GET /transactions/{id}` | Token |
-| Impor/Ekspor | `POST /products/import`, `GET /reports/export` | Pemilik |
-| Laporan | `GET /reports/summary` | Pemilik |
-
-Definisi lengkap ada di [`ApiService.kt`](app/src/main/java/com/example/toko_kelontong/data/api/ApiService.kt).
-
-### Asumsi terhadap backend
-
-Sesuaikan backend atau kode di bawah ini bila berbeda:
-
-- Role pemilik bernilai `"pemilik"` (lihat `User.isOwner`).
-- Respons login berisi `data: { token, user: { id, nama, email, role } }`.
-- Nama field JSON mengikuti PRD: `category_id`, `harga_beli`, `harga_jual`, `stok`, `satuan`, `gambar`.
-- Field `gambar` berisi URL gambar penuh.
-- Endpoint daftar menerima parameter `page` untuk pagination.
-- Endpoint kelola kasir belum ada di kontrak PRD dan perlu ditambahkan.
+Interface Retrofit ada di [`data/api/`](app/src/main/java/com/example/toko_kelontong/data/api). `ReportApi` dan `GET /transactions` di `TransactionApi` masih berupa rancangan, jadi cocokkan dengan route backend sebelum dipakai.
 
 ## Progres
 
 - [x] Setup proyek: Compose, Retrofit, DataStore, Coil, navigasi
 - [x] Lapisan data: API, interceptor token, repository, penanganan error
 - [x] Login, Register, logout, auto-logout saat 401
-- [x] Daftar produk + pencarian
-- [ ] Kategori dan form tambah/ubah produk (unggah gambar)
+- [x] Kerangka tampilan: tema, komponen bersama, navbar, transisi layar
+- [x] Daftar produk: pencarian, filter kategori, pagination
+- [x] Daftar kategori
+- [ ] Tambah, ubah, dan hapus produk serta kategori (unggah gambar)
 - [ ] Layar kasir/keranjang dan transaksi
 - [ ] Riwayat dan detail transaksi
 - [ ] Dashboard dan laporan

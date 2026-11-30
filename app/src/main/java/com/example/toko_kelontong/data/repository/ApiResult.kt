@@ -6,7 +6,6 @@ import kotlinx.coroutines.CancellationException
 import retrofit2.Response
 import java.io.IOException
 
-/** Hasil pemanggilan API yang sudah dibungkus agar ViewModel tidak perlu mengurus exception. */
 sealed interface ApiResult<out T> {
     data class Success<T>(val data: T?, val message: String?) : ApiResult<T>
     data class Error(val message: String, val code: Int? = null) : ApiResult<Nothing>
@@ -14,17 +13,11 @@ sealed interface ApiResult<out T> {
 
 private val gson = Gson()
 
-/**
- * Menjalankan panggilan Retrofit dan menerjemahkan semua kegagalan
- * (jaringan, HTTP 4xx/5xx, JSON rusak) menjadi pesan yang ramah untuk pengguna.
- * Menjaga aplikasi tidak crash saat jaringan gagal (PRD C6).
- */
-suspend fun <T> safeApiCall(block: suspend () -> Response<ApiResponse<T>>): ApiResult<T> {
+suspend fun <T> safeRequest(block: suspend () -> Response<T>): ApiResult<T> {
     return try {
         val response = block()
         if (response.isSuccessful) {
-            val body = response.body()
-            ApiResult.Success(body?.data, body?.message)
+            ApiResult.Success(response.body(), null)
         } else {
             ApiResult.Error(parseErrorMessage(response), response.code())
         }
@@ -36,6 +29,12 @@ suspend fun <T> safeApiCall(block: suspend () -> Response<ApiResponse<T>>): ApiR
         ApiResult.Error("Terjadi kesalahan: ${e.message ?: "tidak diketahui"}")
     }
 }
+
+suspend fun <T> safeApiCall(block: suspend () -> Response<ApiResponse<T>>): ApiResult<T> =
+    when (val result = safeRequest(block)) {
+        is ApiResult.Success -> ApiResult.Success(result.data?.data, result.data?.message)
+        is ApiResult.Error -> result
+    }
 
 private fun parseErrorMessage(response: Response<*>): String {
     val fromServer = try {

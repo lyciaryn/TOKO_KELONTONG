@@ -1,0 +1,76 @@
+package com.example.toko_kelontong
+
+import androidx.paging.PagingSource
+import com.example.toko_kelontong.data.api.CatalogApi
+import com.example.toko_kelontong.data.model.CategoryList
+import com.example.toko_kelontong.data.model.PageMeta
+import com.example.toko_kelontong.data.model.Product
+import com.example.toko_kelontong.data.model.ProductPage
+import com.example.toko_kelontong.data.repository.ProductFilter
+import com.example.toko_kelontong.data.repository.ProductPagingSource
+import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import retrofit2.Response
+
+class ProductPagingSourceTest {
+
+    @Test
+    fun load_hasNextPage_returnsNextKeyAndSendsTrimmedFilter() = runTest {
+        val api = FakeCatalogApi(Response.success(page(current = 1, last = 3)))
+
+        val result = load(api, ProductFilter(search = "  gula ", categoryId = 2)) as PagingSource.LoadResult.Page
+
+        assertEquals(2, result.nextKey)
+        assertEquals("gula", api.lastSearch)
+        assertEquals(2, api.lastCategoryId)
+    }
+
+    @Test
+    fun load_lastPage_stopsPaginationAndOmitsBlankSearch() = runTest {
+        val api = FakeCatalogApi(Response.success(page(current = 1, last = 1)))
+
+        val result = load(api, ProductFilter(search = "   ")) as PagingSource.LoadResult.Page
+
+        assertNull(result.nextKey)
+        assertNull(api.lastSearch)
+    }
+
+    @Test
+    fun load_serverError_returnsMessageFromServer() = runTest {
+        val body = """{"message":"Sesi berakhir."}""".toResponseBody()
+        val api = FakeCatalogApi(Response.error(401, body))
+
+        val result = load(api, ProductFilter()) as PagingSource.LoadResult.Error
+
+        assertEquals("Sesi berakhir.", result.throwable.message)
+    }
+
+    private suspend fun load(api: CatalogApi, filter: ProductFilter) =
+        ProductPagingSource(api, filter).load(
+            PagingSource.LoadParams.Refresh(key = null, loadSize = 20, placeholdersEnabled = false),
+        )
+
+    private fun page(current: Int, last: Int) =
+        ProductPage(listOf(Product(id = 1)), PageMeta(current, last))
+
+    private class FakeCatalogApi(private val response: Response<ProductPage>) : CatalogApi {
+        var lastSearch: String? = null
+        var lastCategoryId: Int? = null
+
+        override suspend fun getCategories(): Response<CategoryList> = Response.success(CategoryList())
+
+        override suspend fun getProducts(
+            search: String?,
+            categoryId: Int?,
+            page: Int,
+            perPage: Int,
+        ): Response<ProductPage> {
+            lastSearch = search
+            lastCategoryId = categoryId
+            return response
+        }
+    }
+}
