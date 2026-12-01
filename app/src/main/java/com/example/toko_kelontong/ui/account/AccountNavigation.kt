@@ -1,29 +1,35 @@
 package com.example.toko_kelontong.ui.account
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
-import com.example.toko_kelontong.ui.components.EmptyState
-import com.example.toko_kelontong.ui.components.ScreenLayout
-import com.example.toko_kelontong.ui.navigation.Routes
-import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.common.appViewModel
+import com.example.toko_kelontong.ui.components.EmptyState
+import com.example.toko_kelontong.ui.components.JenisToast
+import com.example.toko_kelontong.ui.components.LocalToast
+import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.kasir.KelolaKasirScreen
 import com.example.toko_kelontong.ui.kasir.KelolaKasirViewModel
 import com.example.toko_kelontong.ui.kasir.TambahKasirScreen
 import com.example.toko_kelontong.ui.kasir.TambahKasirViewModel
-import androidx.compose.runtime.LaunchedEffect
-import com.example.toko_kelontong.ui.profil.GantiPasswordScreen
-import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
-import com.example.toko_kelontong.ui.profil.ProfilScreen
-import com.example.toko_kelontong.ui.profil.ProfilViewModel
+import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.navigation.tabScreen
+import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
+import com.example.toko_kelontong.ui.profil.LembarEditProfil
+import com.example.toko_kelontong.ui.profil.LembarUbahPassword
+import com.example.toko_kelontong.ui.profil.ProfilViewModel
 import kotlinx.coroutines.launch
 
 fun NavGraphBuilder.accountGraph(
@@ -33,25 +39,80 @@ fun NavGraphBuilder.accountGraph(
 ) {
     tabScreen(Routes.ACCOUNT, navController) {
         val scope = rememberCoroutineScope()
-        val themeMode by container.themeManager.mode.collectAsStateWithLifecycle()
+        val viewModel = appViewModel { AkunViewModel(container.ringkasanAkunRepository) }
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        // Muat ulang setiap kali tab Akun dibuka, supaya status toko & jumlah notifikasi segar.
+        LaunchedEffect(Unit) { viewModel.muat() }
         AccountScreen(
             session = session(),
-            themeMode = themeMode,
-            onThemeModeChange = container.themeManager::setMode,
-            onOpenProfil = { navController.navigate(Routes.PROFIL) },
-            onOpenGantiPassword = { navController.navigate(Routes.GANTI_PASSWORD) },
-            onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
+            state = state,
+            onOpenPengaturan = { navController.navigate(Routes.PENGATURAN) },
+            onOpenNotifikasi = { navController.navigate(Routes.segeraHadir("Notifikasi")) },
+            onOpenProfilToko = { navController.navigate(Routes.segeraHadir("Profil toko")) },
             onLogout = { scope.launch { container.authRepository.logout() } },
         )
     }
-    detailScreen(Routes.PROFIL) {
-        val viewModel = appViewModel { ProfilViewModel(container.authRepository) }
-        ProfilScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+
+    detailScreen(Routes.PENGATURAN) {
+        val pemilik = session().isPemilik
+        val viewModel = appViewModel { PengaturanViewModel(container.authRepository, container.kasirRepository, pemilik) }
+        val profilViewModel = appViewModel { ProfilViewModel(container.authRepository) }
+        val passwordViewModel = appViewModel { GantiPasswordViewModel(container.authRepository) }
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val themeMode by container.themeManager.mode.collectAsStateWithLifecycle()
+        val toast = LocalToast.current
+        var lembar by rememberLembarPengaturan()
+
+        LaunchedEffect(state.pesanError) {
+            state.pesanError?.let {
+                toast.tampilkan(it, JenisToast.Error)
+                viewModel.pesanErrorDitampilkan()
+            }
+        }
+
+        PengaturanScreen(
+            session = session(),
+            state = state,
+            themeMode = themeMode,
+            onThemeModeChange = container.themeManager::setMode,
+            onBack = { navController.popBackStack() },
+            onBukaLembar = { lembar = it },
+            onUbahNotifikasi = { kunci, nyala ->
+                viewModel.ubahPreferensi(kunci, nyala)
+                toast.tampilkan(if (nyala) "Alert diaktifkan" else "Alert dimatikan untuk akun Anda", JenisToast.Info)
+            },
+            onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
+            onOpenKategori = { navController.navigate(Routes.CATEGORIES) },
+            onSegeraHadir = { judul -> navController.navigate(Routes.segeraHadir(judul)) },
+        )
+
+        val tutup = { lembar = null }
+        val berhasil = { pesan: String ->
+            lembar = null
+            toast.tampilkan(pesan)
+            viewModel.muat() // nomor HP di baris "Edit profil" ikut diperbarui
+        }
+        when (lembar) {
+            LembarPengaturan.EditProfil -> LembarEditProfil(profilViewModel, tutup, berhasil)
+            LembarPengaturan.UbahPassword -> LembarUbahPassword(passwordViewModel, tutup, berhasil)
+            LembarPengaturan.Tentang -> LembarTentang(tutup)
+            null -> Unit
+        }
     }
 
-    detailScreen(Routes.GANTI_PASSWORD) {
-        val viewModel = appViewModel { GantiPasswordViewModel(container.authRepository) }
-        GantiPasswordScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+    // Layar sementara untuk menu yang API-nya belum ada (profil toko, jam buka, pembayaran, notifikasi).
+    detailScreen(
+        route = Routes.SEGERA_HADIR,
+        arguments = listOf(navArgument("judul") { type = NavType.StringType }),
+    ) { entry ->
+        val judul = entry.arguments?.getString("judul").orEmpty()
+        ScreenLayout(title = judul, onBack = { navController.popBackStack() }) {
+            EmptyState(
+                icon = Icons.Outlined.HourglassEmpty,
+                title = "Segera hadir",
+                message = "Fitur $judul sedang disiapkan.",
+            )
+        }
     }
 
     detailScreen(Routes.KELOLA_KASIR) { entry ->
@@ -93,7 +154,7 @@ fun NavGraphBuilder.accountGraph(
                 onBerhasil = { nama ->
                     // Titipkan pesan ke layar sebelumnya (daftar kasir), lalu kembali ke sana.
                     navController.previousBackStackEntry?.savedStateHandle?.set(
-                        PESAN_KASIR, "$nama berhasil ditambahkan sebagai kasir.",
+                        PESAN_KASIR, "Akun ${nama.trim().substringBefore(' ')} dibuat. Kasir bisa langsung masuk.",
                     )
                     navController.popBackStack()
                 },

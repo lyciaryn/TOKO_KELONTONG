@@ -1,0 +1,82 @@
+package com.example.toko_kelontong.ui.account
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.toko_kelontong.data.repository.ApiResult
+import com.example.toko_kelontong.data.repository.AuthRepository
+import com.example.toko_kelontong.data.repository.KasirRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class PengaturanUiState(
+    /** Nomor HP untuk keterangan baris "Edit profil". Null kalau belum dimuat. */
+    val noHp: String? = null,
+    /** Pilihan notifikasi akun ini, mis. {"stok_menipis": true}. Kosong = belum dimuat. */
+    val preferensi: Map<String, Boolean> = emptyMap(),
+    /** "2 akun · 1 aktif" untuk baris Kelola kasir (khusus pemilik). */
+    val ringkasanKasir: String? = null,
+    /** Pesan error sekali tampil (toast), mis. gagal menyimpan pilihan notifikasi. */
+    val pesanError: String? = null,
+)
+
+class PengaturanViewModel(
+    private val authRepository: AuthRepository,
+    private val kasirRepository: KasirRepository,
+    private val pemilik: Boolean,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(PengaturanUiState())
+    val state: StateFlow<PengaturanUiState> = _state.asStateFlow()
+
+    init {
+        muat()
+    }
+
+    /** Ambil data akun (nomor HP + pilihan notifikasi) dan, untuk pemilik, jumlah kasir. */
+    fun muat() {
+        viewModelScope.launch {
+            val hasil = authRepository.me()
+            if (hasil is ApiResult.Success) {
+                val pengguna = hasil.data
+                _state.update {
+                    it.copy(
+                        noHp = pengguna?.noHp.orEmpty(),
+                        preferensi = pengguna?.preferensiNotifikasi.orEmpty(),
+                    )
+                }
+            }
+        }
+        if (pemilik) {
+            viewModelScope.launch {
+                val hasil = kasirRepository.daftar()
+                if (hasil is ApiResult.Success) {
+                    val daftar = hasil.data.orEmpty()
+                    _state.update {
+                        it.copy(ringkasanKasir = "${daftar.size} akun · ${daftar.count { k -> k.isAktif }} aktif")
+                    }
+                }
+            }
+        }
+    }
+
+    /** Saklar notifikasi diketuk. Tampilan langsung berubah, lalu dikembalikan kalau server menolak. */
+    fun ubahPreferensi(kunci: List<String>, nyala: Boolean) {
+        val lama = _state.value.preferensi
+        val perubahan = kunci.associateWith { nyala }
+        _state.update { it.copy(preferensi = lama + perubahan) }
+
+        viewModelScope.launch {
+            when (val hasil = authRepository.ubahPreferensiNotifikasi(perubahan)) {
+                is ApiResult.Success -> hasil.data?.let { data ->
+                    _state.update { it.copy(preferensi = data.preferensiNotifikasi) }
+                }
+                is ApiResult.Error -> _state.update { it.copy(preferensi = lama, pesanError = hasil.message) }
+            }
+        }
+    }
+
+    fun pesanErrorDitampilkan() = _state.update { it.copy(pesanError = null) }
+}

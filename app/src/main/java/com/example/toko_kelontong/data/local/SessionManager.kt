@@ -19,6 +19,8 @@ data class Session(
     val email: String? = null,
     /** Alasan sesi diakhiri paksa (mis. token ditolak server). Null kalau logout biasa. */
     val alasanKeluar: String? = null,
+    /** Pesan ramah setelah logout biasa, ditampilkan sebagai pita hijau di layar Login. */
+    val pesanKeluar: String? = null,
 ) {
     val isLoggedIn: Boolean get() = !token.isNullOrBlank()
     val isPemilik: Boolean get() = peran == "pemilik"
@@ -44,12 +46,14 @@ class SessionManager(context: Context) {
             nama = prefs[KEY_NAMA],
             email = prefs[KEY_EMAIL],
             alasanKeluar = prefs[KEY_ALASAN_KELUAR],
+            pesanKeluar = prefs[KEY_PESAN_KELUAR],
         )
     }
 
     suspend fun save(token: String, pengguna: Pengguna) {
         store.edit { prefs ->
             prefs.remove(KEY_ALASAN_KELUAR) // login baru: lupakan alasan sesi lama
+            prefs.remove(KEY_PESAN_KELUAR)
             prefs[KEY_TOKEN] = token
             prefs[KEY_PERAN] = pengguna.peran
             prefs[KEY_NAMA] = pengguna.nama
@@ -66,9 +70,12 @@ class SessionManager(context: Context) {
         }
     }
 
-    /** Logout biasa: hapus semua data sesi. */
-    suspend fun clear() {
-        store.edit { it.clear() }
+    /** Logout biasa: hapus semua data sesi. [pesan] (opsional) ditampilkan di layar Login. */
+    suspend fun clear(pesan: String? = null) {
+        store.edit {
+            it.clear()
+            if (pesan != null) it[KEY_PESAN_KELUAR] = pesan
+        }
     }
 
     /**
@@ -89,5 +96,6 @@ class SessionManager(context: Context) {
         val KEY_NAMA = stringPreferencesKey("nama")
         val KEY_EMAIL = stringPreferencesKey("email")
         val KEY_ALASAN_KELUAR = stringPreferencesKey("alasan_keluar")
+        val KEY_PESAN_KELUAR = stringPreferencesKey("pesan_keluar")
     }
 }

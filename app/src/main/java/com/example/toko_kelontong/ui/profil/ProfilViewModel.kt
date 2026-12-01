@@ -32,8 +32,9 @@ class ProfilViewModel(private val repository: AuthRepository) : ViewModel() {
         muat()
     }
 
+    /** Dipanggil setiap kali lembar Edit profil dibuka, supaya isiannya data terbaru dari server. */
     fun muat() {
-        _state.update { it.copy(isLoading = true, errorMessage = null) }
+        _state.update { it.copy(isLoading = true, errorMessage = null, pesanSukses = null, namaError = null, noHpError = null) }
         viewModelScope.launch {
             when (val result = repository.me()) {
                 is ApiResult.Success -> {
@@ -66,7 +67,7 @@ class ProfilViewModel(private val repository: AuthRepository) : ViewModel() {
         val sekarang = _state.value
         if (sekarang.isSaving) return
 
-        val namaError = Validators.required(sekarang.nama, "Nama")
+        val namaError = Validators.nama(sekarang.nama)
         val noHpError = Validators.noHp(sekarang.noHp)
         if (namaError != null || noHpError != null) {
             _state.update { it.copy(namaError = namaError, noHpError = noHpError) }
@@ -77,7 +78,7 @@ class ProfilViewModel(private val repository: AuthRepository) : ViewModel() {
         viewModelScope.launch {
             when (val result = repository.ubahProfil(sekarang.nama.trim(), sekarang.noHp.trim())) {
                 is ApiResult.Success -> _state.update {
-                    it.copy(isSaving = false, pesanSukses = result.message ?: "Profil tersimpan.")
+                    it.copy(isSaving = false, pesanSukses = "Profil diperbarui")
                 }
                 is ApiResult.Error -> _state.update {
                     it.copy(

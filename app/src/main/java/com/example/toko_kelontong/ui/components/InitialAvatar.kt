@@ -31,14 +31,14 @@ fun InitialAvatar(
     val tones = LarisTheme.colors.tones
     Surface(
         modifier = modifier.size(size),
-        shape = MaterialTheme.shapes.medium,
+        shape = if (size >= 64.dp) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.medium,
         color = tones[Math.floorMod(toneKey, tones.size)],
         contentColor = LarisTheme.colors.onAccent,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 inisialNama(nama),
-                style = if (size >= 64.dp) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge,
+                style = if (size >= 64.dp) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.labelLarge,
             )
         }
     }

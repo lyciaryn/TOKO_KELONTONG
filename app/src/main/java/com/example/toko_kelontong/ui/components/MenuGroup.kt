@@ -1,13 +1,22 @@
 package com.example.toko_kelontong.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
@@ -16,12 +25,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -82,5 +94,70 @@ fun MenuRow(
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = colors.ink3)
             }
         }
+    }
+}
+
+/** Kartu putih berisi beberapa [SwitchRow] (".ns-list"), mis. pilihan notifikasi. */
+@Composable
+fun SwitchGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        shape = MaterialTheme.shapes.large,
+        color = LarisTheme.colors.card,
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), content = content)
+    }
+}
+
+/** Satu baris berisi judul, keterangan, dan saklar di kanan (".sw-row"). */
+@Composable
+fun SwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    showDivider: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val colors = LarisTheme.colors
+    Column {
+        if (showDivider) HorizontalDivider(color = colors.line)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.5.sp), color = colors.ink)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = colors.ink3)
+            }
+            Saklar(checked)
+        }
+    }
+}
+
+/** Saklar 44x26 seperti prototype: abu-abu saat mati, gelap dengan bulatan lime saat menyala. */
+@Composable
+private fun Saklar(checked: Boolean) {
+    val colors = LarisTheme.colors
+    val geser by animateDpAsState(if (checked) 18.dp else 0.dp, label = "geser")
+    val latar by animateColorAsState(if (checked) colors.ink else colors.track, label = "latar")
+    val bulatan by animateColorAsState(if (checked) colors.accent else colors.card, label = "bulatan")
+    Box(
+        Modifier
+            .width(44.dp)
+            .height(26.dp)
+            .background(latar, RoundedCornerShape(13.dp))
+            .padding(3.dp),
+    ) {
+        Box(
+            Modifier
+                .offset(x = geser)
+                .size(20.dp)
+                .background(bulatan, CircleShape),
+        )
     }
 }

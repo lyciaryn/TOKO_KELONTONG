@@ -28,6 +28,11 @@ class GantiPasswordViewModel(private val repository: AuthRepository) : ViewModel
     private val _state = MutableStateFlow(GantiPasswordUiState())
     val state: StateFlow<GantiPasswordUiState> = _state.asStateFlow()
 
+    /** Kosongkan form setiap kali lembar Ubah password dibuka. */
+    fun mulai() {
+        _state.value = GantiPasswordUiState()
+    }
+
     fun ubahPasswordLama(nilai: String) = _state.update {
         it.copy(passwordLama = nilai, passwordLamaError = null, pesanSukses = null)
     }
@@ -44,14 +49,13 @@ class GantiPasswordViewModel(private val repository: AuthRepository) : ViewModel
         val sekarang = _state.value
         if (sekarang.isSaving) return
 
-        val lamaError = Validators.required(sekarang.passwordLama, "Password lama")
-        val baruError = Validators.password(sekarang.passwordBaru)
-            ?: if (sekarang.passwordBaru == sekarang.passwordLama) {
-                "Password baru harus berbeda dari password lama"
-            } else {
-                null
-            }
-        val konfirmasiError = Validators.konfirmasiPassword(sekarang.passwordBaru, sekarang.konfirmasi)
+        val lamaError = if (sekarang.passwordLama.isEmpty()) "Isi password saat ini" else null
+        val baruError = when {
+            sekarang.passwordBaru.length < 8 -> "Password baru minimal 8 karakter"
+            sekarang.passwordBaru == sekarang.passwordLama -> "Password baru harus berbeda dari password lama"
+            else -> null
+        }
+        val konfirmasiError = if (sekarang.konfirmasi != sekarang.passwordBaru) "Password tidak sama" else null
         if (lamaError != null || baruError != null || konfirmasiError != null) {
             _state.update {
                 it.copy(
@@ -73,7 +77,7 @@ class GantiPasswordViewModel(private val repository: AuthRepository) : ViewModel
             when (result) {
                 // Berhasil: kosongkan semua kolom supaya password tidak tertinggal di layar.
                 is ApiResult.Success -> _state.value = GantiPasswordUiState(
-                    pesanSukses = result.message ?: "Password berhasil diganti.",
+                    pesanSukses = "Password berhasil diubah",
                 )
                 is ApiResult.Error -> _state.update {
                     it.copy(

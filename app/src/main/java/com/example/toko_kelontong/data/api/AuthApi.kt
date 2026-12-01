@@ -5,6 +5,8 @@ import com.example.toko_kelontong.data.model.AuthData
 import com.example.toko_kelontong.data.model.GantiPasswordRequest
 import com.example.toko_kelontong.data.model.LoginRequest
 import com.example.toko_kelontong.data.model.Pengguna
+import com.example.toko_kelontong.data.model.PreferensiNotifikasiData
+import com.example.toko_kelontong.data.model.PreferensiNotifikasiRequest
 import com.example.toko_kelontong.data.model.RegisterRequest
 import com.example.toko_kelontong.data.model.UbahProfilRequest
 import retrofit2.Response
@@ -33,4 +35,9 @@ interface AuthApi {
 
     @PUT("auth/password")
     suspend fun gantiPassword(@Body body: GantiPasswordRequest): Response<ApiResponse<Unit>>
+
+    @PATCH("auth/notifikasi")
+    suspend fun ubahPreferensiNotifikasi(
+        @Body body: PreferensiNotifikasiRequest,
+    ): Response<ApiResponse<PreferensiNotifikasiData>>
 }

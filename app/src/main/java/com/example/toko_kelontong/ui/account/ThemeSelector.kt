@@ -1,6 +1,5 @@
 package com.example.toko_kelontong.ui.account
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -29,15 +28,19 @@ fun ThemeSelector(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
+    /** false kalau judul "Tampilan" sudah ditulis oleh layar pemanggil (mis. Pengaturan). */
+    withHeader: Boolean = true,
 ) {
     Column(modifier) {
-        Text("Tampilan", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Tema terang, gelap, atau ikuti sistem.",
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Normal),
-            color = LarisTheme.colors.ink3,
-            modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
-        )
+        if (withHeader) {
+            Text("Tampilan", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Tema terang, gelap, atau ikuti sistem.",
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Normal),
+                color = LarisTheme.colors.ink3,
+                modifier = Modifier.padding(top = 2.dp, bottom = 10.dp),
+            )
+        }
         SegmentedControl(ThemeOptions, selected, onSelect)
     }
 }
