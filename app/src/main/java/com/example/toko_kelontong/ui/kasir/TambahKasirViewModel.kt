@@ -14,20 +14,21 @@ import kotlinx.coroutines.launch
 data class TambahKasirUiState(
     val nama: String = "",
     val email: String = "",
-    val noHp: String = "",
+    /** Password sementara; ditampilkan terbuka supaya bisa dibacakan ke kasir. */
     val password: String = "",
-    val konfirmasi: String = "",
     val namaError: String? = null,
     val emailError: String? = null,
-    val noHpError: String? = null,
     val passwordError: String? = null,
-    val konfirmasiError: String? = null,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     /** Terisi nama kasir baru setelah berhasil disimpan. Layar memakainya untuk kembali ke daftar. */
     val kasirBaru: String? = null,
 )
 
+/**
+ * Form Tambah kasir sesuai prototype: nama, email, dan password sementara (bisa diacak).
+ * Nomor HP bisa diisi belakangan lewat "Ubah data" di lembar detail kasir.
+ */
 class TambahKasirViewModel(private val repository: KasirRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(TambahKasirUiState())
@@ -35,37 +36,34 @@ class TambahKasirViewModel(private val repository: KasirRepository) : ViewModel(
 
     fun ubahNama(v: String) = _state.update { it.copy(nama = v, namaError = null) }
     fun ubahEmail(v: String) = _state.update { it.copy(email = v, emailError = null) }
-    fun ubahNoHp(v: String) = _state.update { it.copy(noHp = v, noHpError = null) }
     fun ubahPassword(v: String) = _state.update { it.copy(password = v, passwordError = null) }
-    fun ubahKonfirmasi(v: String) = _state.update { it.copy(konfirmasi = v, konfirmasiError = null) }
+
+    /** Tombol "Acak": isi password sementara seperti "toko-4821". */
+    fun acakPassword() = ubahPassword(buatPasswordSementara(listOf("kasir", "toko", "laris", "warung").random()))
 
     fun simpan() {
         val s = _state.value
         if (s.isSaving) return
 
         val dicek = s.copy(
-            namaError = Validators.required(s.nama, "Nama"),
+            namaError = Validators.nama(s.nama),
             emailError = Validators.email(s.email),
-            noHpError = Validators.noHp(s.noHp),
             passwordError = Validators.password(s.password),
-            konfirmasiError = Validators.konfirmasiPassword(s.password, s.konfirmasi),
         )
-        val adaError = listOf(
-            dicek.namaError, dicek.emailError, dicek.noHpError, dicek.passwordError, dicek.konfirmasiError,
-        ).any { it != null }
-        if (adaError) {
+        if (listOf(dicek.namaError, dicek.emailError, dicek.passwordError).any { it != null }) {
             _state.value = dicek
             return
         }
 
         _state.update { it.copy(isSaving = true, errorMessage = null) }
         viewModelScope.launch {
+            // API meminta konfirmasi password; di form ini password terlihat, jadi cukup dikirim dua kali.
             val result = repository.tambah(
                 nama = s.nama.trim(),
                 email = s.email.trim(),
-                noHp = s.noHp.trim(),
+                noHp = "",
                 password = s.password,
-                konfirmasi = s.konfirmasi,
+                konfirmasi = s.password,
             )
             when (result) {
                 is ApiResult.Success -> _state.update {
@@ -77,7 +75,6 @@ class TambahKasirViewModel(private val repository: KasirRepository) : ViewModel(
                         errorMessage = result.message.takeIf { result.fieldErrors.isEmpty() },
                         namaError = result.fieldErrors["nama"],
                         emailError = result.fieldErrors["email"],
-                        noHpError = result.fieldErrors["no_hp"],
                         passwordError = result.fieldErrors["password"],
                     )
                 }

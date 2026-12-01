@@ -7,6 +7,7 @@ import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.KasirRepository
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.Validators
+import com.example.toko_kelontong.ui.components.JenisToast
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,10 +15,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
-/** Dialog yang sedang terbuka di layar Kelola Kasir. Setiap jenis membawa isian sendiri. */
-sealed interface DialogKasir {
+/** Lembar bawah yang sedang terbuka di layar Kelola Kasir. Setiap jenis membawa datanya sendiri. */
+sealed interface LembarKasir {
     val kasir: Kasir
+
+    /** Detail kasir: status, total transaksi, dan menu aksi. */
+    data class Detail(override val kasir: Kasir) : LembarKasir
 
     data class Ubah(
         override val kasir: Kasir,
@@ -25,32 +30,30 @@ sealed interface DialogKasir {
         val noHp: String = kasir.noHp.orEmpty(),
         val namaError: String? = null,
         val noHpError: String? = null,
-    ) : DialogKasir
+    ) : LembarKasir
 
-    data class ResetPassword(
-        override val kasir: Kasir,
-        val password: String = "",
-        val konfirmasi: String = "",
-        val passwordError: String? = null,
-        val konfirmasiError: String? = null,
-    ) : DialogKasir
+    /** Password sementara hasil reset, untuk diberikan ke kasir. */
+    data class PasswordBaru(override val kasir: Kasir, val password: String) : LembarKasir
 
-    data class Hapus(override val kasir: Kasir) : DialogKasir
+    /** Konfirmasi hapus (kasir belum punya transaksi). */
+    data class Hapus(override val kasir: Kasir) : LembarKasir
+
+    /** Kasir sudah bertransaksi, jadi hanya bisa dinonaktifkan. */
+    data class TidakBisaDihapus(override val kasir: Kasir) : LembarKasir
 }
+
+data class PesanKasir(val teks: String, val jenis: JenisToast = JenisToast.Sukses)
 
 data class KelolaKasirUiState(
     val cari: String = "",
     val daftar: UiState<List<Kasir>> = UiState.Loading,
-    /** Id kasir yang sedang diproses (mis. status sedang diubah), supaya tombolnya dikunci. */
-    val sedangDiproses: Set<Int> = emptySet(),
-    /** Pesan singkat hasil aksi terakhir, mis. "Kasir dinonaktifkan." */
-    val pesan: String? = null,
-    /** Kasir yang sedang dibuka di lembar aksi bawah (bottom sheet). */
-    val kasirDipilih: Kasir? = null,
-    val dialog: DialogKasir? = null,
-    val dialogMenyimpan: Boolean = false,
-    /** Pesan error umum di dalam dialog, mis. kasir tidak bisa dihapus karena sudah bertransaksi. */
-    val dialogError: String? = null,
+    val lembar: LembarKasir? = null,
+    /** Sedang menunggu jawaban server untuk aksi di lembar (tombol dikunci). */
+    val memproses: Boolean = false,
+    /** Pesan error di dalam lembar Ubah, mis. gagal tersimpan. */
+    val lembarError: String? = null,
+    /** Pesan singkat sekali tampil (toast), mis. "Dimas dinonaktifkan". */
+    val pesan: PesanKasir? = null,
 )
 
 class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel() {
@@ -67,7 +70,7 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
     fun muat() {
         muatJob?.cancel()
         muatJob = viewModelScope.launch {
-            // Spinner hanya ditampilkan kalau belum ada data sama sekali.
+            // Skeleton hanya ditampilkan kalau belum ada data sama sekali.
             if (_state.value.daftar !is UiState.Success) {
                 _state.update { it.copy(daftar = UiState.Loading) }
             }
@@ -80,9 +83,9 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
         }
     }
 
-    /** Dipanggil saat kembali dari layar lain (mis. setelah kasir baru ditambahkan). */
+    /** Dipanggil saat kembali dari layar Tambah kasir, membawa pesan berhasilnya. */
     fun muatUlang(pesan: String? = null) {
-        _state.update { it.copy(pesan = pesan) }
+        _state.update { it.copy(pesan = pesan?.let { p -> PesanKasir(p) }) }
         muat()
     }
 
@@ -96,146 +99,120 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
         }
     }
 
-    fun ubahStatus(kasir: Kasir, aktif: Boolean) {
-        if (kasir.idPengguna in _state.value.sedangDiproses) return
-        _state.update {
-            it.copy(kasirDipilih = null, sedangDiproses = it.sedangDiproses + kasir.idPengguna, pesan = null)
-        }
+    fun pesanDitampilkan() = _state.update { it.copy(pesan = null) }
 
-        viewModelScope.launch {
-            when (val result = repository.ubahStatus(kasir.idPengguna, aktif)) {
+    // ---------- Buka / tutup lembar ----------
+
+    fun pilihKasir(kasir: Kasir) = buka(LembarKasir.Detail(kasir))
+    fun bukaUbah(kasir: Kasir) = buka(LembarKasir.Ubah(kasir))
+
+    /** Kasir yang sudah bertransaksi tidak boleh dihapus (riwayat harus utuh). */
+    fun bukaHapus(kasir: Kasir) = buka(
+        if (kasir.totalTransaksi > 0) LembarKasir.TidakBisaDihapus(kasir) else LembarKasir.Hapus(kasir)
+    )
+
+    private fun buka(lembar: LembarKasir) = _state.update { it.copy(lembar = lembar, lembarError = null) }
+
+    fun tutupLembar() = _state.update { if (it.memproses) it else it.copy(lembar = null, lembarError = null) }
+
+    // ---------- Aksi ----------
+
+    fun ubahStatus(kasir: Kasir) {
+        val aktifkan = !kasir.isAktif
+        proses {
+            when (val result = repository.ubahStatus(kasir.idPengguna, aktifkan)) {
                 is ApiResult.Success -> {
-                    val baru = result.data ?: kasir.copy(status = if (aktif) "aktif" else "nonaktif")
+                    val baru = result.data ?: kasir.copy(status = if (aktifkan) "aktif" else "nonaktif")
                     gantiDiDaftar(baru)
-                    _state.update { it.copy(pesan = result.message) }
+                    val nama = namaDepan(kasir)
+                    selesai(
+                        if (aktifkan) PesanKasir("$nama aktif kembali") else PesanKasir("$nama dinonaktifkan", JenisToast.Info)
+                    )
                 }
-                is ApiResult.Error -> _state.update { it.copy(pesan = result.message) }
+                is ApiResult.Error -> gagalToast(result)
             }
-            _state.update { it.copy(sedangDiproses = it.sedangDiproses - kasir.idPengguna) }
         }
     }
 
-    // ---------- Lembar aksi bawah ----------
-
-    fun pilihKasir(kasir: Kasir) = _state.update { it.copy(kasirDipilih = kasir, pesan = null) }
-
-    fun tutupLembar() = _state.update { it.copy(kasirDipilih = null) }
-
-    // ---------- Dialog: buka, isi, tutup ----------
-
-    fun bukaUbah(kasir: Kasir) = bukaDialog(DialogKasir.Ubah(kasir))
-    fun bukaResetPassword(kasir: Kasir) = bukaDialog(DialogKasir.ResetPassword(kasir))
-    fun bukaHapus(kasir: Kasir) = bukaDialog(DialogKasir.Hapus(kasir))
-
-    private fun bukaDialog(dialog: DialogKasir) = _state.update {
-        // Lembar aksi ditutup dulu, lalu dialog yang dipilih dibuka.
-        it.copy(kasirDipilih = null, dialog = dialog, dialogError = null, pesan = null)
-    }
-
-    fun tutupDialog() = _state.update {
-        if (it.dialogMenyimpan) it else it.copy(dialog = null, dialogError = null)
+    /**
+     * Seperti prototype: aplikasi membuat password sementara sendiri (mis. "laris-4821"),
+     * mengirimnya ke server, lalu menampilkannya supaya pemilik bisa memberikannya ke kasir.
+     */
+    fun resetPassword(kasir: Kasir) {
+        val password = buatPasswordSementara("laris")
+        proses {
+            when (val result = repository.resetPassword(kasir.idPengguna, password, password)) {
+                is ApiResult.Success -> {
+                    // Kunci akun ikut terbuka dan hitungan salah password kembali nol.
+                    val baru = kasir.copy(terkunciSampai = null, gagalLogin = 0)
+                    gantiDiDaftar(baru)
+                    _state.update { it.copy(lembar = LembarKasir.PasswordBaru(baru, password)) }
+                }
+                is ApiResult.Error -> gagalToast(result)
+            }
+        }
     }
 
     fun isiUbah(nama: String, noHp: String) = _state.update { s ->
-        val d = s.dialog as? DialogKasir.Ubah ?: return@update s
-        s.copy(dialog = d.copy(nama = nama, noHp = noHp, namaError = null, noHpError = null))
+        val l = s.lembar as? LembarKasir.Ubah ?: return@update s
+        s.copy(lembar = l.copy(nama = nama, noHp = noHp, namaError = null, noHpError = null))
     }
 
-    fun isiResetPassword(password: String, konfirmasi: String) = _state.update { s ->
-        val d = s.dialog as? DialogKasir.ResetPassword ?: return@update s
-        s.copy(dialog = d.copy(password = password, konfirmasi = konfirmasi, passwordError = null, konfirmasiError = null))
-    }
-
-    /** Tombol utama dialog ditekan. Aksinya tergantung jenis dialog yang terbuka. */
-    fun konfirmasiDialog() {
-        val s = _state.value
-        if (s.dialogMenyimpan) return
-        when (val d = s.dialog) {
-            is DialogKasir.Ubah -> simpanUbah(d)
-            is DialogKasir.ResetPassword -> simpanResetPassword(d)
-            is DialogKasir.Hapus -> jalankanHapus(d)
-            null -> Unit
-        }
-    }
-
-    private fun simpanUbah(d: DialogKasir.Ubah) {
-        val dicek = d.copy(
-            namaError = Validators.required(d.nama, "Nama"),
-            noHpError = Validators.noHp(d.noHp),
-        )
+    fun simpanUbah() {
+        val l = _state.value.lembar as? LembarKasir.Ubah ?: return
+        val dicek = l.copy(namaError = Validators.nama(l.nama), noHpError = Validators.noHp(l.noHp))
         if (dicek.namaError != null || dicek.noHpError != null) {
-            _state.update { it.copy(dialog = dicek) }
+            _state.update { it.copy(lembar = dicek) }
             return
         }
-        prosesDialog {
-            when (val result = repository.ubah(d.kasir.idPengguna, d.nama.trim(), d.noHp.trim())) {
+        proses {
+            when (val result = repository.ubah(l.kasir.idPengguna, l.nama.trim(), l.noHp.trim())) {
                 is ApiResult.Success -> {
                     result.data?.let { gantiDiDaftar(it) }
-                    selesai(result.message ?: "Data kasir diperbarui.")
+                    selesai(PesanKasir("Data kasir diperbarui"))
                 }
-                is ApiResult.Error -> gagal(result) { dialog ->
-                    (dialog as DialogKasir.Ubah).copy(
-                        namaError = result.fieldErrors["nama"],
-                        noHpError = result.fieldErrors["no_hp"],
+                is ApiResult.Error -> _state.update { s ->
+                    val ubah = s.lembar as? LembarKasir.Ubah ?: return@update s
+                    s.copy(
+                        lembar = ubah.copy(namaError = result.fieldErrors["nama"], noHpError = result.fieldErrors["no_hp"]),
+                        lembarError = result.message.takeIf { result.fieldErrors.isEmpty() },
                     )
                 }
             }
         }
     }
 
-    private fun simpanResetPassword(d: DialogKasir.ResetPassword) {
-        val dicek = d.copy(
-            passwordError = Validators.password(d.password),
-            konfirmasiError = Validators.konfirmasiPassword(d.password, d.konfirmasi),
-        )
-        if (dicek.passwordError != null || dicek.konfirmasiError != null) {
-            _state.update { it.copy(dialog = dicek) }
-            return
-        }
-        prosesDialog {
-            when (val result = repository.resetPassword(d.kasir.idPengguna, d.password, d.konfirmasi)) {
-                is ApiResult.Success -> selesai(result.message ?: "Password kasir direset.")
-                is ApiResult.Error -> gagal(result) { dialog ->
-                    (dialog as DialogKasir.ResetPassword).copy(passwordError = result.fieldErrors["password_baru"])
-                }
-            }
-        }
-    }
-
-    private fun jalankanHapus(d: DialogKasir.Hapus) = prosesDialog {
-        when (val result = repository.hapus(d.kasir.idPengguna)) {
+    fun hapus(kasir: Kasir) = proses {
+        when (val result = repository.hapus(kasir.idPengguna)) {
             is ApiResult.Success -> {
-                hapusDariDaftar(d.kasir.idPengguna)
-                selesai(result.message ?: "Kasir dihapus.")
+                hapusDariDaftar(kasir.idPengguna)
+                selesai(PesanKasir("Akun kasir dihapus"))
             }
-            // Mis. 409: kasir sudah punya transaksi. Dialog tetap terbuka dan menampilkan alasannya.
-            is ApiResult.Error -> gagal(result)
+            // 409: ternyata sudah punya transaksi (mis. data di HP belum diperbarui).
+            is ApiResult.Error -> if (result.code == 409) {
+                _state.update { it.copy(lembar = LembarKasir.TidakBisaDihapus(kasir)) }
+            } else {
+                gagalToast(result)
+            }
         }
     }
 
-    /** Jalankan permintaan ke server sambil menandai dialog "sedang menyimpan". */
-    private fun prosesDialog(aksi: suspend () -> Unit) {
-        _state.update { it.copy(dialogMenyimpan = true, dialogError = null) }
+    // ---------- Pembantu ----------
+
+    /** Jalankan permintaan ke server sambil menandai lembar "sedang memproses". */
+    private fun proses(aksi: suspend () -> Unit) {
+        if (_state.value.memproses) return
+        _state.update { it.copy(memproses = true, lembarError = null) }
         viewModelScope.launch {
             aksi()
-            _state.update { it.copy(dialogMenyimpan = false) }
+            _state.update { it.copy(memproses = false) }
         }
     }
 
-    private fun selesai(pesan: String) = _state.update {
-        it.copy(dialog = null, dialogError = null, pesan = pesan)
-    }
+    private fun selesai(pesan: PesanKasir) = _state.update { it.copy(lembar = null, pesan = pesan) }
 
-    private fun gagal(
-        result: ApiResult.Error,
-        errorKolom: (DialogKasir) -> DialogKasir = { it },
-    ) = _state.update { s ->
-        val dialog = s.dialog ?: return@update s
-        s.copy(
-            dialog = errorKolom(dialog),
-            dialogError = result.message.takeIf { result.fieldErrors.isEmpty() },
-        )
-    }
+    private fun gagalToast(result: ApiResult.Error) =
+        _state.update { it.copy(pesan = PesanKasir(result.message, JenisToast.Error)) }
 
     private fun hapusDariDaftar(id: Int) = _state.update { s ->
         val daftar = s.daftar as? UiState.Success ?: return@update s
@@ -243,14 +220,31 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
         s.copy(daftar = if (sisa.isEmpty()) UiState.Empty else UiState.Success(sisa))
     }
 
-    /** Ganti satu baris di daftar tanpa memuat ulang seluruh daftar dari server. */
+    /**
+     * Ganti satu baris di daftar tanpa memuat ulang dari server. Ringkasan transaksi
+     * tidak ikut dikirim di jawaban ubah/status, jadi angka lamanya dipertahankan.
+     */
     private fun gantiDiDaftar(baru: Kasir) = _state.update { state ->
-        val daftar = state.daftar
-        if (daftar !is UiState.Success) return@update state
+        val daftar = state.daftar as? UiState.Success ?: return@update state
         state.copy(
             daftar = UiState.Success(
-                daftar.data.map { if (it.idPengguna == baru.idPengguna) baru else it }
+                daftar.data.map { lama ->
+                    if (lama.idPengguna != baru.idPengguna) {
+                        lama
+                    } else {
+                        baru.copy(
+                            totalTransaksi = lama.totalTransaksi,
+                            transaksiHariIni = lama.transaksiHariIni,
+                            omzetHariIni = lama.omzetHariIni,
+                        )
+                    }
+                }
             )
         )
     }
+
+    private fun namaDepan(kasir: Kasir) = kasir.nama.trim().substringBefore(' ')
 }
+
+/** Password sementara yang mudah dibacakan, mis. "laris-4821" (10 karakter, ada angkanya). */
+fun buatPasswordSementara(awalan: String): String = "$awalan-${Random.nextInt(1000, 10000)}"

@@ -6,6 +6,8 @@ import com.example.toko_kelontong.data.model.AuthData
 import com.example.toko_kelontong.data.model.GantiPasswordRequest
 import com.example.toko_kelontong.data.model.LoginRequest
 import com.example.toko_kelontong.data.model.Pengguna
+import com.example.toko_kelontong.data.model.PreferensiNotifikasiData
+import com.example.toko_kelontong.data.model.PreferensiNotifikasiRequest
 import com.example.toko_kelontong.data.model.RegisterRequest
 import com.example.toko_kelontong.data.model.UbahProfilRequest
 
@@ -49,9 +51,13 @@ class AuthRepository(
         api.gantiPassword(GantiPasswordRequest(passwordLama, passwordBaru, konfirmasi))
     }
 
+    /** Kirim satu atau beberapa pilihan notifikasi, mis. mapOf("tutup_kas" to false). */
+    suspend fun ubahPreferensiNotifikasi(perubahan: Map<String, Boolean>): ApiResult<PreferensiNotifikasiData> =
+        safeApiCall { api.ubahPreferensiNotifikasi(PreferensiNotifikasiRequest(perubahan)) }
+
     suspend fun logout() {
         safeApiCall { api.logout() }
-        session.clear()
+        session.clear(pesan = "Anda sudah keluar. Sampai jumpa lagi!")
     }
 
     private suspend fun saveIfSuccess(result: ApiResult<AuthData>): ApiResult<AuthData> {

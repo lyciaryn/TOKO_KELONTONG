@@ -9,6 +9,8 @@ data class Pengguna(
     @SerializedName("no_hp") val noHp: String? = null,
     val peran: String = "",
     val status: String = "aktif",
+    /** Jenis notifikasi yang dinyalakan, mis. {"stok_menipis": true}. Hanya dikirim GET auth/me. */
+    @SerializedName("preferensi_notifikasi") val preferensiNotifikasi: Map<String, Boolean>? = null,
 ) {
     val isPemilik: Boolean get() = peran == "pemilik"
 }
@@ -42,4 +44,12 @@ data class GantiPasswordRequest(
     @SerializedName("password_lama") val passwordLama: String,
     @SerializedName("password_baru") val passwordBaru: String,
     @SerializedName("password_baru_confirmation") val passwordBaruConfirmation: String,
+)
+
+data class PreferensiNotifikasiRequest(
+    @SerializedName("preferensi_notifikasi") val preferensiNotifikasi: Map<String, Boolean>,
+)
+
+data class PreferensiNotifikasiData(
+    @SerializedName("preferensi_notifikasi") val preferensiNotifikasi: Map<String, Boolean> = emptyMap(),
 )

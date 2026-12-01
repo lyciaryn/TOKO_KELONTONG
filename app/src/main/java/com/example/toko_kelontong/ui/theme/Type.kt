@@ -1,12 +1,32 @@
 package com.example.toko_kelontong.ui.theme
 
+import com.example.toko_kelontong.R
+
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val LarisFontFamily = FontFamily.Default
+/**
+ * Font Urbanist, sama dengan prototype (lisensi OFL, lihat licenses/Urbanist-OFL.txt).
+ * File-nya satu "variable font" yang memuat semua ketebalan; setiap ketebalan dipilih
+ * lewat FontVariation.weight. Di Android 7 (API 24-25) otomatis memakai ketebalan normal.
+ */
+private fun urbanist(weight: FontWeight) = Font(
+    resId = R.font.urbanist,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+)
+
+private val LarisFontFamily = FontFamily(
+    listOf(
+        FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold,
+        FontWeight.Bold, FontWeight.ExtraBold, FontWeight.Black,
+    ).map(::urbanist)
+)
 
 private fun style(size: Int, weight: FontWeight, lineHeight: Int, tracking: Double = 0.0) = TextStyle(
     fontFamily = LarisFontFamily,
