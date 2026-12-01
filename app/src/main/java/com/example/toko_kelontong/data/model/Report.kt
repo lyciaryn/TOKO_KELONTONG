@@ -2,16 +2,39 @@ package com.example.toko_kelontong.data.model
 
 import com.google.gson.annotations.SerializedName
 
-data class ReportSummary(
-    @SerializedName("omzet_harian") val omzetHarian: Double = 0.0,
+data class Dashboard(
+    val omzet: Double = 0.0,
     @SerializedName("jumlah_transaksi") val jumlahTransaksi: Int = 0,
+    val laba: Double = 0.0,
     @SerializedName("stok_menipis") val stokMenipis: List<Product> = emptyList(),
+)
+
+data class ReportSummary(
+    val dari: String = "",
+    val sampai: String = "",
+    val omzet: Double = 0.0,
+    @SerializedName("jumlah_transaksi") val jumlahTransaksi: Int = 0,
+    val laba: Double = 0.0,
+    @SerializedName("per_metode") val perMetode: List<MetodeBayar> = emptyList(),
+    @SerializedName("produk_terlaris") val produkTerlaris: List<ProdukTerlaris> = emptyList(),
+)
+
+data class MetodeBayar(
+    @SerializedName("metode_bayar") val metode: String = "",
+    val jumlah: Int = 0,
+    val total: Double = 0.0,
+)
+
+data class ProdukTerlaris(
+    @SerializedName("nama_produk") val nama: String = "",
+    val qty: Double = 0.0,
+    val total: Double = 0.0,
 )
 
 data class ImportResult(
     val berhasil: Int = 0,
     val gagal: Int = 0,
-    val errors: List<ImportRowError> = emptyList(),
+    @SerializedName("baris_gagal") val barisGagal: List<ImportRowError> = emptyList(),
 )
 
 data class ImportRowError(

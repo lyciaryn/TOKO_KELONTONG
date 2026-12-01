@@ -29,6 +29,7 @@ import com.example.toko_kelontong.ui.components.ToastState
 import com.example.toko_kelontong.ui.history.historyGraph
 import com.example.toko_kelontong.ui.home.homeGraph
 import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.report.reportGraph
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -76,7 +77,8 @@ fun TokoApp(container: AppContainer) {
                     popExitTransition = { ExitTransition.None },
                 ) {
                     authGraph(container, navController)
-                    homeGraph(navController) { session }
+                    homeGraph(container, navController) { session }
+                    reportGraph(container, navController)
                     catalogGraph(container, navController)
                     cashierGraph(navController)
                     historyGraph(navController)

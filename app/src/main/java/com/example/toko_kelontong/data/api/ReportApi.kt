@@ -1,6 +1,7 @@
 package com.example.toko_kelontong.data.api
 
 import com.example.toko_kelontong.data.model.ApiResponse
+import com.example.toko_kelontong.data.model.Dashboard
 import com.example.toko_kelontong.data.model.ImportResult
 import com.example.toko_kelontong.data.model.ReportSummary
 import okhttp3.MultipartBody
@@ -15,23 +16,24 @@ import retrofit2.http.Streaming
 
 interface ReportApi {
 
-    @Multipart
-    @POST("products/import")
-    suspend fun importProducts(
-        @Part file: MultipartBody.Part,
-    ): Response<ApiResponse<ImportResult>>
+    @GET("dashboard")
+    suspend fun getDashboard(): Response<ApiResponse<Dashboard>>
+
+    @GET("laporan/ringkasan")
+    suspend fun getSummary(
+        @Query("dari") from: String?,
+        @Query("sampai") to: String?,
+    ): Response<ApiResponse<ReportSummary>>
 
     @Streaming
-    @GET("reports/export")
+    @GET("laporan/ekspor")
     suspend fun exportReport(
-        @Query("from") from: String? = null,
-        @Query("to") to: String? = null,
-        @Query("format") format: String = "csv",
+        @Query("dari") from: String?,
+        @Query("sampai") to: String?,
+        @Query("format") format: String,
     ): Response<ResponseBody>
 
-    @GET("reports/summary")
-    suspend fun getReportSummary(
-        @Query("from") from: String? = null,
-        @Query("to") to: String? = null,
-    ): Response<ApiResponse<ReportSummary>>
+    @Multipart
+    @POST("produk/impor")
+    suspend fun importProducts(@Part file: MultipartBody.Part): Response<ApiResponse<ImportResult>>
 }

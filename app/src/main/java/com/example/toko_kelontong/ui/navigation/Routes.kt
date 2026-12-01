@@ -9,6 +9,8 @@ object Routes {
     const val CASHIER = "cashier"
     const val HISTORY = "history"
     const val ACCOUNT = "account"
+    const val REPORTS = "reports"
+    const val IMPORT = "import"
 
     const val KELOLA_KASIR = "kelola-kasir"
     const val TAMBAH_KASIR = "kelola-kasir/tambah"
