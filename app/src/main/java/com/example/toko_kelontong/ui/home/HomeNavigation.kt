@@ -16,7 +16,7 @@ fun NavGraphBuilder.homeGraph(
     session: () -> Session,
 ) {
     tabScreen(Routes.HOME, navController) {
-        if (session().isOwner) {
+        if (session().isPemilik) {
             DashboardScreen(
                 session = session(),
                 viewModel = appViewModel { DashboardViewModel(container.reportRepository) },

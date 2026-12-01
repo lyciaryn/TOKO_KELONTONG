@@ -12,5 +12,12 @@ object Routes {
     const val REPORTS = "reports"
     const val IMPORT = "import"
 
+    const val KELOLA_KASIR = "kelola-kasir"
+    const val TAMBAH_KASIR = "kelola-kasir/tambah"
+    const val PENGATURAN = "pengaturan"
+    const val SEGERA_HADIR = "segera-hadir/{judul}"
+
+    fun segeraHadir(judul: String) = "segera-hadir/" + android.net.Uri.encode(judul)
+
     val Auth = setOf(LOGIN, REGISTER)
 }

@@ -1,0 +1,13 @@
+kotlin version: 2.4.10
+error message: java.io.IOException: Cannot run program "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java" (in directory "/Users/fathinabrarathaullah2005/Library/Application Support/kotlin/daemon"): Failed to exec spawn helper: pid: 63150, exit code: 1, error: 0 (none) 
+Possible reasons:
+  - Spawn helper ran into JDK version mismatch
+  - Spawn helper ran into unexpected internal error
+  - Spawn helper was terminated by another process
+Possible solutions:
+  - Restart JVM, especially after in-place JDK updates
+  - Check system logs for JDK-related errors
+  - Re-install JDK to fix permission/versioning problems
+  - Switch to legacy launch mechanism with -Djdk.lang.Process.launchMechanism=FORK
+
+

@@ -8,7 +8,11 @@ import java.io.IOException
 
 sealed interface ApiResult<out T> {
     data class Success<T>(val data: T?, val message: String?) : ApiResult<T>
-    data class Error(val message: String, val code: Int? = null) : ApiResult<Nothing>
+    data class Error(
+        val message: String,
+        val code: Int? = null,
+        val fieldErrors: Map<String, String> = emptyMap(),
+    ) : ApiResult<Nothing>
 }
 
 private val gson = Gson()
@@ -19,7 +23,12 @@ suspend fun <T> safeRequest(block: suspend () -> Response<T>): ApiResult<T> {
         if (response.isSuccessful) {
             ApiResult.Success(response.body(), null)
         } else {
-            ApiResult.Error(parseErrorMessage(response), response.code())
+            val error = parseErrorBody(response.errorBody()?.string())
+            ApiResult.Error(
+                message = error.message ?: pesanBawaan(response.code()),
+                code = response.code(),
+                fieldErrors = error.fieldErrors,
+            )
         }
     } catch (e: CancellationException) {
         throw e
@@ -36,21 +45,29 @@ suspend fun <T> safeApiCall(block: suspend () -> Response<ApiResponse<T>>): ApiR
         is ApiResult.Error -> result
     }
 
-private fun parseErrorMessage(response: Response<*>): String {
-    val fromServer = try {
-        response.errorBody()?.string()?.let { gson.fromJson(it, ApiResponse::class.java)?.message }
-    } catch (_: Exception) {
-        null
-    }
-    if (!fromServer.isNullOrBlank()) return fromServer
-
-    return when (response.code()) {
+private fun pesanBawaan(code: Int): String {
+    return when (code) {
         400 -> "Permintaan tidak valid."
         401 -> "Sesi berakhir atau email/password salah."
         403 -> "Anda tidak memiliki akses untuk aksi ini."
         404 -> "Data tidak ditemukan."
         422 -> "Data yang dikirim tidak valid."
         in 500..599 -> "Server sedang bermasalah. Coba lagi nanti."
-        else -> "Gagal (kode ${response.code()})."
+        else -> "Gagal (kode $code)."
+    }
+}
+
+data class ErrorBody(val message: String?, val fieldErrors: Map<String, String>)
+
+fun parseErrorBody(json: String?): ErrorBody {
+    if (json.isNullOrBlank()) return ErrorBody(null, emptyMap())
+    return try {
+        val body = gson.fromJson(json, ApiResponse::class.java)
+        val perKolom = body?.errors.orEmpty()
+            .mapNotNull { (kolom, pesan) -> pesan.firstOrNull()?.let { kolom to it } }
+            .toMap()
+        ErrorBody(body?.message, perKolom)
+    } catch (_: Exception) {
+        ErrorBody(null, emptyMap())
     }
 }

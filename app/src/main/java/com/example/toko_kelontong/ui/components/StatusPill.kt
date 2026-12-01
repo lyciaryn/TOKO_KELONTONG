@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
-enum class PillTone { Positive, Warning, Critical }
+enum class PillTone { Positive, Warning, Critical, Neutral, Strong }
 
 @Composable
 fun StatusPill(text: String, tone: PillTone, modifier: Modifier = Modifier) {
@@ -18,6 +18,8 @@ fun StatusPill(text: String, tone: PillTone, modifier: Modifier = Modifier) {
         PillTone.Positive -> colors.sage to colors.onSage
         PillTone.Warning -> colors.accent to colors.onLime
         PillTone.Critical -> colors.dangerSoft to colors.danger
+        PillTone.Neutral -> colors.mist to colors.onAccent
+        PillTone.Strong -> colors.primary to colors.primaryIcon
     }
     Surface(
         modifier = modifier,

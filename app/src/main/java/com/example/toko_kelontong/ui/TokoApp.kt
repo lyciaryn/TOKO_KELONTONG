@@ -2,12 +2,15 @@ package com.example.toko_kelontong.ui
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -18,7 +21,11 @@ import com.example.toko_kelontong.ui.account.accountGraph
 import com.example.toko_kelontong.ui.auth.authGraph
 import com.example.toko_kelontong.ui.cashier.cashierGraph
 import com.example.toko_kelontong.ui.catalog.catalogGraph
+import com.example.toko_kelontong.ui.common.MintaIzinJaringanLokal
 import com.example.toko_kelontong.ui.components.LoadingView
+import com.example.toko_kelontong.ui.components.LocalToast
+import com.example.toko_kelontong.ui.components.ToastHost
+import com.example.toko_kelontong.ui.components.ToastState
 import com.example.toko_kelontong.ui.history.historyGraph
 import com.example.toko_kelontong.ui.home.homeGraph
 import com.example.toko_kelontong.ui.navigation.Routes
@@ -54,22 +61,32 @@ fun TokoApp(container: AppContainer) {
             }
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        NavHost(
-            navController = navController,
-            startDestination = if (start.isLoggedIn) Routes.HOME else Routes.LOGIN,
-            enterTransition = { EnterTransition.None },
-            exitTransition = { ExitTransition.None },
-            popEnterTransition = { EnterTransition.None },
-            popExitTransition = { ExitTransition.None },
-        ) {
-            authGraph(container, navController)
-            homeGraph(container, navController) { session }
-            reportGraph(container, navController)
-            catalogGraph(container, navController)
-            cashierGraph(navController)
-            historyGraph(navController)
-            accountGraph(container, navController) { session }
+    MintaIzinJaringanLokal()
+
+    val toast = remember { ToastState() }
+
+    CompositionLocalProvider(LocalToast provides toast) {
+        Box(Modifier.fillMaxSize()) {
+            Surface(Modifier.fillMaxSize()) {
+                NavHost(
+                    navController = navController,
+                    startDestination = if (start.isLoggedIn) Routes.HOME else Routes.LOGIN,
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                    popEnterTransition = { EnterTransition.None },
+                    popExitTransition = { ExitTransition.None },
+                ) {
+                    authGraph(container, navController)
+                    homeGraph(container, navController) { session }
+                    reportGraph(container, navController)
+                    catalogGraph(container, navController)
+                    cashierGraph(navController)
+                    historyGraph(navController)
+                    accountGraph(container, navController) { session }
+                }
+            }
+            // Pesan singkat melayang di atas semua layar.
+            ToastHost(toast)
         }
     }
 }

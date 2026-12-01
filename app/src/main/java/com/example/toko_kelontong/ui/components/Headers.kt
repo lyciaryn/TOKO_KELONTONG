@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,7 +43,7 @@ fun ScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            SquareIconButton(Icons.AutoMirrored.Outlined.ArrowBack, "Kembali", onBack)
+            SquareIconButton(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Kembali", onBack)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -74,14 +74,18 @@ fun SquareIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** true = tombol aksi utama (kotak gelap, ikon lime), seperti tombol + di prototype. */
+    primary: Boolean = false,
 ) {
+    val colors = LarisTheme.colors
     Surface(
         onClick = onClick,
         modifier = modifier
             .size(44.dp)
             .softShadow(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
-        color = LarisTheme.colors.card,
+        color = if (primary) colors.primary else colors.card,
+        contentColor = if (primary) colors.primaryIcon else colors.ink,
     ) {
         Icon(icon, contentDescription, modifier = Modifier.padding(12.dp))
     }
