@@ -10,6 +10,12 @@ data class Transaction(
     @SerializedName("metode_bayar") val metodeBayar: String = "tunai",
     @SerializedName("uang_diterima") val uangDiterima: Double = 0.0,
     val kembalian: Double = 0.0,
+    @SerializedName("jumlah_item") val jumlahItem: Double = 0.0,
+    @SerializedName("nama_qris") val namaQris: String? = null,
+    /** Hanya di respons POST /transaksi: "Stok diperbarui: N produk berkurang". */
+    @SerializedName("jumlah_produk_berkurang") val jumlahProdukBerkurang: Int = 0,
+    /** Hanya di respons POST /transaksi: kotak "Peringatan stok menipis". */
+    @SerializedName("peringatan_stok") val peringatanStok: List<StockWarning> = emptyList(),
     val items: List<TransactionItem> = emptyList(),
 )
 
@@ -27,4 +33,14 @@ data class TransactionRequest(
     @SerializedName("uang_diterima") val uangDiterima: Double? = null,
     @SerializedName("dana_dikonfirmasi") val danaDikonfirmasi: Boolean? = null,
     val catatan: String? = null,
+)
+
+data class StockWarning(
+    @SerializedName("id_produk") val productId: Int = 0,
+    @SerializedName("nama_produk") val namaProduk: String = "",
+    val stok: Double = 0.0,
+    val satuan: String = "",
+    val habis: Boolean = false,
+    /** Teks siap tampil, mis. "Gula Pasir: habis". */
+    val pesan: String = "",
 )

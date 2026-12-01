@@ -39,6 +39,8 @@ fun SearchField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    /** Dipanggil saat tombol "cari" di keyboard ditekan, mis. kasir menekan cari setelah mengetik barcode. */
+    onSearch: (() -> Unit)? = null,
 ) {
     val colors = LarisTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
@@ -54,7 +56,10 @@ fun SearchField(
         cursorBrush = SolidColor(colors.ink),
         interactionSource = interactionSource,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        keyboardActions = KeyboardActions(onSearch = {
+            focusManager.clearFocus()
+            onSearch?.invoke()
+        }),
         decorationBox = { innerTextField ->
             Surface(
                 modifier = Modifier.softShadow(MaterialTheme.shapes.medium),
