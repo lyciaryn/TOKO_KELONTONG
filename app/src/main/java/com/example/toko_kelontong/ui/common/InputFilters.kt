@@ -11,4 +11,4 @@ fun String.decimalOnly(allowDecimal: Boolean): String {
         normalized.substring(firstSeparator + 1).filter { it.isDigit() }
 }
 
-fun String.toNumberOrNull(): Double? = replace(',', '.').toDoubleOrNull()
+fun String.toNumberOrNull(): Double? = replace(".", "").replace(',', '.').toDoubleOrNull()

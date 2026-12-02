@@ -11,3 +11,9 @@ fun formatRupiah(value: Double): String =
 
 fun formatQuantity(value: Double): String =
     BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',')
+
+/** Format angka dengan pemisah ribuan titik, mis. "20000" -> "20.000". */
+fun formatHarga(value: String): String {
+    val digits = value.filter { it.isDigit() }
+    return if (digits.isEmpty()) "" else NumberFormat.getIntegerInstance(indonesia).format(digits.toLong())
+}

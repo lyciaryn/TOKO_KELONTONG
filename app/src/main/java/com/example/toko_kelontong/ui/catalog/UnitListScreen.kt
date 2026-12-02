@@ -2,7 +2,13 @@ package com.example.toko_kelontong.ui.catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -10,10 +16,13 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,9 +52,6 @@ fun UnitListScreen(viewModel: UnitViewModel, canManage: Boolean, onBack: () -> U
         title = "Satuan",
         subtitle = count?.let { "$it satuan" },
         onBack = onBack,
-        actions = {
-            if (canManage) SquareIconButton(Icons.Outlined.Add, "Satuan baru", viewModel::openCreate, primary = true)
-        },
     ) {
         when (val current = state) {
             UiState.Loading -> SkeletonList()
@@ -55,7 +61,7 @@ fun UnitListScreen(viewModel: UnitViewModel, canManage: Boolean, onBack: () -> U
                 message = "Satuan yang ditambahkan akan tampil di sini.",
             )
             is UiState.Error -> ErrorState(current.message, viewModel::load)
-            is UiState.Success -> UnitLazyList(current.data, canManage, viewModel::openEdit, viewModel::openDelete)
+            is UiState.Success -> UnitLazyList(current.data, canManage, viewModel::openCreate, viewModel::openEdit, viewModel::openDelete)
         }
     }
 
@@ -74,6 +80,7 @@ fun UnitListScreen(viewModel: UnitViewModel, canManage: Boolean, onBack: () -> U
 private fun UnitLazyList(
     units: List<Satuan>,
     canManage: Boolean,
+    onCreate: () -> Unit,
     onEdit: (Satuan) -> Unit,
     onDelete: (Satuan) -> Unit,
 ) {
@@ -82,6 +89,28 @@ private fun UnitLazyList(
         contentPadding = screenContentPadding(),
         verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
     ) {
+        item(key = "head") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${units.size} satuan",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = LarisTheme.colors.ink2,
+                )
+                if (canManage) {
+                    Button(
+                        onClick = onCreate,
+                        modifier = Modifier.height(40.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        contentPadding = PaddingValues(horizontal = 14.dp),
+                    ) {
+                        Icon(Icons.Outlined.Add, null, Modifier.size(18.dp), tint = LarisTheme.colors.accent)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Satuan baru", style = MaterialTheme.typography.labelMedium, color = LarisTheme.colors.accent)
+                    }
+                }
+            }
+        }
         items(units, key = { it.id }) { UnitRow(it, canManage, onEdit, onDelete) }
     }
 }

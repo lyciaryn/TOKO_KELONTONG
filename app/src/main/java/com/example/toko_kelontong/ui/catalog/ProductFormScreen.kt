@@ -10,10 +10,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.TrendingDown
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.TrendingDown
-import androidx.compose.material.icons.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -125,7 +126,7 @@ private fun ColumnScope.ProductFormBody(
             onSelect = { viewModel.onCategoryChange(it.id) },
             placeholder = "Pilih kategori",
             error = errors[ProductField.Category],
-            labelAction = { FieldLink("Kelola kategori", onManageCategories) },
+            labelAction = { FieldLink("Kelola kategori", onManageCategories, icon = Icons.Outlined.Edit) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
             LarisTextField(
@@ -256,8 +257,8 @@ private fun MarginNote(margin: Margin?, unitLabel: String?) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = if (loss) colors.dangerSoft else colors.track,
-        contentColor = if (loss) colors.danger else colors.ink,
+        color = if (loss) colors.dangerSoft else colors.sage,
+        contentColor = if (loss) colors.danger else colors.onSage,
     ) {
         Row(
             Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -265,7 +266,7 @@ private fun MarginNote(margin: Margin?, unitLabel: String?) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                if (loss) Icons.Outlined.TrendingDown else Icons.Outlined.TrendingUp,
+                if (loss) Icons.AutoMirrored.Outlined.TrendingDown else Icons.AutoMirrored.Outlined.TrendingUp,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )

@@ -13,6 +13,7 @@ import com.example.toko_kelontong.ui.common.FormEvent
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.decimalOnly
 import com.example.toko_kelontong.ui.common.digitsOnly
+import com.example.toko_kelontong.ui.common.formatHarga
 import com.example.toko_kelontong.ui.common.todayIso
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -116,8 +117,8 @@ class ProductFormViewModel(
 
     fun onNameChange(value: String) = edit(ProductField.Name) { it.copy(name = value) }
     fun onCategoryChange(id: Int) = edit(ProductField.Category) { it.copy(categoryId = id) }
-    fun onBuyPriceChange(value: String) = edit(ProductField.BuyPrice) { it.copy(buyPrice = value.digitsOnly(MAX_PRICE_DIGITS)) }
-    fun onSellPriceChange(value: String) = edit(ProductField.SellPrice) { it.copy(sellPrice = value.digitsOnly(MAX_PRICE_DIGITS)) }
+    fun onBuyPriceChange(value: String) = edit(ProductField.BuyPrice) { it.copy(buyPrice = formatHarga(value)) }
+    fun onSellPriceChange(value: String) = edit(ProductField.SellPrice) { it.copy(sellPrice = formatHarga(value)) }
     fun onStockChange(value: String) = edit(ProductField.Stock) { it.copy(stock = value.decimalOnly(allowsDecimal(it))) }
     fun onMinStockChange(value: String) = edit(ProductField.MinStock) { it.copy(minStock = value.decimalOnly(allowsDecimal(it))) }
     fun onBarcodeChange(value: String) = edit(ProductField.Barcode) { it.copy(barcode = value.digitsOnly(ProductForm.BARCODE_MAX)) }

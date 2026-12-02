@@ -4,17 +4,31 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,6 +53,7 @@ import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
+import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.ListCard
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
@@ -174,22 +188,35 @@ fun ImportContent(viewModel: ImportViewModel) {
                 .onFailure { viewModel.fail("Berkas tidak dapat dibaca.") }
         }
     }
+    var saveFormat by remember { mutableStateOf("csv") }
+    val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+        if (uri != null) {
+            runCatching {
+                val output = context.contentResolver.openOutputStream(uri) ?: error("Tidak bisa menulis berkas")
+                val template = if (saveFormat == "csv") generateCsvTemplate() else generateXlsTemplate()
+                output.use { it.write(template.toByteArray()) }
+            }.onFailure { viewModel.fail("Gagal menyimpan template.") }
+        }
+    }
 
     ScreenScrollColumn {
-        ImportFormatCard()
-        PrimaryButton(
-            text = if (state.loading) "Mengimpor..." else "Pilih berkas Excel atau CSV",
-            onClick = { picker.launch(arrayOf("*/*")) },
-            enabled = !state.loading,
-            leadingIcon = if (state.loading) null else Icons.Outlined.FileUpload,
+        ImportTemplateCard(onDownloadCsv = { saveFormat = "csv"; saver.launch("template_impor_produk.csv") },
+            onDownloadXls = { saveFormat = "xls"; saver.launch("template_impor_produk.xls") })
+        ImportFormatCard(
+            onDownloadCsv = { saveFormat = "csv"; saver.launch("template_impor_produk.csv") },
+            onDownloadXls = { saveFormat = "xls"; saver.launch("template_impor_produk.xls") },
         )
+        ImportDropArea(picker = picker, loading = state.loading)
         state.error?.let { Banner(it, isError = true) }
         state.result?.let { ImportResultSection(it) }
     }
 }
 
 @Composable
-private fun ImportFormatCard() {
+private fun ImportFormatCard(
+    onDownloadCsv: () -> Unit,
+    onDownloadXls: () -> Unit,
+) {
     val colors = LarisTheme.colors
     Surface(
         modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
@@ -206,11 +233,115 @@ private fun ImportFormatCard() {
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.ink3,
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton(
+                    text = "Unduh template CSV",
+                    onClick = onDownloadCsv,
+                    leadingIcon = Icons.Outlined.FileDownload,
+                    modifier = Modifier.weight(1f),
+                )
+                PrimaryButton(
+                    text = "Unduh template Excel",
+                    onClick = onDownloadXls,
+                    leadingIcon = Icons.Outlined.FileDownload,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ImportTemplateCard(
+    onDownloadCsv: () -> Unit,
+    onDownloadXls: () -> Unit,
+) {
+    val colors = LarisTheme.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        shape = MaterialTheme.shapes.large,
+        color = Color(0xFFEFF0A3),
+        contentColor = Color(0xFF5E5C10),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Template impor produk", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
+            Text(
+                "Isi template ini di Excel, lalu unggah di bawah.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFF5E5C10),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GhostButton(
+                    text = "Unduh CSV",
+                    onClick = onDownloadCsv,
+                    modifier = Modifier.weight(1f),
+                    leadingIcon = Icons.Outlined.FileDownload,
+                )
+                PrimaryButton(
+                    text = "Unduh Excel",
+                    onClick = onDownloadXls,
+                    modifier = Modifier.weight(1f),
+                    leadingIcon = Icons.Outlined.FileDownload,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImportDropArea(
+    picker: ActivityResultLauncher<Array<String>>,
+    loading: Boolean,
+) {
+    val colors = LarisTheme.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        shape = MaterialTheme.shapes.large,
+        color = colors.card,
+        border = BorderStroke(2.dp, colors.line),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+                .clickable { picker.launch(arrayOf("*/*")) },
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(Color(0xFFEFF0A3)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.CloudUpload, contentDescription = null, tint = Color(0xFF5E5C10), modifier = Modifier.size(24.dp))
+            }
+            Text("Pilih file Excel atau CSV", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
+            Text(
+                ".xlsx, .xls, atau .csv · maksimal 5 MB",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.ink3,
+            )
+        }
+    }
+}
+
+private fun generateCsvTemplate(): String {
+    val header = listOf("nama_produk", "kategori", "satuan", "harga_beli", "harga_jual", "stok", "stok_minimum", "barcode", "tgl_kedaluwarsa").joinToString(",")
+    val rows = listOf(
+        listOf("Gula Pasir 1 kg", "Sembako", "kg", "15500", "17500", "24", "5", "", ""),
+        listOf("Minyak Goreng 2 L", "Sembako", "liter", "33500", "37000", "12", "4", "", ""),
+        listOf("Keripik Singkong", "Makanan Ringan", "bungkus", "7000", "10000", "15", "5", "", ""),
+    )
+    return (listOf(header) + rows.map { it.joinToString(",") }).joinToString("\n") + "\n"
+}
+
+private fun generateXlsTemplate(): String {
+    // Excel can open CSV files; return CSV content with .xls-friendly name
+    return generateCsvTemplate()
+}
+
 @Composable
 private fun ColumnGroup(title: String, columns: List<String>) {
     val colors = LarisTheme.colors

@@ -107,9 +107,9 @@ private fun CategoryLazyList(
                         shape = MaterialTheme.shapes.medium,
                         contentPadding = PaddingValues(horizontal = 14.dp),
                     ) {
-                        Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                        Icon(Icons.Outlined.Add, null, Modifier.size(18.dp), tint = LarisTheme.colors.accent)
                         Spacer(Modifier.width(6.dp))
-                        Text("Kategori baru", style = MaterialTheme.typography.labelMedium)
+                        Text("Kategori baru", style = MaterialTheme.typography.labelMedium, color = LarisTheme.colors.accent)
                     }
                 }
             }

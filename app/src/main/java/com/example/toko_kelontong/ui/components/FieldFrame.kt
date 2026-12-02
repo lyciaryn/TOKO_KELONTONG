@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -57,16 +58,30 @@ fun FieldFrame(
 }
 
 @Composable
-fun FieldLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Text(
-        text,
+fun FieldLink(text: String, onClick: () -> Unit, icon: ImageVector? = null, modifier: Modifier = Modifier) {
+    val colors = LarisTheme.colors
+    Row(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
-        style = MaterialTheme.typography.labelMedium.copy(
-            fontWeight = FontWeight.ExtraBold,
-            textDecoration = TextDecoration.Underline,
-        ),
-        color = LarisTheme.colors.ink,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = colors.accent,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.ExtraBold,
+                textDecoration = TextDecoration.Underline,
+            ),
+            color = colors.ink,
+        )
+    }
 }
 
 @Composable

@@ -89,10 +89,10 @@ private fun EmptyUploader(title: String, hint: String, onPick: () -> Unit) {
                 Modifier
                     .size(52.dp)
                     .clip(MaterialTheme.shapes.medium)
-                    .background(colors.mist),
+                    .background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = colors.onAccent)
+                Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = colors.primaryIcon)
             }
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.ink)
             Text(hint, style = MaterialTheme.typography.bodySmall, color = colors.ink3, textAlign = TextAlign.Center)
