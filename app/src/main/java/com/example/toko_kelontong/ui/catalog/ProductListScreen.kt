@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,6 +32,7 @@ import com.example.toko_kelontong.data.model.CategoryList
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.repository.ProductFilter
 import com.example.toko_kelontong.ui.common.UiState
+import com.example.toko_kelontong.ui.components.AddFab
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.FilterChipRow
@@ -49,49 +50,56 @@ import com.example.toko_kelontong.ui.theme.LarisTheme
 fun ProductListScreen(
     productViewModel: ProductViewModel,
     categoryViewModel: CategoryViewModel,
-    onOpenCategories: () -> Unit,
+    canManage: Boolean,
+    onAdd: () -> Unit,
+    onEdit: (Product) -> Unit,
+    onOpenImport: () -> Unit,
 ) {
     val filter by productViewModel.filter.collectAsStateWithLifecycle()
     val categoryState by categoryViewModel.categories.collectAsStateWithLifecycle()
     val products = productViewModel.products.collectAsLazyPagingItems()
     val overview = (categoryState as? UiState.Success)?.data
 
-    ScreenLayout(
-        title = "Produk",
-        subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
-        isSubtitleLoading = categoryState is UiState.Loading,
-        actions = {
-            SquareIconButton(Icons.Outlined.Category, "Daftar kategori", onOpenCategories)
-        },
-    ) {
-        SearchField(
-            value = filter.search,
-            onValueChange = productViewModel::onSearchChange,
-            placeholder = "Cari nama produk atau barcode",
-            modifier = Modifier.padding(horizontal = LarisDimens.screenPadding),
-        )
-        if (categoryState is UiState.Loading) {
-            SkeletonChipRow(Modifier.padding(top = LarisDimens.sectionSpacing))
-        }
-        if (overview != null) {
-            FilterChipRow(
-                options = overview.toFilterOptions(),
-                selectedId = filter.categoryId,
-                onSelect = productViewModel::onCategoryChange,
-                modifier = Modifier.padding(top = LarisDimens.sectionSpacing),
+    Box(Modifier.fillMaxSize()) {
+        ScreenLayout(
+            title = "Produk",
+            subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
+            isSubtitleLoading = categoryState is UiState.Loading,
+            actions = {
+                if (canManage) SquareIconButton(Icons.Outlined.FileUpload, "Impor produk", onOpenImport)
+            },
+        ) {
+            SearchField(
+                value = filter.search,
+                onValueChange = productViewModel::onSearchChange,
+                placeholder = "Cari nama produk atau barcode",
+                modifier = Modifier.padding(horizontal = LarisDimens.screenPadding),
+            )
+            if (categoryState is UiState.Loading) {
+                SkeletonChipRow(Modifier.padding(top = LarisDimens.sectionSpacing))
+            }
+            if (overview != null) {
+                FilterChipRow(
+                    options = overview.toFilterOptions(),
+                    selectedId = filter.categoryId,
+                    onSelect = productViewModel::onCategoryChange,
+                    modifier = Modifier.padding(top = LarisDimens.sectionSpacing),
+                )
+            }
+            ProductResults(
+                products = products,
+                filter = filter,
+                onEdit = onEdit.takeIf { canManage },
+                onRefresh = {
+                    products.refresh()
+                    categoryViewModel.load()
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = LarisDimens.itemSpacing),
             )
         }
-        ProductResults(
-            products = products,
-            filter = filter,
-            onRefresh = {
-                products.refresh()
-                categoryViewModel.load()
-            },
-            modifier = Modifier
-                .weight(1f)
-                .padding(top = LarisDimens.itemSpacing),
-        )
+        if (canManage) AddFab("Tambah produk", onAdd)
     }
 }
 
@@ -104,6 +112,7 @@ private fun CategoryList.toFilterOptions(): List<FilterOption> =
 private fun ProductResults(
     products: LazyPagingItems<Product>,
     filter: ProductFilter,
+    onEdit: ((Product) -> Unit)?,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -117,7 +126,7 @@ private fun ProductResults(
     ) {
         when {
             refresh is LoadState.Error -> ErrorState(refresh.error.message.orEmpty(), onRefresh)
-            !isEmpty -> ProductLazyList(products, filter.search)
+            !isEmpty -> ProductLazyList(products, filter.search, onEdit)
             refresh is LoadState.NotLoading && products.loadState.append.endOfPaginationReached ->
                 EmptyProducts(filter)
             else -> SkeletonList()
@@ -143,7 +152,11 @@ private fun EmptyProducts(filter: ProductFilter) {
 }
 
 @Composable
-private fun ProductLazyList(products: LazyPagingItems<Product>, searchTerm: String) {
+private fun ProductLazyList(
+    products: LazyPagingItems<Product>,
+    searchTerm: String,
+    onEdit: ((Product) -> Unit)?,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = screenContentPadding(),
@@ -158,7 +171,9 @@ private fun ProductLazyList(products: LazyPagingItems<Product>, searchTerm: Stri
             key = products.itemKey { it.id },
             contentType = products.itemContentType { "product" },
         ) { index ->
-            products[index]?.let { ProductRow(it, searchTerm) }
+            products[index]?.let { product ->
+                ProductRow(product, searchTerm, onClick = onEdit?.let { { it(product) } })
+            }
         }
         item(key = "append", contentType = "status") {
             PageStatus(products.loadState.append, products::retry) {

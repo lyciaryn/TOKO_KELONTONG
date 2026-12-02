@@ -7,12 +7,17 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,15 +26,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.toko_kelontong.data.local.Session
 import com.example.toko_kelontong.data.model.Dashboard
+import com.example.toko_kelontong.data.model.ImportResult
 import com.example.toko_kelontong.data.model.ReportSummary
 import com.example.toko_kelontong.ui.catalog.ProductRow
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
+import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.ListCard
@@ -38,6 +46,7 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
 fun DashboardScreen(
@@ -149,6 +158,13 @@ private fun SummaryContent(data: ReportSummary) {
 
 @Composable
 fun ImportScreen(viewModel: ImportViewModel, onBack: () -> Unit) {
+    ScreenLayout(title = "Impor produk", onBack = onBack) {
+        ImportContent(viewModel)
+    }
+}
+
+@Composable
+fun ImportContent(viewModel: ImportViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -159,31 +175,75 @@ fun ImportScreen(viewModel: ImportViewModel, onBack: () -> Unit) {
         }
     }
 
-    ScreenLayout(title = "Impor produk", onBack = onBack) {
-        ScreenScrollColumn {
+    ScreenScrollColumn {
+        ImportFormatCard()
+        PrimaryButton(
+            text = if (state.loading) "Mengimpor..." else "Pilih berkas Excel atau CSV",
+            onClick = { picker.launch(arrayOf("*/*")) },
+            enabled = !state.loading,
+            leadingIcon = if (state.loading) null else Icons.Outlined.FileUpload,
+        )
+        state.error?.let { Banner(it, isError = true) }
+        state.result?.let { ImportResultSection(it) }
+    }
+}
+
+@Composable
+private fun ImportFormatCard() {
+    val colors = LarisTheme.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        shape = MaterialTheme.shapes.large,
+        color = colors.card,
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Format kolom", style = MaterialTheme.typography.titleMedium)
+            ColumnGroup("Wajib", IMPORT_REQUIRED_COLUMNS)
+            ColumnGroup("Opsional", IMPORT_OPTIONAL_COLUMNS)
             Text(
-                "Pilih berkas Excel (.xlsx) atau CSV dengan kolom nama_produk, kategori, satuan, " +
-                    "harga_beli, harga_jual (wajib) serta stok, stok_minimum, barcode, tgl_kedaluwarsa (opsional).",
-                color = LarisTheme.colors.ink2,
+                "Baris pertama adalah nama kolom. Kategori dan satuan yang belum ada akan ditolak, " +
+                    "tambahkan dulu di Kategori & data.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.ink3,
             )
-            PrimaryButton("Pilih berkas", { picker.launch(arrayOf("*/*")) }, enabled = !state.loading)
-            if (state.loading) CircularProgressIndicator()
-            state.error?.let { Text(it, color = LarisTheme.colors.danger) }
-            state.result?.let { result ->
-                Text(
-                    "${result.berhasil} baris berhasil, ${result.gagal} gagal",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                result.barisGagal.forEach {
-                    ListCard {
-                        Text("Baris ${it.baris}", style = MaterialTheme.typography.titleMedium)
-                        Text(it.alasan, Modifier.weight(1f), color = LarisTheme.colors.danger)
-                    }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnGroup(title: String, columns: List<String>) {
+    val colors = LarisTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.labelMedium, color = colors.ink2)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            columns.forEach {
+                Surface(shape = MaterialTheme.shapes.small, color = colors.track) {
+                    Text(
+                        it,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.ink,
+                    )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun ImportResultSection(result: ImportResult) {
+    Banner("${result.berhasil} baris berhasil, ${result.gagal} gagal", isError = result.gagal > 0)
+    result.barisGagal.forEach {
+        ListCard {
+            Text("Baris ${it.baris}", style = MaterialTheme.typography.titleMedium)
+            Text(it.alasan, Modifier.weight(1f), color = LarisTheme.colors.danger)
+        }
+    }
+}
+
+private val IMPORT_REQUIRED_COLUMNS = listOf("nama_produk", "kategori", "satuan", "harga_beli", "harga_jual")
+private val IMPORT_OPTIONAL_COLUMNS = listOf("stok", "stok_minimum", "barcode", "tgl_kedaluwarsa")
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {

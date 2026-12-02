@@ -82,7 +82,7 @@ fun NavGraphBuilder.accountGraph(
                 toast.tampilkan(if (nyala) "Alert diaktifkan" else "Alert dimatikan untuk akun Anda", JenisToast.Info)
             },
             onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
-            onOpenKategori = { navController.navigate(Routes.CATEGORIES) },
+            onOpenKategori = { navController.navigate(Routes.categories()) },
             onSegeraHadir = { judul -> navController.navigate(Routes.segeraHadir(judul)) },
         )
 

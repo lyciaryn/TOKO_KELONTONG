@@ -2,7 +2,6 @@ package com.example.toko_kelontong
 
 import androidx.paging.PagingSource
 import com.example.toko_kelontong.data.api.CatalogApi
-import com.example.toko_kelontong.data.model.CategoryList
 import com.example.toko_kelontong.data.model.PageMeta
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.model.ProductPage
@@ -14,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import retrofit2.Response
+import java.lang.reflect.Proxy
 
 class ProductPagingSourceTest {
 
@@ -67,11 +67,11 @@ class ProductPagingSourceTest {
     private fun page(current: Int, last: Int) =
         ProductPage(listOf(Product(id = 1)), PageMeta(current, last))
 
-    private class FakeCatalogApi(private val response: Response<ProductPage>) : CatalogApi {
+    private class FakeCatalogApi(
+        private val response: Response<ProductPage>,
+    ) : CatalogApi by unsupportedApi() {
         var lastSearch: String? = null
         var lastCategoryId: Int? = null
-
-        override suspend fun getCategories(): Response<CategoryList> = Response.success(CategoryList())
 
         override suspend fun getProducts(
             search: String?,
@@ -85,3 +85,8 @@ class ProductPagingSourceTest {
         }
     }
 }
+
+private fun unsupportedApi(): CatalogApi = Proxy.newProxyInstance(
+    CatalogApi::class.java.classLoader,
+    arrayOf(CatalogApi::class.java),
+) { _, method, _ -> throw UnsupportedOperationException(method.name) } as CatalogApi

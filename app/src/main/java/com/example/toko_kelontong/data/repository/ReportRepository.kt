@@ -10,7 +10,10 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
-class ReportRepository(private val api: ReportApi) {
+class ReportRepository(
+    private val api: ReportApi,
+    private val changes: CatalogChanges,
+) {
 
     suspend fun getDashboard(): ApiResult<Dashboard> = safeApiCall { api.getDashboard() }
 
@@ -30,6 +33,6 @@ class ReportRepository(private val api: ReportApi) {
     suspend fun importProducts(fileName: String, bytes: ByteArray): ApiResult<ImportResult> {
         val body = bytes.toRequestBody("application/octet-stream".toMediaType())
         val part = MultipartBody.Part.createFormData("file", fileName, body)
-        return safeApiCall { api.importProducts(part) }
+        return safeApiCall { api.importProducts(part) }.notifying(changes)
     }
 }

@@ -18,20 +18,34 @@ import com.example.toko_kelontong.ui.theme.softShadow
 @Composable
 fun ListCard(
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .softShadow(MaterialTheme.shapes.large),
-        shape = MaterialTheme.shapes.large,
-        color = LarisTheme.colors.card,
-    ) {
+    val cardModifier = modifier
+        .fillMaxWidth()
+        .softShadow(MaterialTheme.shapes.large)
+    val body: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(10.dp),
             horizontalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
+        )
+    }
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            modifier = cardModifier,
+            shape = MaterialTheme.shapes.large,
+            color = LarisTheme.colors.card,
+            content = body,
+        )
+    } else {
+        Surface(
+            modifier = cardModifier,
+            shape = MaterialTheme.shapes.large,
+            color = LarisTheme.colors.card,
+            content = body,
         )
     }
 }

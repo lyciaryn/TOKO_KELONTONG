@@ -62,7 +62,9 @@ fun SearchField(
         }),
         decorationBox = { innerTextField ->
             Surface(
-                modifier = Modifier.softShadow(MaterialTheme.shapes.medium),
+                modifier = Modifier
+                    .focusRing(isFocused, colors.accent)
+                    .softShadow(MaterialTheme.shapes.medium),
                 shape = MaterialTheme.shapes.medium,
                 color = colors.card,
                 border = if (isFocused) BorderStroke(2.dp, colors.ink) else null,

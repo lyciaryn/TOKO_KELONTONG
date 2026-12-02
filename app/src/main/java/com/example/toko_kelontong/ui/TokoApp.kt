@@ -79,7 +79,7 @@ fun TokoApp(container: AppContainer) {
                     authGraph(container, navController)
                     homeGraph(container, navController) { session }
                     reportGraph(container, navController)
-                    catalogGraph(container, navController)
+                    catalogGraph(container, navController) { session }
                     cashierGraph(container, navController)
                     historyGraph(navController)
                     accountGraph(container, navController) { session }

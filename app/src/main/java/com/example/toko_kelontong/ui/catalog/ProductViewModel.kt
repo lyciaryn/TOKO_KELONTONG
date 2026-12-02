@@ -36,9 +36,11 @@ class ProductViewModel(repository: ProductRepository) : ViewModel() {
         .distinctUntilChanged()
 
     val products: Flow<PagingData<Product>> =
-        combine(searchTerm, categoryId, ::ProductFilter)
+        combine(searchTerm, categoryId, repository.version) { search, category, version ->
+            ProductQuery(ProductFilter(search, category), version)
+        }
             .distinctUntilChanged()
-            .flatMapLatest(repository::products)
+            .flatMapLatest { repository.products(it.filter) }
             .cachedIn(viewModelScope)
 
     fun onSearchChange(search: String) {
@@ -48,6 +50,8 @@ class ProductViewModel(repository: ProductRepository) : ViewModel() {
     fun onCategoryChange(categoryId: Int?) {
         _filter.update { it.copy(categoryId = categoryId) }
     }
+
+    private data class ProductQuery(val filter: ProductFilter, val version: Int)
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 400L

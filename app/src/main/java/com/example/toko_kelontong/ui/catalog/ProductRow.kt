@@ -26,10 +26,15 @@ import com.example.toko_kelontong.ui.theme.LarisTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @Composable
-fun ProductRow(product: Product, searchTerm: String, modifier: Modifier = Modifier) {
+fun ProductRow(
+    product: Product,
+    searchTerm: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
     val colors = LarisTheme.colors
 
-    ListCard(modifier) {
+    ListCard(modifier, onClick) {
         Thumbnail(
             fallbackIcon = Icons.Outlined.Inventory2,
             toneKey = product.category?.id ?: 0,
@@ -59,7 +64,7 @@ fun ProductRow(product: Product, searchTerm: String, modifier: Modifier = Modifi
 
 private const val PLACEHOLDER_IMAGE_HOST = "placehold.co"
 
-private fun Product.photoUrl(): String? =
+internal fun Product.photoUrl(): String? =
     gambar?.takeUnless { it.toHttpUrlOrNull()?.host == PLACEHOLDER_IMAGE_HOST }
 
 @Composable

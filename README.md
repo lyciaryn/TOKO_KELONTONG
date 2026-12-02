@@ -153,11 +153,13 @@ Nama route didaftarkan di `ui/navigation/Routes.kt`. Pada layar detail, isi `onB
 | Komponen | Kegunaan |
 |---|---|
 | `ScreenLayout`, `ScreenScrollColumn`, `screenContentPadding` | Kerangka layar |
-| `SquareIconButton`, `PrimaryButton` | Tombol |
+| `SquareIconButton`, `PrimaryButton`, `GhostButton`, `DangerButton` | Tombol |
 | `SearchField`, `FilterChipRow` | Pencarian dan filter |
 | `ListCard`, `Thumbnail`, `StatusPill` | Isi daftar |
 | `SkeletonList`, `SkeletonChipRow`, `SkeletonBlock` | Keadaan memuat |
 | `SegmentedControl` | Pilihan beberapa opsi |
+| `FieldFrame`, `LarisTextField`, `LarisSelectField`, `LarisDateField`, `ImageUploader` | Kolom form dengan label, hint, dan pesan error seragam |
+| `LarisSheet`, `Banner`, `LocalToast` | Lembar bawah, pita pesan, dan toast |
 | `EmptyState`, `ErrorState`, `ComingSoonScreen` | Keadaan kosong, gagal, belum tersedia |
 
 ### Gaya
@@ -183,7 +185,9 @@ Interface Retrofit ada di [`data/api/`](app/src/main/java/com/example/toko_kelon
 - [x] Kerangka tampilan: tema, komponen bersama, navbar, transisi layar
 - [x] Daftar produk: pencarian, filter kategori, pagination
 - [x] Daftar kategori
-- [ ] Tambah, ubah, dan hapus produk serta kategori (unggah gambar)
+- [x] Tambah, ubah, dan hapus produk serta kategori (unggah gambar, khusus pemilik)
+- [x] Layar Kategori & data dengan tab Kategori, Impor, dan Ekspor
+- [x] Kelola satuan (tambah, ubah, hapus) dan tautan kelola kategori/satuan di form produk
 - [ ] Layar kasir/keranjang dan transaksi
 - [ ] Riwayat dan detail transaksi
 - [ ] Dashboard dan laporan
