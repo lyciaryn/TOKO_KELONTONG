@@ -3,6 +3,23 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Alamat server untuk build debug. Default 10.0.2.2 = localhost laptop, hanya untuk EMULATOR.
+// Untuk HP asli, tambahkan di local.properties (file itu tidak ikut ke Git), contoh:
+//   base.url=http://192.168.20.143:8000/api/
+// Harus diawali http:// dan diakhiri "/". IP-nya harus juga terdaftar di network_security_config.xml.
+val baseUrl: String = providers
+    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText
+    .orElse("")
+    .get()
+    .lineSequence()
+    .map { it.trim() }
+    .firstOrNull { it.startsWith("base.url=") }
+    ?.removePrefix("base.url=")
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?: "http://10.0.2.2:8000/api/"
+
 android {
     namespace = "com.example.toko_kelontong"
     compileSdk {
@@ -21,7 +38,7 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/api/\"")
+            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         }
         release {
             buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/api/\"")
@@ -64,6 +81,9 @@ dependencies {
 
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
+
+    // Scan barcode lewat kamera (Google Code Scanner, tanpa izin kamera)
+    implementation(libs.play.services.code.scanner)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
