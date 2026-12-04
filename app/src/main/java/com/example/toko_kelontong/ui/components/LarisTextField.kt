@@ -65,7 +65,9 @@ fun LarisTextField(
             textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
             placeholder = placeholder?.let { { Text(it, color = colors.ink3, style = MaterialTheme.typography.bodyLarge) } },
             visualTransformation = if (isPassword && !tampilkan) PasswordVisualTransformation() else VisualTransformation.None,
-            prefix = prefix?.let { { Text(it, color = colors.ink3, style = MaterialTheme.typography.bodyLarge) } },
+            prefix = prefix?.let {
+                { Text(it, color = colors.ink3, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold)) }
+            },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             trailingIcon = when {
                 trailing != null -> trailing

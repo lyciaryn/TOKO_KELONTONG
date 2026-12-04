@@ -19,7 +19,11 @@ class ProductRepository(
 ) {
     val version = changes.version
 
-    fun products(filter: ProductFilter): Flow<PagingData<Product>> = Pager(
+    fun products(
+        filter: ProductFilter,
+        sort: ProductSort = ProductSort.Name,
+        onTotal: (Int) -> Unit = {},
+    ): Flow<PagingData<Product>> = Pager(
         config = PagingConfig(
             pageSize = ProductPagingSource.PAGE_SIZE,
             initialLoadSize = ProductPagingSource.PAGE_SIZE,
@@ -27,7 +31,7 @@ class ProductRepository(
             enablePlaceholders = false,
             maxSize = MAX_CACHED_ITEMS,
         ),
-        pagingSourceFactory = { ProductPagingSource(api, filter) },
+        pagingSourceFactory = { ProductPagingSource(api, filter, sort, onTotal) },
     ).flow
 
     suspend fun get(id: Int): ApiResult<Product> = safeApiCall { api.getProduct(id) }

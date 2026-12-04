@@ -1,5 +1,10 @@
 package com.example.toko_kelontong.ui.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,10 +51,10 @@ fun ImageUploader(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp),
+                .height(178.dp),
             shape = MaterialTheme.shapes.large,
             color = colors.card,
-            border = BorderStroke(1.dp, if (error != null) colors.danger else colors.line),
+            border = BorderStroke(2.dp, if (error != null) colors.danger else colors.line),
         ) {
             if (model == null) {
                 EmptyUploader(title, hint, onPick)
@@ -81,14 +86,16 @@ private fun EmptyUploader(title: String, hint: String, onPick: () -> Unit) {
     val colors = LarisTheme.colors
     Surface(onClick = onPick, color = colors.card) {
         Column(
-            Modifier.fillMaxSize(),
+            Modifier
+                .fillMaxSize()
+                .diagonalStripes(colors.track),
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
                 Modifier
-                    .size(52.dp)
-                    .clip(MaterialTheme.shapes.medium)
+                    .size(54.dp)
+                    .clip(RoundedCornerShape(18.dp))
                     .background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
@@ -99,6 +106,26 @@ private fun EmptyUploader(title: String, hint: String, onPick: () -> Unit) {
         }
     }
 }
+
+private fun Modifier.diagonalStripes(color: Color, band: Dp = 14.dp): Modifier = drawBehind {
+    val width = band.toPx()
+    val period = width * 2 * SQRT_TWO
+    var start = width * SQRT_TWO
+    while (start < size.width + size.height) {
+        val end = start + width * SQRT_TWO
+        val stripe = Path().apply {
+            moveTo(start, 0f)
+            lineTo(end, 0f)
+            lineTo(end - size.height, size.height)
+            lineTo(start - size.height, size.height)
+            close()
+        }
+        drawPath(stripe, color)
+        start += period
+    }
+}
+
+private const val SQRT_TWO = 1.4142135f
 
 @Composable
 private fun UploaderAction(label: String?, icon: ImageVector, onClick: () -> Unit) {

@@ -7,6 +7,7 @@ import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.model.ProductPage
 import com.example.toko_kelontong.data.repository.ProductFilter
 import com.example.toko_kelontong.data.repository.ProductPagingSource
+import com.example.toko_kelontong.data.repository.ProductSort
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -50,6 +51,18 @@ class ProductPagingSourceTest {
     }
 
     @Test
+    fun load_newestSort_sendsSortAndReportsTotal() = runTest {
+        val api = FakeCatalogApi(Response.success(page(current = 1, last = 1, total = 18)))
+        var total = 0
+        val source = ProductPagingSource(api, ProductFilter(), ProductSort.Newest) { total = it }
+
+        source.load(PagingSource.LoadParams.Refresh(key = null, loadSize = 20, placeholdersEnabled = false))
+
+        assertEquals("terbaru", api.lastSort)
+        assertEquals(18, total)
+    }
+
+    @Test
     fun load_serverError_returnsMessageFromServer() = runTest {
         val body = """{"message":"Sesi berakhir."}""".toResponseBody()
         val api = FakeCatalogApi(Response.error(401, body))
@@ -64,23 +77,26 @@ class ProductPagingSourceTest {
             PagingSource.LoadParams.Refresh(key = null, loadSize = 20, placeholdersEnabled = false),
         )
 
-    private fun page(current: Int, last: Int) =
-        ProductPage(listOf(Product(id = 1)), PageMeta(current, last))
+    private fun page(current: Int, last: Int, total: Int = 1) =
+        ProductPage(listOf(Product(id = 1)), PageMeta(current, last, total))
 
     private class FakeCatalogApi(
         private val response: Response<ProductPage>,
     ) : CatalogApi by unsupportedApi() {
         var lastSearch: String? = null
         var lastCategoryId: Int? = null
+        var lastSort: String? = null
 
         override suspend fun getProducts(
             search: String?,
             categoryId: Int?,
             page: Int,
             perPage: Int,
+            sort: String?,
         ): Response<ProductPage> {
             lastSearch = search
             lastCategoryId = categoryId
+            lastSort = sort
             return response
         }
     }

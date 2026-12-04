@@ -10,11 +10,18 @@ data class ProductFilter(
     val categoryId: Int? = null,
 )
 
+enum class ProductSort(val query: String?) {
+    Name(null),
+    Newest("terbaru"),
+}
+
 class ApiException(message: String) : Exception(message)
 
 class ProductPagingSource(
     private val api: CatalogApi,
     private val filter: ProductFilter,
+    private val sort: ProductSort = ProductSort.Name,
+    private val onTotal: (Int) -> Unit = {},
 ) : PagingSource<Int, Product>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Product> {
@@ -25,11 +32,13 @@ class ProductPagingSource(
                 categoryId = filter.categoryId,
                 page = page,
                 perPage = PAGE_SIZE,
+                sort = sort.query,
             )
         }
         return when (result) {
             is ApiResult.Error -> failure(result.message)
             is ApiResult.Success -> result.data?.let { body ->
+                onTotal(body.meta.total)
                 LoadResult.Page(
                     data = body.data,
                     prevKey = (page - 1).takeIf { page > FIRST_PAGE },

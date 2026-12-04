@@ -1,5 +1,12 @@
 package com.example.toko_kelontong.ui.catalog
 
+import com.example.toko_kelontong.ui.components.BarcodeScannerIcon
+import com.example.toko_kelontong.ui.components.LocalToast
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -102,6 +109,8 @@ private fun ColumnScope.ProductFormBody(
         }
     }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var scanning by rememberSaveable { mutableStateOf(false) }
+    val toast = LocalToast.current
 
     ScreenScrollColumn(Modifier.weight(1f)) {
         ImageUploader(
@@ -160,7 +169,7 @@ private fun ColumnScope.ProductFormBody(
             placeholder = "Pilih satuan",
             error = errors[ProductField.Unit],
             hint = "Harga jual, stok, dan stok minimum dihitung per satuan ini.",
-            labelAction = { FieldLink("Kelola satuan", onManageUnits) },
+            labelAction = { FieldLink("Kelola satuan", onManageUnits, icon = Icons.Outlined.Edit) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
             LarisTextField(
@@ -187,6 +196,7 @@ private fun ColumnScope.ProductFormBody(
             label = "Tanggal kedaluwarsa (opsional)",
             isoDate = form.expiry,
             onChange = viewModel::onExpiryChange,
+            placeholder = "dd/mm/yyyy",
             error = errors[ProductField.Expiry],
             hint = "Pemilik dan kasir diberi tahu 7 hari sebelumnya.",
         )
@@ -197,6 +207,7 @@ private fun ColumnScope.ProductFormBody(
             error = errors[ProductField.Barcode],
             placeholder = "13 digit EAN",
             keyboardType = KeyboardType.Number,
+            trailing = { ScanButton { scanning = true } },
         )
     }
 
@@ -224,6 +235,17 @@ private fun ColumnScope.ProductFormBody(
         )
     }
 
+    if (scanning) {
+        BarcodeScanSheet(
+            onDismiss = { scanning = false },
+            onDetected = { code ->
+                scanning = false
+                viewModel.onBarcodeChange(code)
+                toast.tampilkan("Barcode terisi dari hasil scan")
+            },
+        )
+    }
+
     if (confirmDelete) {
         LarisSheet(onDismiss = { confirmDelete = false }) {
             SheetIcon(Icons.Outlined.Delete)
@@ -245,32 +267,71 @@ private fun ColumnScope.ProductFormBody(
 }
 
 @Composable
+private fun ScanButton(onClick: () -> Unit) {
+    val colors = LarisTheme.colors
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .padding(end = 6.dp)
+            .height(42.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = colors.paper,
+        contentColor = colors.ink,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(BarcodeScannerIcon, contentDescription = null, modifier = Modifier.size(17.dp))
+            Text("Scan", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold))
+        }
+    }
+}
+
+@Composable
 private fun MarginNote(margin: Margin?, unitLabel: String?) {
     val colors = LarisTheme.colors
-    val loss = margin?.isLoss == true
     val unitName = unitLabel ?: "satuan"
-    val text = when {
-        margin == null -> "Isi harga beli dan jual untuk melihat untung per satuan."
-        loss -> "Rugi ${formatRupiah(-margin.perUnit)} per $unitName. Harga jual di bawah harga beli."
-        else -> "Untung ${formatRupiah(margin.perUnit)} per $unitName · margin ${margin.percent}%"
+    val (background, content) = when {
+        margin == null -> colors.track to colors.ink2
+        margin.isLoss -> colors.dangerSoft to colors.danger
+        else -> colors.sage to colors.onSage
+    }
+    val emphasis = SpanStyle(fontWeight = FontWeight.ExtraBold, color = if (margin?.isLoss == true) colors.danger else colors.onAccent)
+    val text = buildAnnotatedString {
+        when {
+            margin == null -> append("Isi harga beli dan jual untuk melihat untung per satuan.")
+            margin.isLoss -> {
+                append("Rugi ")
+                withStyle(emphasis) { append(formatRupiah(-margin.perUnit)) }
+                append(" per $unitName. Harga jual di bawah harga beli.")
+            }
+            else -> {
+                append("Untung ")
+                withStyle(emphasis) { append(formatRupiah(margin.perUnit)) }
+                append(" per $unitName · margin ")
+                withStyle(emphasis) { append("${margin.percent}%") }
+            }
+        }
     }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = if (loss) colors.dangerSoft else colors.sage,
-        contentColor = if (loss) colors.danger else colors.onSage,
+        color = background,
+        contentColor = content,
     ) {
         Row(
-            Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                if (loss) Icons.AutoMirrored.Outlined.TrendingDown else Icons.AutoMirrored.Outlined.TrendingUp,
+                if (margin?.isLoss == true) Icons.AutoMirrored.Outlined.TrendingDown else Icons.AutoMirrored.Outlined.TrendingUp,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(17.dp),
             )
-            Text(text, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold))
+            Text(text, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
         }
     }
 }

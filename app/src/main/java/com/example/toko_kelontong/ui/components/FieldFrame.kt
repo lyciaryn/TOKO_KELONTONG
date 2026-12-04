@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,19 +65,19 @@ fun FieldLink(text: String, onClick: () -> Unit, icon: ImageVector? = null, modi
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = colors.accent,
-                modifier = Modifier.size(16.dp),
-            )
+            Icon(icon, contentDescription = null, tint = colors.ink, modifier = Modifier.size(13.dp))
         }
         Text(
             text,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.ExtraBold,
-                textDecoration = TextDecoration.Underline,
-            ),
+            modifier = Modifier.drawBehind {
+                val thickness = 3.dp.toPx()
+                drawRect(
+                    color = colors.accent,
+                    topLeft = Offset(0f, size.height - thickness),
+                    size = Size(size.width, thickness),
+                )
+            },
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
             color = colors.ink,
         )
     }

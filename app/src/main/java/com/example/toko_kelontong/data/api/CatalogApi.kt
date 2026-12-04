@@ -53,6 +53,7 @@ interface CatalogApi {
         @Query("id_kategori") categoryId: Int?,
         @Query("page") page: Int,
         @Query("per_page") perPage: Int,
+        @Query("urut") sort: String?,
     ): Response<ProductPage>
 
     @GET("produk/{id}")

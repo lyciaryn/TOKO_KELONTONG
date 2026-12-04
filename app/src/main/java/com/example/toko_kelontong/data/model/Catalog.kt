@@ -46,4 +46,5 @@ data class ProductPage(
 data class PageMeta(
     @SerializedName("current_page") val currentPage: Int = 1,
     @SerializedName("last_page") val lastPage: Int = 1,
+    val total: Int = 0,
 )

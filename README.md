@@ -73,6 +73,34 @@ Build lewat terminal:
 .\gradlew.bat testDebugUnitTest
 ```
 
+## Tes Scan Barcode di Emulator
+
+Scan memakai Google Code Scanner, jadi emulator harus memakai system image **Google Play** dan kamera belakang **Virtual Scene** (bawaan AVD). Saat pertama kali dipakai perlu internet untuk mengunduh modul pemindai.
+
+Barcode EAN-13 untuk uji coba tersimpan di [`tools/barcode`](tools/barcode):
+
+| Nomor | Kode |
+|---|---|
+| 2 | `5901234123457` |
+| 3 | `5901234123464` |
+| 4 | `5901234123471` |
+| 5 | `5901234123488` |
+| 6 | `5901234123495` |
+
+Setelah emulator menyala, klik dua kali [`tools/barcode/pasang-barcode.bat`](tools/barcode/pasang-barcode.bat) dari File Explorer, lalu ketik nomor barcode (2-6). Jendelanya bisa dibiarkan terbuka untuk berganti barcode.
+
+Bisa juga dari terminal Android Studio (folder proyek):
+
+```powershell
+.\tools\barcode\pasang-barcode.bat -Nomor 2
+```
+
+Skrip memasang barcode sebagai poster di virtual scene lalu menjalankan kamera ke depan poster. Tunggu beberapa detik, kemudian tekan **Scan** di aplikasi.
+
+Tanpa skrip (mis. macOS/Linux): pasang gambar lewat **Extended controls > Camera > Virtual scene images > Wall**, lalu **Virtual sensors > Record and Playback > Walk to image room**.
+
+Agar produk bisa ditemukan di Kasir, simpan dulu barcodenya pada sebuah produk lewat form tambah/ubah produk.
+
 ## Struktur Proyek
 
 ```

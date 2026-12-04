@@ -58,6 +58,7 @@ fun ProductListScreen(
     val filter by productViewModel.filter.collectAsStateWithLifecycle()
     val categoryState by categoryViewModel.categories.collectAsStateWithLifecycle()
     val products = productViewModel.products.collectAsLazyPagingItems()
+    val summary by productViewModel.summary.collectAsStateWithLifecycle()
     val overview = (categoryState as? UiState.Success)?.data
 
     Box(Modifier.fillMaxSize()) {
@@ -89,6 +90,7 @@ fun ProductListScreen(
             ProductResults(
                 products = products,
                 filter = filter,
+                summaryText = summary?.toText(overview).orEmpty(),
                 onEdit = onEdit.takeIf { canManage },
                 onRefresh = {
                     products.refresh()
@@ -107,11 +109,22 @@ private fun CategoryList.toFilterOptions(): List<FilterOption> =
     listOf(FilterOption(null, "Semua", totalProduk)) +
         data.map { FilterOption(it.id, it.nama, it.jumlahProduk) }
 
+private fun ProductSummary.toText(categories: CategoryList?): String {
+    val search = filter.search.trim()
+    val category = categories?.data?.firstOrNull { it.id == filter.categoryId }?.nama
+    return buildString {
+        append("$total produk")
+        if (search.isNotEmpty()) append(" cocok dengan “$search”")
+        if (category != null) append(" di $category")
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProductResults(
     products: LazyPagingItems<Product>,
     filter: ProductFilter,
+    summaryText: String,
     onEdit: ((Product) -> Unit)?,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -126,7 +139,7 @@ private fun ProductResults(
     ) {
         when {
             refresh is LoadState.Error -> ErrorState(refresh.error.message.orEmpty(), onRefresh)
-            !isEmpty -> ProductLazyList(products, filter.search, onEdit)
+            !isEmpty -> ProductLazyList(products, filter.search, summaryText, onEdit)
             refresh is LoadState.NotLoading && products.loadState.append.endOfPaginationReached ->
                 EmptyProducts(filter)
             else -> SkeletonList()
@@ -155,6 +168,7 @@ private fun EmptyProducts(filter: ProductFilter) {
 private fun ProductLazyList(
     products: LazyPagingItems<Product>,
     searchTerm: String,
+    summaryText: String,
     onEdit: ((Product) -> Unit)?,
 ) {
     LazyColumn(
@@ -162,6 +176,14 @@ private fun ProductLazyList(
         contentPadding = screenContentPadding(),
         verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
     ) {
+        item(key = "summary", contentType = "summary") {
+            Text(
+                summaryText,
+                style = MaterialTheme.typography.labelMedium,
+                color = LarisTheme.colors.ink3,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+        }
         val prepend = products.loadState.prepend
         if (prepend is LoadState.Loading || prepend is LoadState.Error) {
             item(key = "prepend", contentType = "status") { PageStatus(prepend, products::retry) }

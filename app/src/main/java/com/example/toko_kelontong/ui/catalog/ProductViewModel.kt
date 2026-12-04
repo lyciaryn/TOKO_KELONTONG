@@ -7,6 +7,7 @@ import androidx.paging.cachedIn
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.repository.ProductFilter
 import com.example.toko_kelontong.data.repository.ProductRepository
+import com.example.toko_kelontong.data.repository.ProductSort
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -20,11 +21,16 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
+data class ProductSummary(val filter: ProductFilter, val total: Int)
+
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class ProductViewModel(repository: ProductRepository) : ViewModel() {
 
     private val _filter = MutableStateFlow(ProductFilter())
     val filter: StateFlow<ProductFilter> = _filter.asStateFlow()
+
+    private val _summary = MutableStateFlow<ProductSummary?>(null)
+    val summary: StateFlow<ProductSummary?> = _summary.asStateFlow()
 
     private val searchTerm = _filter
         .map { it.search.trim() }
@@ -40,7 +46,11 @@ class ProductViewModel(repository: ProductRepository) : ViewModel() {
             ProductQuery(ProductFilter(search, category), version)
         }
             .distinctUntilChanged()
-            .flatMapLatest { repository.products(it.filter) }
+            .flatMapLatest { query ->
+                repository.products(query.filter, ProductSort.Newest) { total ->
+                    _summary.value = ProductSummary(query.filter, total)
+                }
+            }
             .cachedIn(viewModelScope)
 
     fun onSearchChange(search: String) {
