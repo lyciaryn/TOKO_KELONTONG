@@ -19,6 +19,8 @@ class ProductRepository(
 ) {
     val version = changes.version
 
+    fun consumeRequestedCategory(): Int? = changes.consumeRequestedCategory()
+
     fun products(
         filter: ProductFilter,
         sort: ProductSort = ProductSort.Name,

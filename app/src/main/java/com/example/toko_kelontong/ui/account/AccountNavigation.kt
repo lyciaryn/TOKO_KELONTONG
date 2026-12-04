@@ -83,6 +83,7 @@ fun NavGraphBuilder.accountGraph(
             },
             onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             onOpenKategori = { navController.navigate(Routes.categories()) },
+            onOpenSatuan = { navController.navigate(Routes.UNITS) },
             onSegeraHadir = { judul -> navController.navigate(Routes.segeraHadir(judul)) },
         )
 

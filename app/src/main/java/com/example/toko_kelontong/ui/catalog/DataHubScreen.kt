@@ -2,30 +2,24 @@ package com.example.toko_kelontong.ui.catalog
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.toko_kelontong.ui.components.LarisTabs
 import com.example.toko_kelontong.ui.components.ScreenLayout
-import com.example.toko_kelontong.ui.components.SegmentOption
-import com.example.toko_kelontong.ui.components.SegmentedControl
 import com.example.toko_kelontong.ui.report.ExportContent
 import com.example.toko_kelontong.ui.report.ExportViewModel
 import com.example.toko_kelontong.ui.report.ImportContent
 import com.example.toko_kelontong.ui.report.ImportViewModel
 import com.example.toko_kelontong.ui.theme.LarisDimens
 
-enum class DataTab(val key: String, val label: String, val icon: ImageVector) {
-    Kategori("kategori", "Kategori", Icons.Outlined.Category),
-    Impor("impor", "Impor", Icons.Outlined.FileUpload),
-    Ekspor("ekspor", "Ekspor", Icons.Outlined.FileDownload);
+enum class DataTab(val key: String, val label: String) {
+    Kategori("kategori", "Kategori"),
+    Impor("impor", "Impor"),
+    Ekspor("ekspor", "Ekspor");
 
     companion object {
         fun fromKey(key: String?): DataTab = entries.firstOrNull { it.key == key } ?: Kategori
@@ -39,7 +33,7 @@ fun DataHubScreen(
     categoryViewModel: CategoryViewModel,
     importViewModel: ImportViewModel,
     exportViewModel: ExportViewModel,
-    onOpenUnits: () -> Unit,
+    onShowProducts: (Int?) -> Unit,
     onBack: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
@@ -51,17 +45,18 @@ fun DataHubScreen(
         onBack = onBack,
     ) {
         if (canManage) {
-            SegmentedControl(
-                options = DataTab.entries.map { SegmentOption(it, it.label, it.icon) },
+            LarisTabs(
+                options = DataTab.entries,
                 selected = activeTab,
+                label = { it.label },
                 onSelect = { tab = it },
                 modifier = Modifier.padding(horizontal = LarisDimens.screenPadding),
             )
         }
         Box(Modifier.weight(1f).padding(top = LarisDimens.sectionSpacing)) {
             when (activeTab) {
-                DataTab.Kategori -> CategoryListContent(categoryViewModel, canManage, onOpenUnits)
-                DataTab.Impor -> ImportContent(importViewModel)
+                DataTab.Kategori -> CategoryListContent(categoryViewModel, canManage, onShowProducts)
+                DataTab.Impor -> ImportContent(importViewModel, onShowProducts = { onShowProducts(null) })
                 DataTab.Ekspor -> ExportContent(exportViewModel)
             }
         }

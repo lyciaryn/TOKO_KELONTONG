@@ -93,6 +93,7 @@ fun PengaturanScreen(
     onUbahNotifikasi: (kunci: List<String>, nyala: Boolean) -> Unit,
     onOpenKelolaKasir: () -> Unit,
     onOpenKategori: () -> Unit,
+    onOpenSatuan: () -> Unit,
     onSegeraHadir: (judul: String) -> Unit,
 ) {
     val pemilik = session.isPemilik
@@ -137,7 +138,7 @@ fun PengaturanScreen(
                 }
                 Bagian("Stok & produk", "Aturan stok dan pengelompokan produk.") {
                     MenuGroup {
-                        MenuRow(Icons.Outlined.Inventory2, "Satuan", "Pcs, kg, liter, dan lainnya", { onSegeraHadir("Satuan") })
+                        MenuRow(Icons.Outlined.Inventory2, "Satuan", "Pcs, kg, liter, dan lainnya", onOpenSatuan)
                         MenuRow(Icons.Outlined.Sell, "Kategori produk", "Kelompokkan produk", onOpenKategori, showDivider = true)
                     }
                 }

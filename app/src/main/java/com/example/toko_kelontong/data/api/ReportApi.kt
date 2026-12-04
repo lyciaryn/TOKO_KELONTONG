@@ -33,6 +33,10 @@ interface ReportApi {
         @Query("format") format: String,
     ): Response<ResponseBody>
 
+    @Streaming
+    @GET("produk/impor/template")
+    suspend fun importTemplate(@Query("format") format: String): Response<ResponseBody>
+
     @Multipart
     @POST("produk/impor")
     suspend fun importProducts(@Part file: MultipartBody.Part): Response<ApiResponse<ImportResult>>

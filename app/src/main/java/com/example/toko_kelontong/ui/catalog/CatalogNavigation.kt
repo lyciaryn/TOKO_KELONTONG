@@ -44,9 +44,11 @@ fun NavGraphBuilder.catalogGraph(
             initialTab = DataTab.fromKey(entry.arguments?.getString(ARG_TAB)),
             canManage = session().isPemilik,
             categoryViewModel = appViewModel { CategoryViewModel(container.categoryRepository) },
-            importViewModel = appViewModel { ImportViewModel(container.reportRepository) },
+            importViewModel = appViewModel {
+                ImportViewModel(container.reportRepository, container.categoryRepository, container.unitRepository)
+            },
             exportViewModel = appViewModel { ExportViewModel(container.reportRepository) },
-            onOpenUnits = { navController.navigate(Routes.UNITS) },
+            onShowProducts = { navController.showProducts(it, container) },
             onBack = { navController.popBackStack() },
         )
     }
@@ -81,5 +83,13 @@ fun NavGraphBuilder.catalogGraph(
                 )
             }
         }
+    }
+}
+
+fun NavHostController.showProducts(categoryId: Int?, container: AppContainer) {
+    categoryId?.let(container.catalogChanges::requestCategory)
+    navigate(Routes.PRODUCTS) {
+        popUpTo(Routes.HOME)
+        launchSingleTop = true
     }
 }

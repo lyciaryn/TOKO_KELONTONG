@@ -26,7 +26,7 @@ data class ProductSummary(val filter: ProductFilter, val total: Int)
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class ProductViewModel(repository: ProductRepository) : ViewModel() {
 
-    private val _filter = MutableStateFlow(ProductFilter())
+    private val _filter = MutableStateFlow(ProductFilter(categoryId = repository.consumeRequestedCategory()))
     val filter: StateFlow<ProductFilter> = _filter.asStateFlow()
 
     private val _summary = MutableStateFlow<ProductSummary?>(null)

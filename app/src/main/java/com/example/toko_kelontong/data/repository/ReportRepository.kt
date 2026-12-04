@@ -8,7 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
+import okhttp3.ResponseBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.Response
 
 class ReportRepository(
     private val api: ReportApi,
@@ -22,7 +24,13 @@ class ReportRepository(
 
     /** Mengunduh laporan sebagai byte; penyimpanan ke berkas dilakukan oleh layar. */
     suspend fun export(from: String?, to: String?, format: String): ApiResult<ByteArray> =
-        when (val result = safeRequest { api.exportReport(from, to, format) }) {
+        download { api.exportReport(from, to, format) }
+
+    suspend fun importTemplate(format: String): ApiResult<ByteArray> =
+        download { api.importTemplate(format) }
+
+    private suspend fun download(request: suspend () -> Response<ResponseBody>): ApiResult<ByteArray> =
+        when (val result = safeRequest(request)) {
             is ApiResult.Error -> result
             is ApiResult.Success -> ApiResult.Success(
                 withContext(Dispatchers.IO) { result.data?.bytes() ?: ByteArray(0) },

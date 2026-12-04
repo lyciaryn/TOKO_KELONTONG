@@ -1,14 +1,27 @@
 package com.example.toko_kelontong.ui.catalog
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
@@ -19,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.common.parseHexColor
 import com.example.toko_kelontong.ui.components.Banner
@@ -44,6 +56,7 @@ fun CategorySheetHost(
     onColorChange: (String) -> Unit,
     onSave: () -> Unit,
     onConfirmDelete: () -> Unit,
+    onShowProducts: (Int) -> Unit,
 ) {
     val sheet = state.sheet ?: return
     LarisSheet(onDismiss = onDismiss) {
@@ -72,7 +85,17 @@ fun CategorySheetHost(
                     "Ada ${sheet.category.jumlahProduk} produk di kategori ini. " +
                         "Pindahkan produk ke kategori lain dulu, lalu hapus kategorinya.",
                 )
-                SheetActions { PrimaryButton("Mengerti", onDismiss, Modifier.weight(1f)) }
+                SheetActions {
+                    GhostButton("Tutup", onDismiss, Modifier.weight(1f))
+                    PrimaryButton(
+                        text = "Lihat produk",
+                        onClick = {
+                            onDismiss()
+                            onShowProducts(sheet.category.id)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
@@ -107,29 +130,45 @@ private fun EditorContent(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColorSwatches(selected: String, onSelect: (String) -> Unit) {
-    val colors = LarisTheme.colors
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+        modifier = Modifier.padding(vertical = 5.dp, horizontal = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         CategoryPalette.forEach { hex ->
             val color = parseHexColor(hex) ?: return@forEach
-            val isSelected = hex == selected
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .drawBehind {
-                        if (isSelected) {
-                            drawCircle(colors.ink, radius = size.minDimension / 2 - 1.5.dp.toPx(), style = Stroke(3.dp.toPx()))
-                        }
-                    }
-                    .clickable { onSelect(hex) },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isSelected) Icon(Icons.Outlined.Check, contentDescription = "Terpilih", tint = colors.ink, modifier = Modifier.size(18.dp))
-            }
+            ColorSwatch(color, hex == selected) { onSelect(hex) }
         }
     }
 }
+
+@Composable
+private fun ColorSwatch(color: Color, selected: Boolean, onClick: () -> Unit) {
+    val colors = LarisTheme.colors
+    val scale by animateFloatAsState(if (selected) 1.05f else 1f, tween(200), label = "swatch")
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .scale(scale)
+            .drawBehind {
+                if (selected) {
+                    ring(colors.ink, 4.5.dp.toPx(), 12.dp.toPx())
+                    ring(colors.paper, 2.5.dp.toPx(), 12.dp.toPx())
+                }
+            }
+            .clip(shape)
+            .background(color)
+            .border(1.dp, Color(0x0F212121), shape)
+            .semantics { this.selected = selected }
+            .clickable(role = Role.RadioButton, onClick = onClick),
+    )
+}
+
+private fun DrawScope.ring(color: Color, spread: Float, radius: Float) = drawRoundRect(
+    color = color,
+    topLeft = Offset(-spread, -spread),
+    size = Size(size.width + spread * 2, size.height + spread * 2),
+    cornerRadius = CornerRadius(radius + spread, radius + spread),
+)

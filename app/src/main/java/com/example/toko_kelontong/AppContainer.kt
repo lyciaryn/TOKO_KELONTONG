@@ -61,7 +61,7 @@ class AppContainer(context: Context) {
     private val cashierApi: CashierApi = retrofit.create(CashierApi::class.java)
 
     val authRepository = AuthRepository(authApi, sessionManager)
-    private val catalogChanges = CatalogChanges()
+    val catalogChanges = CatalogChanges()
     val categoryRepository = CategoryRepository(catalogApi, catalogChanges)
     val productRepository = ProductRepository(catalogApi, catalogChanges)
     val unitRepository = UnitRepository(catalogApi, catalogChanges)

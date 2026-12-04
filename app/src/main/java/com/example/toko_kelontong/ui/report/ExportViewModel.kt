@@ -7,6 +7,8 @@ import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.ReportRepository
 import com.example.toko_kelontong.ui.common.FormEvent
 import com.example.toko_kelontong.ui.common.UiState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,26 +17,36 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
 enum class ExportPeriod(val label: String) {
     Today("Hari ini"),
-    Week("7 hari"),
+    Week("7 hari terakhir"),
     Month("Bulan ini"),
 }
 
-enum class ExportFormat(val label: String, val key: String, val extension: String) {
-    Excel("Excel", "xlsx", "xlsx"),
-    Csv("CSV", "csv", "csv"),
+enum class ExportFormat(val label: String, val badge: String, val description: String, val extension: String) {
+    Excel("Excel", "XLS", ".xlsx, 2 sheet", "xlsx"),
+    Csv("CSV", "CSV", "Teks, koma", "csv"),
 }
+
+data class ExportedReport(
+    val name: String,
+    val sizeBytes: Int,
+    val transactions: Int,
+    val format: ExportFormat,
+    val location: String,
+)
 
 data class ExportUiState(
     val period: ExportPeriod = ExportPeriod.Week,
     val format: ExportFormat = ExportFormat.Excel,
     val summary: UiState<ReportSummary> = UiState.Loading,
     val exporting: Boolean = false,
+    val exported: ExportedReport? = null,
 )
 
 class ExportViewModel(private val repository: ReportRepository) : ViewModel() {
@@ -44,6 +56,8 @@ class ExportViewModel(private val repository: ReportRepository) : ViewModel() {
 
     private val _events = Channel<FormEvent>(Channel.BUFFERED)
     val events: Flow<FormEvent> = _events.receiveAsFlow()
+
+    private var summaryJob: Job? = null
 
     init {
         loadSummary()
@@ -56,8 +70,11 @@ class ExportViewModel(private val repository: ReportRepository) : ViewModel() {
 
     fun onFormatChange(format: ExportFormat) = _state.update { it.copy(format = format) }
 
+    fun dismissExported() = _state.update { it.copy(exported = null) }
+
     fun loadSummary() {
-        viewModelScope.launch {
+        summaryJob?.cancel()
+        summaryJob = viewModelScope.launch {
             _state.update { it.copy(summary = UiState.Loading) }
             val (from, to) = dateRange(_state.value.period)
             val summary = when (val result = repository.getSummary(from, to)) {
@@ -68,31 +85,56 @@ class ExportViewModel(private val repository: ReportRepository) : ViewModel() {
         }
     }
 
-    fun fileName(): String {
-        val (from, to) = dateRange(_state.value.period)
-        return "laporan_${from}_$to.${_state.value.format.extension}"
-    }
-
-    fun export(save: (ByteArray) -> Unit) {
-        if (_state.value.exporting) return
+    fun export(save: (String, ByteArray) -> String) {
+        val current = _state.value
+        val summary = (current.summary as? UiState.Success)?.data ?: return
+        if (current.exporting) return
         viewModelScope.launch {
             _state.update { it.copy(exporting = true) }
-            val (from, to) = dateRange(_state.value.period)
-            val event = when (val result = repository.export(from, to, _state.value.format.key)) {
-                is ApiResult.Error -> FormEvent.Failure(result.message)
-                is ApiResult.Success -> runCatching { save(result.data ?: ByteArray(0)) }
-                    .fold(
-                        { FormEvent.Success("Laporan berhasil disimpan") },
-                        { FormEvent.Failure("Gagal menyimpan berkas") },
-                    )
+            val (from, to) = dateRange(current.period)
+            val name = fileName(current.period, current.format)
+            when (val result = repository.export(from, to, current.format.extension)) {
+                is ApiResult.Error -> _events.send(FormEvent.Failure(result.message))
+                is ApiResult.Success -> {
+                    val bytes = result.data ?: ByteArray(0)
+                    withContext(Dispatchers.IO) { runCatching { save(name, bytes) } }
+                        .onSuccess { location ->
+                            val report = ExportedReport(name, bytes.size, summary.jumlahTransaksi, current.format, location)
+                            _state.update { it.copy(exported = report) }
+                        }
+                        .onFailure { _events.send(FormEvent.Failure("Gagal menyimpan berkas")) }
+                }
             }
             _state.update { it.copy(exporting = false) }
+        }
+    }
+
+    fun copyCsv(copy: (String) -> Unit) {
+        viewModelScope.launch {
+            val (from, to) = dateRange(_state.value.period)
+            val event = when (val result = repository.export(from, to, ExportFormat.Csv.extension)) {
+                is ApiResult.Error -> FormEvent.Failure(result.message)
+                is ApiResult.Success -> {
+                    copy((result.data ?: ByteArray(0)).decodeToString())
+                    FormEvent.Success("Isi laporan CSV disalin")
+                }
+            }
             _events.send(event)
         }
     }
 
+    private fun fileName(period: ExportPeriod, format: ExportFormat): String {
+        val today = dateFormat().format(Calendar.getInstance().time)
+        val label = when (period) {
+            ExportPeriod.Today -> today
+            ExportPeriod.Week -> "7hari_$today"
+            ExportPeriod.Month -> today.take(7)
+        }
+        return "laporan_penjualan_$label.${format.extension}"
+    }
+
     private fun dateRange(period: ExportPeriod): Pair<String, String> {
-        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val format = dateFormat()
         val calendar = Calendar.getInstance()
         val to = format.format(calendar.time)
         when (period) {
@@ -102,4 +144,6 @@ class ExportViewModel(private val repository: ReportRepository) : ViewModel() {
         }
         return format.format(calendar.time) to to
     }
+
+    private fun dateFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 }
