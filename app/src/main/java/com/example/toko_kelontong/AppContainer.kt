@@ -13,10 +13,12 @@ import com.example.toko_kelontong.data.local.SessionManager
 import com.example.toko_kelontong.data.local.ThemeManager
 import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.CashierRepository
+import com.example.toko_kelontong.data.repository.CatalogChanges
 import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.KasirRepository
 import com.example.toko_kelontong.data.repository.RingkasanAkunRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
+import com.example.toko_kelontong.data.repository.UnitRepository
 import com.example.toko_kelontong.data.repository.ReportRepository
 import com.example.toko_kelontong.data.repository.TransactionRepository
 import okhttp3.OkHttpClient
@@ -59,10 +61,12 @@ class AppContainer(context: Context) {
     private val cashierApi: CashierApi = retrofit.create(CashierApi::class.java)
 
     val authRepository = AuthRepository(authApi, sessionManager)
-    val categoryRepository = CategoryRepository(catalogApi)
-    val productRepository = ProductRepository(catalogApi)
+    val catalogChanges = CatalogChanges()
+    val categoryRepository = CategoryRepository(catalogApi, catalogChanges)
+    val productRepository = ProductRepository(catalogApi, catalogChanges)
+    val unitRepository = UnitRepository(catalogApi, catalogChanges)
     val transactionRepository = TransactionRepository(transactionApi)
-    val reportRepository = ReportRepository(reportApi)
+    val reportRepository = ReportRepository(reportApi, catalogChanges)
     val kasirRepository = KasirRepository(kasirApi)
     val ringkasanAkunRepository = RingkasanAkunRepository(ringkasanAkunApi)
     val cashierRepository = CashierRepository(cashierApi, transactionApi)

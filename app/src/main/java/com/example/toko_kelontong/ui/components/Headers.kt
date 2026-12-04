@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.theme.LarisDimens
 import com.example.toko_kelontong.ui.theme.LarisTheme
@@ -76,17 +77,31 @@ fun SquareIconButton(
     modifier: Modifier = Modifier,
     /** true = tombol aksi utama (kotak gelap, ikon lime), seperti tombol + di prototype. */
     primary: Boolean = false,
+    danger: Boolean = false,
+    flat: Boolean = false,
+    size: Dp = 44.dp,
 ) {
     val colors = LarisTheme.colors
     Surface(
         onClick = onClick,
         modifier = modifier
-            .size(44.dp)
-            .softShadow(MaterialTheme.shapes.medium),
+            .size(size)
+            .then(if (flat) Modifier else Modifier.softShadow(MaterialTheme.shapes.medium)),
         shape = MaterialTheme.shapes.medium,
-        color = if (primary) colors.primary else colors.card,
-        contentColor = if (primary) colors.primaryIcon else colors.ink,
+        color = when {
+            primary -> colors.primary
+            danger -> colors.dangerSoft
+            flat -> colors.paper
+            else -> colors.card
+        },
+        contentColor = when {
+            primary -> colors.primaryIcon
+            danger -> colors.danger
+            else -> colors.ink
+        },
     ) {
-        Icon(icon, contentDescription, modifier = Modifier.padding(12.dp))
+        Icon(icon, contentDescription, modifier = Modifier.padding((size - SQUARE_ICON_SIZE) / 2))
     }
 }
+
+private val SQUARE_ICON_SIZE = 20.dp

@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
@@ -24,13 +25,14 @@ fun Thumbnail(
     modifier: Modifier = Modifier,
     imageUrl: String? = null,
     size: Dp = 52.dp,
+    containerColor: Color? = null,
 ) {
     val tones = LarisTheme.colors.tones
     Box(
         modifier = modifier
             .size(size)
             .clip(MaterialTheme.shapes.medium)
-            .background(tones[toneKey.mod(tones.size)]),
+            .background(containerColor ?: tones[toneKey.mod(tones.size)]),
         contentAlignment = Alignment.Center,
     ) {
         Icon(fallbackIcon, null, Modifier.size(size / 2), tint = LarisTheme.colors.onAccent)

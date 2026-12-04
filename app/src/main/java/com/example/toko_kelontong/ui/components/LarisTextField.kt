@@ -1,14 +1,9 @@
 package com.example.toko_kelontong.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
@@ -23,13 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -57,6 +47,7 @@ fun LarisTextField(
     isPassword: Boolean = false,
     enabled: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
+    prefix: String? = null,
 ) {
     val colors = LarisTheme.colors
     var tampilkan by rememberSaveable { mutableStateOf(false) }
@@ -64,8 +55,7 @@ fun LarisTextField(
     val shape = MaterialTheme.shapes.medium
     val warnaCincin = if (error != null) colors.dangerSoft else colors.accent
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = colors.ink2)
+    FieldFrame(label, modifier, error, hint) {
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -75,6 +65,9 @@ fun LarisTextField(
             textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
             placeholder = placeholder?.let { { Text(it, color = colors.ink3, style = MaterialTheme.typography.bodyLarge) } },
             visualTransformation = if (isPassword && !tampilkan) PasswordVisualTransformation() else VisualTransformation.None,
+            prefix = prefix?.let {
+                { Text(it, color = colors.ink3, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold)) }
+            },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             trailingIcon = when {
                 trailing != null -> trailing
@@ -106,26 +99,7 @@ fun LarisTextField(
                 .fillMaxWidth()
                 .heightIn(min = 54.dp)
                 .onFocusChanged { fokus = it.isFocused }
-                // Cincin 4dp di luar kotak saat fokus, seperti "box-shadow: 0 0 0 4px lime".
-                .drawBehind {
-                    if (fokus) {
-                        val tebal = 4.dp.toPx()
-                        val radius = 16.dp.toPx() + tebal
-                        drawRoundRect(
-                            color = warnaCincin,
-                            topLeft = Offset(-tebal, -tebal),
-                            size = Size(size.width + tebal * 2, size.height + tebal * 2),
-                            cornerRadius = CornerRadius(radius, radius),
-                        )
-                    }
-                },
+                .focusRing(fokus, warnaCincin),
         )
-        when {
-            error != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
-                Text(error, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold), color = colors.danger)
-            }
-            hint != null -> Text(hint, style = MaterialTheme.typography.bodySmall, color = colors.ink3)
-        }
     }
 }

@@ -73,6 +73,34 @@ Build lewat terminal:
 .\gradlew.bat testDebugUnitTest
 ```
 
+## Tes Scan Barcode di Emulator
+
+Scan memakai Google Code Scanner, jadi emulator harus memakai system image **Google Play** dan kamera belakang **Virtual Scene** (bawaan AVD). Saat pertama kali dipakai perlu internet untuk mengunduh modul pemindai.
+
+Barcode EAN-13 untuk uji coba tersimpan di [`tools/barcode`](tools/barcode):
+
+| Nomor | Kode |
+|---|---|
+| 2 | `5901234123457` |
+| 3 | `5901234123464` |
+| 4 | `5901234123471` |
+| 5 | `5901234123488` |
+| 6 | `5901234123495` |
+
+Setelah emulator menyala, klik dua kali [`tools/barcode/pasang-barcode.bat`](tools/barcode/pasang-barcode.bat) dari File Explorer, lalu ketik nomor barcode (2-6). Jendelanya bisa dibiarkan terbuka untuk berganti barcode.
+
+Bisa juga dari terminal Android Studio (folder proyek):
+
+```powershell
+.\tools\barcode\pasang-barcode.bat -Nomor 2
+```
+
+Skrip memasang barcode sebagai poster di virtual scene lalu menjalankan kamera ke depan poster. Tunggu beberapa detik, kemudian tekan **Scan** di aplikasi.
+
+Tanpa skrip (mis. macOS/Linux): pasang gambar lewat **Extended controls > Camera > Virtual scene images > Wall**, lalu **Virtual sensors > Record and Playback > Walk to image room**.
+
+Agar produk bisa ditemukan di Kasir, simpan dulu barcodenya pada sebuah produk lewat form tambah/ubah produk.
+
 ## Struktur Proyek
 
 ```
@@ -153,11 +181,13 @@ Nama route didaftarkan di `ui/navigation/Routes.kt`. Pada layar detail, isi `onB
 | Komponen | Kegunaan |
 |---|---|
 | `ScreenLayout`, `ScreenScrollColumn`, `screenContentPadding` | Kerangka layar |
-| `SquareIconButton`, `PrimaryButton` | Tombol |
+| `SquareIconButton`, `PrimaryButton`, `GhostButton`, `DangerButton` | Tombol |
 | `SearchField`, `FilterChipRow` | Pencarian dan filter |
 | `ListCard`, `Thumbnail`, `StatusPill` | Isi daftar |
 | `SkeletonList`, `SkeletonChipRow`, `SkeletonBlock` | Keadaan memuat |
 | `SegmentedControl` | Pilihan beberapa opsi |
+| `FieldFrame`, `LarisTextField`, `LarisSelectField`, `LarisDateField`, `ImageUploader` | Kolom form dengan label, hint, dan pesan error seragam |
+| `LarisSheet`, `Banner`, `LocalToast` | Lembar bawah, pita pesan, dan toast |
 | `EmptyState`, `ErrorState`, `ComingSoonScreen` | Keadaan kosong, gagal, belum tersedia |
 
 ### Gaya
@@ -183,7 +213,9 @@ Interface Retrofit ada di [`data/api/`](app/src/main/java/com/example/toko_kelon
 - [x] Kerangka tampilan: tema, komponen bersama, navbar, transisi layar
 - [x] Daftar produk: pencarian, filter kategori, pagination
 - [x] Daftar kategori
-- [ ] Tambah, ubah, dan hapus produk serta kategori (unggah gambar)
+- [x] Tambah, ubah, dan hapus produk serta kategori (unggah gambar, khusus pemilik)
+- [x] Layar Kategori & data dengan tab Kategori, Impor, dan Ekspor
+- [x] Kelola satuan (tambah, ubah, hapus) dan tautan kelola kategori/satuan di form produk
 - [ ] Layar kasir/keranjang dan transaksi
 - [ ] Riwayat dan detail transaksi
 - [ ] Dashboard dan laporan

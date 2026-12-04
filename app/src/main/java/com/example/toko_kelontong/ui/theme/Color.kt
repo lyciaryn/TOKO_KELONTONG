@@ -32,6 +32,9 @@ data class LarisColors(
     val onSage: Color = Color(0xFF46623F),
     val mist: Color = Mist,
     val onLime: Color = Color(0xFF5E5C10),
+    val onMist: Color = Color(0xFF3E4A5E),
+    val dropBorder: Color = Color(0xFFCDD0DA),
+    val dropFill: Color = Color.White.copy(alpha = 0.55f),
     val tones: List<Color> = listOf(
         Sage,
         Mist,
@@ -74,6 +77,8 @@ val DarkLarisColors = LarisColors(
     skeletonBase = Color(0xFF242428),
     skeletonHighlight = Color(0xFF303035),
     shadowStrength = 3f,
+    dropBorder = Color(0xFF3A3A41),
+    dropFill = Color(0xFF232326).copy(alpha = 0.6f),
 )
 
 val LocalLarisColors = staticCompositionLocalOf { LightLarisColors }

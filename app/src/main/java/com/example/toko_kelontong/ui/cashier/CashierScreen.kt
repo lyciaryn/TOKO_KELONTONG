@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +35,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.example.toko_kelontong.data.model.CategoryList
+import com.example.toko_kelontong.ui.components.BarcodeScannerIcon
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.FilterChipRow
@@ -73,7 +73,7 @@ fun CashierScreen(
                 subtitle = "Catat penjualan dalam 3 langkah",
                 actions = {
                     SquareIconButton(
-                        Icons.Outlined.QrCodeScanner,
+                        BarcodeScannerIcon,
                         "Scan barcode",
                         onClick = {
                             if (viewModel.canScan()) {

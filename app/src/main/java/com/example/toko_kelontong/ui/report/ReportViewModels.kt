@@ -3,7 +3,6 @@ package com.example.toko_kelontong.ui.report
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.toko_kelontong.data.model.Dashboard
-import com.example.toko_kelontong.data.model.ImportResult
 import com.example.toko_kelontong.data.model.ReportSummary
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.ReportRepository
@@ -83,30 +82,5 @@ class ReportViewModel(private val repository: ReportRepository) : ViewModel() {
         val to = format.format(calendar.time)
         calendar.add(Calendar.DAY_OF_YEAR, -(_days.value - 1))
         return format.format(calendar.time) to to
-    }
-}
-
-data class ImportUiState(
-    val loading: Boolean = false,
-    val result: ImportResult? = null,
-    val error: String? = null,
-)
-
-class ImportViewModel(private val repository: ReportRepository) : ViewModel() {
-    private val _state = MutableStateFlow(ImportUiState())
-    val state: StateFlow<ImportUiState> = _state.asStateFlow()
-
-    fun import(fileName: String, bytes: ByteArray) {
-        viewModelScope.launch {
-            _state.value = ImportUiState(loading = true)
-            _state.value = when (val result = repository.importProducts(fileName, bytes)) {
-                is ApiResult.Error -> ImportUiState(error = result.message)
-                is ApiResult.Success -> ImportUiState(result = result.data)
-            }
-        }
-    }
-
-    fun fail(message: String) {
-        _state.value = ImportUiState(error = message)
     }
 }

@@ -1,0 +1,8 @@
+nama,kategori,harga_beli,harga_jual,stok,satuan,barcode,stok_minimum,tgl_kedaluwarsa
+Gula Pasir 1 kg,Sembako,15500,17500,10,kg,,,
+Minyak Kayu Putih 60 ml,Perawatan Diri,18000,22000,12,btl,,,
+Pembersih Lantai 800 ml,Kebutuhan Rumah,11000,14000,8,pouch,,,
+Teh Melati 50 g,Minuman,6000,4000,15,bks,,,
+Susu Kedelai 250 ml,Minuman,4000,6000,-4,btl,,,
+Keju Lembaran 170 g,Makanan Ringan,17000,21000,6,bks,123,,
+Nugget Ayam 500 g,Makanan Instan,32000,39000,5,bks,,,2020-01-01

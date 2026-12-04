@@ -1,16 +1,14 @@
 package com.example.toko_kelontong.ui.report
 
-import android.content.Context
-import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -148,40 +145,9 @@ private fun SummaryContent(data: ReportSummary) {
 }
 
 @Composable
-fun ImportScreen(viewModel: ImportViewModel, onBack: () -> Unit) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching { context.readFile(uri) }
-                .onSuccess { (name, bytes) -> viewModel.import(name, bytes) }
-                .onFailure { viewModel.fail("Berkas tidak dapat dibaca.") }
-        }
-    }
-
+fun ImportScreen(viewModel: ImportViewModel, onShowProducts: () -> Unit, onBack: () -> Unit) {
     ScreenLayout(title = "Impor produk", onBack = onBack) {
-        ScreenScrollColumn {
-            Text(
-                "Pilih berkas Excel (.xlsx) atau CSV dengan kolom nama_produk, kategori, satuan, " +
-                    "harga_beli, harga_jual (wajib) serta stok, stok_minimum, barcode, tgl_kedaluwarsa (opsional).",
-                color = LarisTheme.colors.ink2,
-            )
-            PrimaryButton("Pilih berkas", { picker.launch(arrayOf("*/*")) }, enabled = !state.loading)
-            if (state.loading) CircularProgressIndicator()
-            state.error?.let { Text(it, color = LarisTheme.colors.danger) }
-            state.result?.let { result ->
-                Text(
-                    "${result.berhasil} baris berhasil, ${result.gagal} gagal",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                result.barisGagal.forEach {
-                    ListCard {
-                        Text("Baris ${it.baris}", style = MaterialTheme.typography.titleMedium)
-                        Text(it.alasan, Modifier.weight(1f), color = LarisTheme.colors.danger)
-                    }
-                }
-            }
-        }
+        ImportContent(viewModel, onShowProducts)
     }
 }
 
@@ -193,13 +159,4 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
             Text(value, style = MaterialTheme.typography.titleLarge)
         }
     }
-}
-
-private fun Context.readFile(uri: Uri): Pair<String, ByteArray> {
-    val name = contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-        val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        if (cursor.moveToFirst() && column >= 0) cursor.getString(column) else null
-    } ?: "produk.csv"
-    val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Berkas kosong")
-    return name to bytes
 }

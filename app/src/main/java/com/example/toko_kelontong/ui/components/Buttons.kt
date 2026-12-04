@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.theme.LarisTheme
@@ -28,6 +30,7 @@ fun PrimaryButton(
     /** Ikon kecil di sebelah kanan teks, mis. panah pada tombol Masuk. */
     trailingIcon: ImageVector? = null,
 ) {
+    val colors = LarisTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -36,7 +39,7 @@ fun PrimaryButton(
             .fillMaxWidth()
             .height(54.dp),
     ) {
-        IsiTombol(text, leadingIcon, trailingIcon)
+        IsiTombol(text, leadingIcon, trailingIcon, colors.primaryIcon)
     }
 }
 
@@ -88,12 +91,17 @@ fun DangerButton(
 }
 
 @Composable
-private fun IsiTombol(text: String, leadingIcon: ImageVector?, trailingIcon: ImageVector?) {
+private fun IsiTombol(
+    text: String,
+    leadingIcon: ImageVector?,
+    trailingIcon: ImageVector?,
+    iconTint: Color = LocalContentColor.current,
+) {
     if (leadingIcon != null) {
-        Icon(leadingIcon, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+        Icon(leadingIcon, contentDescription = null, tint = iconTint, modifier = Modifier.padding(end = 8.dp).size(18.dp))
     }
     Text(text)
     if (trailingIcon != null) {
-        Icon(trailingIcon, contentDescription = null, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+        Icon(trailingIcon, contentDescription = null, tint = iconTint, modifier = Modifier.padding(start = 6.dp).size(18.dp))
     }
 }

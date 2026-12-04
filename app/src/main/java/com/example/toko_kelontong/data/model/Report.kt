@@ -17,6 +17,14 @@ data class ReportSummary(
     val laba: Double = 0.0,
     @SerializedName("per_metode") val perMetode: List<MetodeBayar> = emptyList(),
     @SerializedName("produk_terlaris") val produkTerlaris: List<ProdukTerlaris> = emptyList(),
+    val transaksi: List<ReportTransaction> = emptyList(),
+)
+
+data class ReportTransaction(
+    @SerializedName("no_transaksi") val nomor: String = "",
+    val waktu: String = "",
+    val kasir: String = "",
+    val total: Double = 0.0,
 )
 
 data class MetodeBayar(
@@ -35,9 +43,16 @@ data class ImportResult(
     val berhasil: Int = 0,
     val gagal: Int = 0,
     @SerializedName("baris_gagal") val barisGagal: List<ImportRowError> = emptyList(),
+    @SerializedName("produk_baru") val produkBaru: List<ImportedProduct> = emptyList(),
+)
+
+data class ImportedProduct(
+    @SerializedName("nama_produk") val nama: String = "",
+    @SerializedName("harga_jual") val hargaJual: Double = 0.0,
 )
 
 data class ImportRowError(
     val baris: Int = 0,
+    val nama: String = "",
     val alasan: String = "",
 )

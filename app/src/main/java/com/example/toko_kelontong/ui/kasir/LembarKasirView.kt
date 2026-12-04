@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.kasir
 
+import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,10 +22,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -52,6 +54,7 @@ import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SheetTitle
 import com.example.toko_kelontong.ui.theme.LarisTheme
+import kotlinx.coroutines.launch
 
 /** Menampilkan lembar bawah yang sesuai dengan jenis [lembar]. */
 @Composable
@@ -191,7 +194,8 @@ private fun IsiUbah(
 @Composable
 private fun IsiPasswordBaru(lembar: LembarKasir.PasswordBaru, onSelesai: () -> Unit) {
     val colors = LarisTheme.colors
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val toast = LocalToast.current
     SheetIcon(Icons.Outlined.Key, SheetIconTone.Lime)
     SheetHeading(
@@ -217,8 +221,10 @@ private fun IsiPasswordBaru(lembar: LembarKasir.PasswordBaru, onSelesai: () -> U
                 color = colors.ink,
             )
             TextButton(onClick = {
-                clipboard.setText(AnnotatedString(lembar.password))
-                toast.tampilkan("Password disalin")
+                scope.launch {
+                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("password", lembar.password)))
+                    toast.tampilkan("Password disalin")
+                }
             }) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = colors.ink)
                 Text(" Salin", style = MaterialTheme.typography.labelMedium, color = colors.ink)
