@@ -153,17 +153,33 @@ class CashierViewModel(
     fun onSearchSubmit() {
         val text = _state.value.search.trim()
         if (!CashierMath.looksLikeBarcode(text)) return
-        addByBarcode(text)
+        addByBarcode(text, clearSearch = true)
     }
 
-    /** TODO FR-15: buka pemindai kamera (CameraX + ML Kit), lalu panggil [addByBarcode]. */
-    fun onScanBarcodeClicked() {
-        message("Scan kamera belum tersedia. Ketik barcode di kolom cari lalu tekan cari.", isError = false)
+    /** Dipanggil sebelum kamera dibuka: toko tutup -> tidak ada gunanya memindai. */
+    fun canScan(): Boolean = guardStoreOpen()
+
+    /** Hasil pemindai kamera. Hanya barcode produk (angka, minimal 8 digit) yang diterima. */
+    fun onBarcodeScanned(raw: String) {
+        val code = raw.trim()
+        if (!CashierMath.looksLikeBarcode(code)) {
+            message("Kode “$code” bukan barcode produk.")
+            return
+        }
+        addByBarcode(code)
     }
 
-    fun addByBarcode(barcode: String) {
+    fun onScanFailed(reason: String) {
+        message(reason)
+    }
+
+    fun addByBarcode(barcode: String, clearSearch: Boolean = false) {
         if (!guardStoreOpen()) return
-        cartCall(onSuccess = { onSearchChange("") }) { cashierRepository.addBarcode(barcode) }
+        cartCall(onSuccess = { serverMessage ->
+            if (clearSearch) onSearchChange("")
+            // Server membalas mis. "Gula Pasir ditambahkan ke keranjang." -> beri umpan balik ke kasir.
+            serverMessage?.let { message(it, isError = false) }
+        }) { cashierRepository.addBarcode(barcode) }
     }
 
     // ---------- Keranjang ----------
@@ -203,7 +219,7 @@ class CashierViewModel(
     }
 
     private fun cartCall(
-        onSuccess: () -> Unit = {},
+        onSuccess: (serverMessage: String?) -> Unit = {},
         call: suspend () -> ApiResult<Cart>,
     ) {
         viewModelScope.launch {
@@ -212,7 +228,7 @@ class CashierViewModel(
                 when (val result = call()) {
                     is ApiResult.Success -> {
                         _state.update { it.copy(cartBusy = false, cart = result.data ?: Cart(), saveError = null) }
-                        onSuccess()
+                        onSuccess(result.message)
                     }
                     is ApiResult.Error -> {
                         _state.update { it.copy(cartBusy = false) }
