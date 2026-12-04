@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,7 +16,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,6 +50,8 @@ import com.example.toko_kelontong.ui.components.SheetActions
 import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
+import com.example.toko_kelontong.ui.components.SkeletonBlock
+import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import java.util.Locale
 
@@ -87,14 +89,7 @@ fun ExportContent(viewModel: ExportViewModel) {
                 }
             }
             when (val current = state.summary) {
-                UiState.Loading -> Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                }
+                UiState.Loading -> PreviewSkeleton()
                 UiState.Empty -> Unit
                 is UiState.Error -> ErrorState(current.message, viewModel::loadSummary)
                 is UiState.Success -> PreviewCard(state.period, current.data)
@@ -186,6 +181,23 @@ private fun PreviewCard(period: ExportPeriod, summary: ReportSummary) {
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
                 color = colors.ink3,
             )
+        }
+    }
+}
+
+@Composable
+private fun PreviewSkeleton() {
+    val color = rememberSkeletonColor()
+    ReportCard {
+        Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SkeletonBlock(color, Modifier.fillMaxWidth(0.52f).height(18.dp))
+            SkeletonBlock(color, Modifier.fillMaxWidth(0.38f).height(11.dp))
+        }
+        Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(2) { SkeletonBlock(color, Modifier.weight(1f).height(62.dp)) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            repeat(PREVIEW_ROWS + 1) { SkeletonBlock(color, Modifier.fillMaxWidth().height(14.dp)) }
         }
     }
 }

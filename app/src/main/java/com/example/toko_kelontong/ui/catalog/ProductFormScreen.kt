@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -52,7 +54,8 @@ import com.example.toko_kelontong.ui.components.LarisDateField
 import com.example.toko_kelontong.ui.components.LarisSelectField
 import com.example.toko_kelontong.ui.components.LarisSheet
 import com.example.toko_kelontong.ui.components.LarisTextField
-import com.example.toko_kelontong.ui.components.LoadingView
+import com.example.toko_kelontong.ui.components.SkeletonBlock
+import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
@@ -84,9 +87,46 @@ fun ProductFormScreen(
         modifier = Modifier.imePadding(),
     ) {
         when (val options = state.options) {
-            UiState.Loading, UiState.Empty -> LoadingView()
+            UiState.Loading, UiState.Empty -> ProductFormSkeleton()
             is UiState.Error -> ErrorState(options.message, viewModel::load)
             is UiState.Success -> ProductFormBody(state, options.data, viewModel, onManageCategories, onManageUnits)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.ProductFormSkeleton() {
+    val color = rememberSkeletonColor()
+
+    ScreenScrollColumn(Modifier.weight(1f)) {
+        SkeletonBlock(color, Modifier.fillMaxWidth().height(178.dp))
+        SkeletonFields(color)
+        SkeletonFields(color)
+        SkeletonFields(color, columns = 2)
+        SkeletonBlock(color, Modifier.fillMaxWidth().height(40.dp))
+        SkeletonFields(color)
+        SkeletonFields(color, columns = 2)
+        SkeletonFields(color)
+        SkeletonFields(color)
+    }
+    SkeletonBlock(
+        color,
+        Modifier
+            .navigationBarsPadding()
+            .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp)
+            .fillMaxWidth()
+            .height(54.dp),
+    )
+}
+
+@Composable
+private fun SkeletonFields(color: Color, columns: Int = 1) {
+    Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
+        repeat(columns) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                SkeletonBlock(color, Modifier.width(88.dp).height(12.dp))
+                SkeletonBlock(color, Modifier.fillMaxWidth().height(54.dp))
+            }
         }
     }
 }

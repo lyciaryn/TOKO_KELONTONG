@@ -35,16 +35,19 @@ fun SkeletonList(modifier: Modifier = Modifier, rows: Int = 6) {
         modifier = modifier.padding(horizontal = LarisDimens.screenPadding),
         verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
     ) {
-        repeat(rows) {
-            ListCard {
-                SkeletonBlock(color, Modifier.size(52.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SkeletonBlock(color, Modifier.fillMaxWidth(0.72f).height(13.dp))
-                    SkeletonBlock(color, Modifier.fillMaxWidth(0.44f).height(10.dp))
-                }
-                SkeletonBlock(color, Modifier.width(58.dp).height(14.dp))
-            }
+        repeat(rows) { SkeletonRow(color) }
+    }
+}
+
+@Composable
+fun SkeletonRow(color: Color) {
+    ListCard {
+        SkeletonBlock(color, Modifier.size(52.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SkeletonBlock(color, Modifier.fillMaxWidth(0.72f).height(13.dp))
+            SkeletonBlock(color, Modifier.fillMaxWidth(0.44f).height(10.dp))
         }
+        SkeletonBlock(color, Modifier.width(58.dp).height(14.dp))
     }
 }
 
