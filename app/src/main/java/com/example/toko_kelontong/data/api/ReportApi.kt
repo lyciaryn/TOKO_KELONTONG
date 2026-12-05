@@ -3,6 +3,7 @@ package com.example.toko_kelontong.data.api
 import com.example.toko_kelontong.data.model.ApiResponse
 import com.example.toko_kelontong.data.model.Dashboard
 import com.example.toko_kelontong.data.model.ImportResult
+import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.model.ReportSummary
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
@@ -18,6 +19,10 @@ interface ReportApi {
 
     @GET("dashboard")
     suspend fun getDashboard(): Response<ApiResponse<Dashboard>>
+
+    /** Boleh dipanggil kasir juga (Beranda kasir menampilkan jumlahnya). */
+    @GET("produk/stok-menipis")
+    suspend fun getLowStock(): Response<ApiResponse<List<Product>>>
 
     @GET("laporan/ringkasan")
     suspend fun getSummary(

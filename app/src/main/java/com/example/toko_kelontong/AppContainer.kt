@@ -15,6 +15,7 @@ import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.CashierRepository
 import com.example.toko_kelontong.data.repository.CatalogChanges
 import com.example.toko_kelontong.data.repository.CategoryRepository
+import com.example.toko_kelontong.data.repository.HomeRepository
 import com.example.toko_kelontong.data.repository.KasirRepository
 import com.example.toko_kelontong.data.repository.RingkasanAkunRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
@@ -67,6 +68,7 @@ class AppContainer(context: Context) {
     val unitRepository = UnitRepository(catalogApi, catalogChanges)
     val transactionRepository = TransactionRepository(transactionApi)
     val reportRepository = ReportRepository(reportApi, catalogChanges)
+    val homeRepository = HomeRepository(reportApi, transactionApi)
     val kasirRepository = KasirRepository(kasirApi)
     val ringkasanAkunRepository = RingkasanAkunRepository(ringkasanAkunApi)
     val cashierRepository = CashierRepository(cashierApi, transactionApi)
