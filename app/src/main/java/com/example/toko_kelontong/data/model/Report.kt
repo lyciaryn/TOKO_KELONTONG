@@ -2,11 +2,32 @@ package com.example.toko_kelontong.data.model
 
 import com.google.gson.annotations.SerializedName
 
+/** Respons GET /api/dashboard (khusus pemilik). Angka omzet, transaksi, laba, item = hari ini. */
 data class Dashboard(
+    @SerializedName("nama_toko") val namaToko: String? = null,
     val omzet: Double = 0.0,
     @SerializedName("jumlah_transaksi") val jumlahTransaksi: Int = 0,
     val laba: Double = 0.0,
+    @SerializedName("item_terjual") val itemTerjual: Double = 0.0,
+    /** Omzet kemarin dari jam 00:00 sampai jam sekarang, untuk "dibanding kemarin di jam yang sama". */
+    @SerializedName("omzet_kemarin") val omzetKemarin: Double = 0.0,
+    /** 30 hari, urut dari yang paling lama; elemen terakhir = hari ini. */
+    val grafik: List<OmzetHarian> = emptyList(),
+    @SerializedName("terlaris_7_hari") val terlaris7Hari: List<ProdukLaris> = emptyList(),
     @SerializedName("stok_menipis") val stokMenipis: List<Product> = emptyList(),
+)
+
+data class OmzetHarian(
+    /** "yyyy-MM-dd" */
+    val tanggal: String = "",
+    val omzet: Double = 0.0,
+    @SerializedName("jumlah_transaksi") val jumlahTransaksi: Int = 0,
+)
+
+data class ProdukLaris(
+    @SerializedName("nama_produk") val nama: String = "",
+    val satuan: String = "",
+    val qty: Double = 0.0,
 )
 
 data class ReportSummary(

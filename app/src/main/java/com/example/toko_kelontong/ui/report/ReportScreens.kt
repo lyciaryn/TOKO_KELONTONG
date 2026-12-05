@@ -5,10 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,14 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.toko_kelontong.data.local.Session
-import com.example.toko_kelontong.data.model.Dashboard
 import com.example.toko_kelontong.data.model.ReportSummary
-import com.example.toko_kelontong.ui.catalog.ProductRow
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
-import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.ListCard
 import com.example.toko_kelontong.ui.components.PrimaryButton
@@ -35,44 +28,6 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.theme.LarisTheme
-
-@Composable
-fun DashboardScreen(
-    session: Session,
-    viewModel: DashboardViewModel,
-    onOpenReport: () -> Unit,
-    onOpenImport: () -> Unit,
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    ScreenLayout(title = "Halo, ${session.nama.orEmpty()}", subtitle = "Ringkasan hari ini") {
-        when (val current = state) {
-            UiState.Loading -> SkeletonList()
-            UiState.Empty -> EmptyState(Icons.Outlined.Dashboard, "Belum ada data", "Ringkasan akan tampil di sini.")
-            is UiState.Error -> ErrorState(current.message, viewModel::load)
-            is UiState.Success -> DashboardContent(current.data, onOpenReport, onOpenImport)
-        }
-    }
-}
-
-@Composable
-private fun DashboardContent(data: Dashboard, onOpenReport: () -> Unit, onOpenImport: () -> Unit) {
-    ScreenScrollColumn {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("Omzet", formatRupiah(data.omzet), Modifier.weight(1f))
-            StatCard("Transaksi", data.jumlahTransaksi.toString(), Modifier.weight(1f))
-        }
-        StatCard("Laba kotor", formatRupiah(data.laba))
-        PrimaryButton("Laporan penjualan", onOpenReport)
-        PrimaryButton("Impor produk dari Excel/CSV", onOpenImport)
-
-        Text("Stok menipis (${data.stokMenipis.size})", style = MaterialTheme.typography.titleMedium)
-        if (data.stokMenipis.isEmpty()) {
-            Text("Semua stok masih aman.", color = LarisTheme.colors.ink2)
-        }
-        data.stokMenipis.forEach { ProductRow(it, searchTerm = "") }
-    }
-}
 
 @Composable
 fun ReportScreen(viewModel: ReportViewModel, onBack: () -> Unit) {

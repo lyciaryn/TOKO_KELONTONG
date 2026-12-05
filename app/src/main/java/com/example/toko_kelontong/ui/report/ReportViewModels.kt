@@ -2,7 +2,6 @@ package com.example.toko_kelontong.ui.report
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.toko_kelontong.data.model.Dashboard
 import com.example.toko_kelontong.data.model.ReportSummary
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.ReportRepository
@@ -18,22 +17,6 @@ import java.util.Locale
 private fun <T> ApiResult<T>.toUiState(): UiState<T> = when (this) {
     is ApiResult.Error -> UiState.Error(message)
     is ApiResult.Success -> data?.let { UiState.Success(it) } ?: UiState.Empty
-}
-
-class DashboardViewModel(private val repository: ReportRepository) : ViewModel() {
-    private val _state = MutableStateFlow<UiState<Dashboard>>(UiState.Loading)
-    val state: StateFlow<UiState<Dashboard>> = _state.asStateFlow()
-
-    init {
-        load()
-    }
-
-    fun load() {
-        viewModelScope.launch {
-            _state.value = UiState.Loading
-            _state.value = repository.getDashboard().toUiState()
-        }
-    }
 }
 
 class ReportViewModel(private val repository: ReportRepository) : ViewModel() {

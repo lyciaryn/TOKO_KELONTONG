@@ -1,7 +1,6 @@
 package com.example.toko_kelontong.data.repository
 
 import com.example.toko_kelontong.data.api.ReportApi
-import com.example.toko_kelontong.data.model.Dashboard
 import com.example.toko_kelontong.data.model.ImportResult
 import com.example.toko_kelontong.data.model.ReportSummary
 import kotlinx.coroutines.Dispatchers
@@ -16,8 +15,6 @@ class ReportRepository(
     private val api: ReportApi,
     private val changes: CatalogChanges,
 ) {
-
-    suspend fun getDashboard(): ApiResult<Dashboard> = safeApiCall { api.getDashboard() }
 
     suspend fun getSummary(from: String?, to: String?): ApiResult<ReportSummary> =
         safeApiCall { api.getSummary(from, to) }

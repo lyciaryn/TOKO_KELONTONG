@@ -228,8 +228,9 @@ private fun methodStyle(metode: String): MethodStyle = when (metode) {
     else -> MethodStyle("Tunai", Icons.Outlined.Payments)
 }
 
+/** Satu baris transaksi. Dipakai juga oleh Beranda kasir ("Transaksi terakhir Anda"). */
 @Composable
-private fun TransactionRow(row: HistoryRow, showCashier: Boolean) {
+fun TransactionRow(row: HistoryRow, showCashier: Boolean) {
     val colors = LarisTheme.colors
     val method = methodStyle(row.metodeBayar)
     val (container, tint) = when (row.metodeBayar) {

@@ -24,7 +24,7 @@ import com.example.toko_kelontong.ui.theme.softShadow
 data class SegmentOption<T>(
     val value: T,
     val label: String,
-    val icon: ImageVector,
+    val icon: ImageVector? = null,
 )
 
 @Composable
@@ -33,10 +33,12 @@ fun <T> SegmentedControl(
     selected: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    /** Versi kecil (".seg.sm"), mis. pilihan "7 hari / 30 hari" di kartu grafik Beranda. */
+    compact: Boolean = false,
 ) {
     Row(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (compact) Modifier else Modifier.fillMaxWidth())
             .background(LarisTheme.colors.track, MaterialTheme.shapes.medium)
             .padding(4.dp)
             .selectableGroup(),
@@ -47,7 +49,8 @@ fun <T> SegmentedControl(
                 option = option,
                 selected = option.value == selected,
                 onClick = { onSelect(option.value) },
-                modifier = Modifier.weight(1f),
+                compact = compact,
+                modifier = if (compact) Modifier else Modifier.weight(1f),
             )
         }
     }
@@ -58,6 +61,7 @@ private fun <T> Segment(
     option: SegmentOption<T>,
     selected: Boolean,
     onClick: () -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = LarisTheme.colors
@@ -66,17 +70,18 @@ private fun <T> Segment(
         selected = selected,
         onClick = onClick,
         modifier = modifier
-            .height(44.dp)
+            .height(if (compact) 32.dp else 44.dp)
             .then(if (selected) Modifier.softShadow(shape) else Modifier),
         shape = shape,
         color = if (selected) colors.card else Color.Transparent,
         contentColor = if (selected) colors.ink else colors.ink2,
     ) {
         Row(
+            modifier = if (compact) Modifier.padding(horizontal = 12.dp) else Modifier,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(option.icon, null, Modifier.size(18.dp))
+            option.icon?.let { Icon(it, null, Modifier.size(18.dp)) }
             Text(option.label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
