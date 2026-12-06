@@ -1,9 +1,13 @@
 package com.example.toko_kelontong.data.repository
 
 import com.example.toko_kelontong.data.api.TokoApi
+import com.example.toko_kelontong.data.model.JadwalHari
+import com.example.toko_kelontong.data.model.JadwalHariInput
+import com.example.toko_kelontong.data.model.JamOperasional
 import com.example.toko_kelontong.data.model.PickedImage
 import com.example.toko_kelontong.data.model.ProfilToko
 import com.example.toko_kelontong.data.model.StatusToko
+import com.example.toko_kelontong.data.model.UbahJamOperasionalRequest
 import com.example.toko_kelontong.data.model.UbahProfilTokoRequest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -33,4 +37,12 @@ class TokoRepository(private val api: TokoApi) {
     suspend fun hapusLogo(): ApiResult<ProfilToko> = safeApiCall { api.hapusLogo() }
 
     suspend fun status(): ApiResult<StatusToko> = safeApiCall { api.status() }
+
+    suspend fun jamOperasional(): ApiResult<JamOperasional> = safeApiCall { api.jamOperasional() }
+
+    suspend fun ubahJamOperasional(jadwal: List<JadwalHari>): ApiResult<JamOperasional> = safeApiCall {
+        api.ubahJamOperasional(
+            UbahJamOperasionalRequest(jadwal.map { JadwalHariInput(it.hari, it.buka, it.jamBuka, it.jamTutup) }),
+        )
+    }
 }

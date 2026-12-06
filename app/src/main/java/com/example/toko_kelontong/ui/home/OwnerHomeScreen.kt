@@ -66,6 +66,7 @@ fun OwnerHomeScreen(
     onAddProduct: () -> Unit,
     onEditProduct: (id: Int) -> Unit,
     onOpenData: (DataTab) -> Unit,
+    onOpenJamOperasional: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -87,6 +88,7 @@ fun OwnerHomeScreen(
 
         Column {
             DateLine(listOfNotNull(HomeMath.dateLine(), data.namaToko).joinToString(" · "))
+            data.status?.let { StorePill(it, onClick = onOpenJamOperasional) }
             HeroCard(
                 label = "Omzet hari ini",
                 amount = formatRupiah(data.omzet),

@@ -24,6 +24,7 @@ fun NavGraphBuilder.homeGraph(
                 onAddProduct = { navController.navigate(Routes.productForm()) },
                 onEditProduct = { navController.navigate(Routes.productForm(it)) },
                 onOpenData = { navController.navigate(Routes.categories(it.key)) },
+                onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },
             )
         } else {
             CashierHomeScreen(

@@ -1,6 +1,7 @@
 package com.example.toko_kelontong.data.repository
 
 import com.example.toko_kelontong.data.api.ReportApi
+import com.example.toko_kelontong.data.api.TokoApi
 import com.example.toko_kelontong.data.api.TransactionApi
 import com.example.toko_kelontong.data.model.CashierHome
 import com.example.toko_kelontong.data.model.Dashboard
@@ -13,10 +14,25 @@ import kotlinx.coroutines.coroutineScope
 class HomeRepository(
     private val reportApi: ReportApi,
     private val transactionApi: TransactionApi,
+    private val tokoApi: TokoApi,
 ) {
 
-    /** Pemilik: semua angka sudah dihitung server dalam satu panggilan. */
-    suspend fun ownerHome(): ApiResult<Dashboard> = safeApiCall { reportApi.getDashboard() }
+    /**
+     * Pemilik: semua angka sudah dihitung server dalam satu panggilan. Status toko diambil
+     * bersamaan untuk pil "Buka · tutup pukul 21.30"; kalau gagal, Beranda tetap tampil tanpa pil.
+     */
+    suspend fun ownerHome(): ApiResult<Dashboard> = coroutineScope {
+        val dashboardCall = async { safeApiCall { reportApi.getDashboard() } }
+        val statusCall = async { safeApiCall { tokoApi.status() } }
+
+        when (val dashboard = dashboardCall.await()) {
+            is ApiResult.Error -> dashboard
+            is ApiResult.Success -> {
+                val status = (statusCall.await() as? ApiResult.Success)?.data
+                ApiResult.Success(dashboard.data?.copy(status = status), dashboard.message)
+            }
+        }
+    }
 
     /**
      * Kasir tidak boleh membuka /dashboard, jadi datanya dirangkai dari tiga panggilan

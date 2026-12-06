@@ -92,6 +92,7 @@ fun PengaturanScreen(
     onBukaLembar: (LembarPengaturan) -> Unit,
     onUbahNotifikasi: (kunci: List<String>, nyala: Boolean) -> Unit,
     onOpenProfilToko: () -> Unit,
+    onOpenJamOperasional: () -> Unit,
     onOpenKelolaKasir: () -> Unit,
     onOpenKategori: () -> Unit,
     onOpenSatuan: () -> Unit,
@@ -124,8 +125,8 @@ fun PengaturanScreen(
                     MenuGroup {
                         MenuRow(Icons.Outlined.Storefront, "Profil toko", state.namaToko ?: "Nama, alamat, dan logo", onOpenProfilToko)
                         MenuRow(
-                            Icons.Outlined.Schedule, "Jam operasional", "Jadwal buka per hari",
-                            { onSegeraHadir("Jam operasional") }, showDivider = true,
+                            Icons.Outlined.Schedule, "Jam operasional", state.ringkasanJam ?: "Jadwal buka per hari",
+                            onOpenJamOperasional, showDivider = true,
                         )
                     }
                 }

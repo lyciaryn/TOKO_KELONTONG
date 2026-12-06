@@ -6,6 +6,7 @@ import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.KasirRepository
 import com.example.toko_kelontong.data.repository.TokoRepository
+import com.example.toko_kelontong.ui.toko.JadwalToko
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +22,8 @@ data class PengaturanUiState(
     val ringkasanKasir: String? = null,
     /** Nama toko untuk keterangan baris "Profil toko" (khusus pemilik). */
     val namaToko: String? = null,
+    /** "Sen–Sab 06.00–21.30 · Min libur" untuk baris "Jam operasional" (khusus pemilik). */
+    val ringkasanJam: String? = null,
     /** Pesan error sekali tampil (toast), mis. gagal menyimpan pilihan notifikasi. */
     val pesanError: String? = null,
 )
@@ -63,6 +66,12 @@ class PengaturanViewModel(
                 val hasil = tokoRepository.profil()
                 if (hasil is ApiResult.Success) {
                     _state.update { it.copy(namaToko = hasil.data?.namaToko?.takeIf { n -> n.isNotBlank() }) }
+                }
+            }
+            viewModelScope.launch {
+                val hasil = tokoRepository.jamOperasional()
+                if (hasil is ApiResult.Success) {
+                    _state.update { it.copy(ringkasanJam = hasil.data?.jadwal?.let(JadwalToko::ringkasan)) }
                 }
             }
         }

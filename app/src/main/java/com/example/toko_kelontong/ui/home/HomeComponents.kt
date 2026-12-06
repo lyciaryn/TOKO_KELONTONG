@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.example.toko_kelontong.data.model.StatusToko
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
@@ -103,6 +106,45 @@ fun DateLine(text: String) {
         color = LarisTheme.colors.ink2,
         modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = 12.dp),
     )
+}
+
+/**
+ * ".spill": status toko di bawah tanggal. Hijau saat buka; putih dengan titik merah saat tutup.
+ * Kalau [onClick] diisi (pemilik), pil bisa diketuk untuk membuka Jam operasional.
+ */
+@Composable
+fun StorePill(status: StatusToko, onClick: (() -> Unit)? = null) {
+    val colors = LarisTheme.colors
+    val latar = if (status.buka) colors.sage else colors.card
+    val isi = if (status.buka) colors.onSage else colors.ink
+    val bentuk = RoundedCornerShape(10.dp)
+    Surface(
+        modifier = Modifier
+            .padding(start = 2.dp, bottom = 12.dp)
+            .then(if (status.buka) Modifier else Modifier.softShadow(bentuk))
+            .clip(bentuk)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = "Atur jam operasional", onClick = onClick) else Modifier),
+        shape = bentuk,
+        color = latar,
+        contentColor = isi,
+    ) {
+        Row(
+            Modifier.height(30.dp).padding(start = 11.dp, end = if (onClick != null) 6.dp else 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Box(Modifier.size(7.dp).background(if (status.buka) isi else colors.danger, CircleShape))
+            Text(status.keterangan, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp))
+            if (onClick != null) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = isi.copy(alpha = 0.6f),
+                )
+            }
+        }
+    }
 }
 
 /**

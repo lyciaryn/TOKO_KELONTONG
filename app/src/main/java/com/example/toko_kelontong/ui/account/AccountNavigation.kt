@@ -31,6 +31,8 @@ import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.LembarEditProfil
 import com.example.toko_kelontong.ui.profil.LembarUbahPassword
 import com.example.toko_kelontong.ui.profil.ProfilViewModel
+import com.example.toko_kelontong.ui.toko.JamOperasionalScreen
+import com.example.toko_kelontong.ui.toko.JamOperasionalViewModel
 import com.example.toko_kelontong.ui.toko.ProfilTokoScreen
 import com.example.toko_kelontong.ui.toko.ProfilTokoViewModel
 import kotlinx.coroutines.launch
@@ -89,6 +91,7 @@ fun NavGraphBuilder.accountGraph(
                 toast.tampilkan(if (nyala) "Alert diaktifkan" else "Alert dimatikan untuk akun Anda", JenisToast.Info)
             },
             onOpenProfilToko = { navController.navigate(Routes.PROFIL_TOKO) },
+            onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },
             onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             onOpenKategori = { navController.navigate(Routes.categories()) },
             onOpenSatuan = { navController.navigate(Routes.UNITS) },
@@ -115,14 +118,23 @@ fun NavGraphBuilder.accountGraph(
             ProfilTokoScreen(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
-                onOpenJamOperasional = { navController.navigate(Routes.segeraHadir("Jam operasional")) },
+                onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },
             )
         } else {
             AksesDitolak("Profil toko")
         }
     }
 
-    // Layar sementara untuk menu yang API-nya belum ada (jam buka, pembayaran, notifikasi).
+    detailScreen(Routes.JAM_OPERASIONAL) {
+        if (session().isPemilik) {
+            val viewModel = appViewModel { JamOperasionalViewModel(container.tokoRepository) }
+            JamOperasionalScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+        } else {
+            AksesDitolak("Jam operasional")
+        }
+    }
+
+    // Layar sementara untuk menu yang API-nya belum ada (pembayaran, notifikasi).
     detailScreen(
         route = Routes.SEGERA_HADIR,
         arguments = listOf(navArgument("judul") { type = NavType.StringType }),

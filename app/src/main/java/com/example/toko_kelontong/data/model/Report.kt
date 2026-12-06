@@ -15,6 +15,8 @@ data class Dashboard(
     val grafik: List<OmzetHarian> = emptyList(),
     @SerializedName("terlaris_7_hari") val terlaris7Hari: List<ProdukLaris> = emptyList(),
     @SerializedName("stok_menipis") val stokMenipis: List<Product> = emptyList(),
+    /** Bukan bagian dari /dashboard: diisi HomeRepository dari /toko/status. Null kalau gagal dimuat. */
+    val status: StatusToko? = null,
 )
 
 data class OmzetHarian(
