@@ -97,7 +97,8 @@ fun CashierPayScreen(
 
             Text("Metode bayar", style = MaterialTheme.typography.labelMedium, color = colors.ink2)
             SegmentedControl(
-                options = MethodOptions,
+                // Metode yang dimatikan pemilik dibuat pudar; kalau diketuk, ViewModel menampilkan alasannya.
+                options = MethodOptions.map { it.copy(redup = state.paymentMethods?.infoOf(it.value)?.aktif == false) },
                 selected = state.paymentMethod,
                 onSelect = viewModel::onPaymentMethodChange,
             )

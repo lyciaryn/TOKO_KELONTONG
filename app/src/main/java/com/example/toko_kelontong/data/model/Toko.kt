@@ -60,3 +60,42 @@ data class JadwalHariInput(
 
 /** Body PUT /api/toko/jam-operasional (khusus pemilik). Harus berisi 7 hari. */
 data class UbahJamOperasionalRequest(val jadwal: List<JadwalHariInput>)
+
+/** Satu QRIS toko dari GET /api/toko/pembayaran (khusus pemilik). */
+data class AkunQris(
+    @com.google.gson.annotations.SerializedName("id_qris") val idQris: Int = 0,
+    @com.google.gson.annotations.SerializedName("nama_qris") val namaQris: String = "",
+    @com.google.gson.annotations.SerializedName("nama_merchant") val namaMerchant: String = "",
+    @com.google.gson.annotations.SerializedName("kota_merchant") val kotaMerchant: String = "",
+    val nmid: String = "",
+    @com.google.gson.annotations.SerializedName("gambar_url") val gambarUrl: String? = null,
+    val terverifikasi: Boolean = false,
+    @com.google.gson.annotations.SerializedName("dipakai_di_kasir") val dipakaiDiKasir: Boolean = false,
+)
+
+/**
+ * Isi semua endpoint Metode pembayaran. Setiap aksi (saklar, pasang, pakai, copot)
+ * membalas data lengkap ini, jadi layar cukup mengganti isinya dengan respons terakhir.
+ */
+data class PengaturanPembayaran(
+    @com.google.gson.annotations.SerializedName("tunai_aktif") val tunaiAktif: Boolean = true,
+    @com.google.gson.annotations.SerializedName("transfer_aktif") val transferAktif: Boolean = false,
+    @com.google.gson.annotations.SerializedName("qris_aktif") val qrisAktif: Boolean = false,
+    /** true kalau sudah ada QRIS yang dipakai di kasir. */
+    @com.google.gson.annotations.SerializedName("qris_siap") val qrisSiap: Boolean = false,
+    /** QRIS yang dipakai di kasir selalu paling atas. */
+    @com.google.gson.annotations.SerializedName("akun_qris") val akunQris: List<AkunQris> = emptyList(),
+) {
+    val qrisDipakai: AkunQris? get() = akunQris.firstOrNull { it.dipakaiDiKasir }
+
+    /** Jumlah metode yang benar-benar bisa dipakai kasir. QRIS baru dihitung kalau sudah ada QRIS terpasang. */
+    fun jumlahBisaDipakai(tunai: Boolean = tunaiAktif, transfer: Boolean = transferAktif, qris: Boolean = qrisAktif): Int =
+        listOf(tunai, transfer, qris && qrisSiap).count { it }
+}
+
+/** Body PUT /api/toko/pembayaran. Ketiga saklar selalu dikirim. */
+data class UbahMetodePembayaranRequest(
+    @com.google.gson.annotations.SerializedName("tunai_aktif") val tunaiAktif: Boolean,
+    @com.google.gson.annotations.SerializedName("transfer_aktif") val transferAktif: Boolean,
+    @com.google.gson.annotations.SerializedName("qris_aktif") val qrisAktif: Boolean,
+)

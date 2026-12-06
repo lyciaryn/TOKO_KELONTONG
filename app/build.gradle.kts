@@ -84,6 +84,8 @@ dependencies {
 
     // Scan barcode lewat kamera (Google Code Scanner, tanpa izin kamera)
     implementation(libs.play.services.code.scanner)
+    // Baca kode QR dari foto/poster QRIS yang dipilih dari galeri (modelnya diunduh lewat Play services)
+    implementation(libs.play.services.mlkit.barcode.scanning)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

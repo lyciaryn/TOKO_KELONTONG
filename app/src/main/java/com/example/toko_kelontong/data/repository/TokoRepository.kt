@@ -4,10 +4,12 @@ import com.example.toko_kelontong.data.api.TokoApi
 import com.example.toko_kelontong.data.model.JadwalHari
 import com.example.toko_kelontong.data.model.JadwalHariInput
 import com.example.toko_kelontong.data.model.JamOperasional
+import com.example.toko_kelontong.data.model.PengaturanPembayaran
 import com.example.toko_kelontong.data.model.PickedImage
 import com.example.toko_kelontong.data.model.ProfilToko
 import com.example.toko_kelontong.data.model.StatusToko
 import com.example.toko_kelontong.data.model.UbahJamOperasionalRequest
+import com.example.toko_kelontong.data.model.UbahMetodePembayaranRequest
 import com.example.toko_kelontong.data.model.UbahProfilTokoRequest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -45,4 +47,29 @@ class TokoRepository(private val api: TokoApi) {
             UbahJamOperasionalRequest(jadwal.map { JadwalHariInput(it.hari, it.buka, it.jamBuka, it.jamTutup) }),
         )
     }
+
+    suspend fun pembayaran(): ApiResult<PengaturanPembayaran> = safeApiCall { api.pembayaran() }
+
+    suspend fun ubahPembayaran(tunai: Boolean, transfer: Boolean, qris: Boolean): ApiResult<PengaturanPembayaran> =
+        safeApiCall { api.ubahPembayaran(UbahMetodePembayaranRequest(tunai, transfer, qris)) }
+
+    /** [gambar] = potongan kode QR (PNG), [payload] = isi kode yang terbaca di HP. Server memeriksa ulang isinya. */
+    suspend fun pasangQris(gambar: PickedImage, payload: String, nama: String, dipakai: Boolean): ApiResult<PengaturanPembayaran> {
+        val teks = "text/plain".toMediaType()
+        val part = MultipartBody.Part.createFormData(
+            "gambar", gambar.fileName, gambar.bytes.toRequestBody(gambar.mimeType.toMediaType()),
+        )
+        return safeApiCall {
+            api.pasangQris(
+                gambar = part,
+                payloadQr = payload.toRequestBody(teks),
+                namaQris = nama.toRequestBody(teks),
+                dipakaiDiKasir = (if (dipakai) "1" else "0").toRequestBody(teks),
+            )
+        }
+    }
+
+    suspend fun pakaiQris(idQris: Int): ApiResult<PengaturanPembayaran> = safeApiCall { api.pakaiQris(idQris) }
+
+    suspend fun copotQris(idQris: Int): ApiResult<PengaturanPembayaran> = safeApiCall { api.copotQris(idQris) }
 }

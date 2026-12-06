@@ -12,6 +12,7 @@ okhttp = "5.5.1"
 coil = "3.6.3"
 paging = "3.5.3"
 codeScanner = "16.1.0"
+mlkitBarcode = "18.3.1"
 coroutines = "1.11.0"
 junit = "4.13.2"
 junitVersion = "1.1.5"
@@ -52,6 +53,7 @@ okhttp-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-i
 # Pagination
 androidx-paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
 play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "codeScanner" }
+play-services-mlkit-barcode-scanning = { group = "com.google.android.gms", name = "play-services-mlkit-barcode-scanning", version.ref = "mlkitBarcode" }
 androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 
 # Gambar
