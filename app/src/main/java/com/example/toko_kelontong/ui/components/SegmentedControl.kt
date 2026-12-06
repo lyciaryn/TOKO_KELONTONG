@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,8 @@ data class SegmentOption<T>(
     val value: T,
     val label: String,
     val icon: ImageVector? = null,
+    /** Tampil pudar tapi tetap bisa diketuk, mis. metode bayar yang dimatikan pemilik (ketukan memunculkan alasannya). */
+    val redup: Boolean = false,
 )
 
 @Composable
@@ -70,6 +73,7 @@ private fun <T> Segment(
         selected = selected,
         onClick = onClick,
         modifier = modifier
+            .alpha(if (option.redup) 0.45f else 1f)
             .height(if (compact) 32.dp else 44.dp)
             .then(if (selected) Modifier.softShadow(shape) else Modifier),
         shape = shape,

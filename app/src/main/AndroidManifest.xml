@@ -17,6 +17,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TOKO_KELONTONG">
 
+        <!-- Minta Play services mengunduh model pembaca QR saat aplikasi dipasang (dipakai di Pasang QRIS). -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

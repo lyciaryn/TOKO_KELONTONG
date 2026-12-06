@@ -93,6 +93,7 @@ fun PengaturanScreen(
     onUbahNotifikasi: (kunci: List<String>, nyala: Boolean) -> Unit,
     onOpenProfilToko: () -> Unit,
     onOpenJamOperasional: () -> Unit,
+    onOpenMetodePembayaran: () -> Unit,
     onOpenKelolaKasir: () -> Unit,
     onOpenKategori: () -> Unit,
     onOpenSatuan: () -> Unit,
@@ -133,8 +134,9 @@ fun PengaturanScreen(
                 Bagian("Pembayaran", "Metode yang bisa dipilih kasir saat checkout.") {
                     MenuGroup {
                         MenuRow(
-                            Icons.Outlined.AccountBalanceWallet, "Metode pembayaran & QRIS", "Tunai, transfer, QRIS",
-                            { onSegeraHadir("Metode pembayaran") },
+                            Icons.Outlined.AccountBalanceWallet, "Metode pembayaran & QRIS",
+                            state.ringkasanPembayaran ?: "Tunai, transfer, QRIS",
+                            onOpenMetodePembayaran,
                         )
                     }
                 }

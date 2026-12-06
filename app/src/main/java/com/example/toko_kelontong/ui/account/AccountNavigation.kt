@@ -33,6 +33,8 @@ import com.example.toko_kelontong.ui.profil.LembarUbahPassword
 import com.example.toko_kelontong.ui.profil.ProfilViewModel
 import com.example.toko_kelontong.ui.toko.JamOperasionalScreen
 import com.example.toko_kelontong.ui.toko.JamOperasionalViewModel
+import com.example.toko_kelontong.ui.toko.MetodePembayaranScreen
+import com.example.toko_kelontong.ui.toko.MetodePembayaranViewModel
 import com.example.toko_kelontong.ui.toko.ProfilTokoScreen
 import com.example.toko_kelontong.ui.toko.ProfilTokoViewModel
 import kotlinx.coroutines.launch
@@ -92,6 +94,7 @@ fun NavGraphBuilder.accountGraph(
             },
             onOpenProfilToko = { navController.navigate(Routes.PROFIL_TOKO) },
             onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },
+            onOpenMetodePembayaran = { navController.navigate(Routes.METODE_PEMBAYARAN) },
             onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             onOpenKategori = { navController.navigate(Routes.categories()) },
             onOpenSatuan = { navController.navigate(Routes.UNITS) },
@@ -134,7 +137,16 @@ fun NavGraphBuilder.accountGraph(
         }
     }
 
-    // Layar sementara untuk menu yang API-nya belum ada (pembayaran, notifikasi).
+    detailScreen(Routes.METODE_PEMBAYARAN) {
+        if (session().isPemilik) {
+            val viewModel = appViewModel { MetodePembayaranViewModel(container.tokoRepository) }
+            MetodePembayaranScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+        } else {
+            AksesDitolak("Metode pembayaran")
+        }
+    }
+
+    // Layar sementara untuk menu yang API-nya belum ada (notifikasi).
     detailScreen(
         route = Routes.SEGERA_HADIR,
         arguments = listOf(navArgument("judul") { type = NavType.StringType }),

@@ -24,6 +24,8 @@ data class PengaturanUiState(
     val namaToko: String? = null,
     /** "Sen–Sab 06.00–21.30 · Min libur" untuk baris "Jam operasional" (khusus pemilik). */
     val ringkasanJam: String? = null,
+    /** "Aktif: Tunai, QRIS · QRIS BRI" untuk baris "Metode pembayaran & QRIS" (khusus pemilik). */
+    val ringkasanPembayaran: String? = null,
     /** Pesan error sekali tampil (toast), mis. gagal menyimpan pilihan notifikasi. */
     val pesanError: String? = null,
 )
@@ -73,6 +75,17 @@ class PengaturanViewModel(
                 if (hasil is ApiResult.Success) {
                     _state.update { it.copy(ringkasanJam = hasil.data?.jadwal?.let(JadwalToko::ringkasan)) }
                 }
+            }
+            viewModelScope.launch {
+                val hasil = tokoRepository.pembayaran()
+                val data = (hasil as? ApiResult.Success)?.data ?: return@launch
+                val aktif = listOfNotNull(
+                    "Tunai".takeIf { data.tunaiAktif },
+                    "Transfer".takeIf { data.transferAktif },
+                    "QRIS".takeIf { data.qrisAktif },
+                )
+                val qris = data.qrisDipakai?.takeIf { data.qrisAktif }?.let { " · ${it.namaQris}" }.orEmpty()
+                _state.update { it.copy(ringkasanPembayaran = "Aktif: ${aktif.joinToString(", ")}$qris") }
             }
         }
     }
