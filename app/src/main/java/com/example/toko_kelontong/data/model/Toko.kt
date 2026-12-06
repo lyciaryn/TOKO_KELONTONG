@@ -17,3 +17,19 @@ data class Notifikasi(
     val pesan: String = "",
     val dibaca: Boolean = false,
 )
+
+/** Profil toko dari GET /api/toko. Kasir juga boleh membacanya (nama toko tampil di beberapa layar). */
+data class ProfilToko(
+    @com.google.gson.annotations.SerializedName("nama_toko") val namaToko: String = "",
+    val alamat: String = "",
+    @com.google.gson.annotations.SerializedName("no_whatsapp") val noWhatsapp: String = "",
+    /** URL lengkap logo, atau null kalau toko belum punya logo. */
+    @com.google.gson.annotations.SerializedName("logo_url") val logoUrl: String? = null,
+)
+
+/** Body PUT /api/toko (khusus pemilik). */
+data class UbahProfilTokoRequest(
+    @com.google.gson.annotations.SerializedName("nama_toko") val namaToko: String,
+    val alamat: String,
+    @com.google.gson.annotations.SerializedName("no_whatsapp") val noWhatsapp: String,
+)

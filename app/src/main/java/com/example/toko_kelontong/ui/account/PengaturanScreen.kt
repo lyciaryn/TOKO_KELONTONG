@@ -91,6 +91,7 @@ fun PengaturanScreen(
     onBack: () -> Unit,
     onBukaLembar: (LembarPengaturan) -> Unit,
     onUbahNotifikasi: (kunci: List<String>, nyala: Boolean) -> Unit,
+    onOpenProfilToko: () -> Unit,
     onOpenKelolaKasir: () -> Unit,
     onOpenKategori: () -> Unit,
     onOpenSatuan: () -> Unit,
@@ -121,7 +122,7 @@ fun PengaturanScreen(
             if (pemilik) {
                 Bagian("Toko", "Identitas toko dan jadwal buka. Di luar jadwal, transaksi baru dikunci.") {
                     MenuGroup {
-                        MenuRow(Icons.Outlined.Storefront, "Profil toko", "Nama, alamat, dan logo", { onSegeraHadir("Profil toko") })
+                        MenuRow(Icons.Outlined.Storefront, "Profil toko", state.namaToko ?: "Nama, alamat, dan logo", onOpenProfilToko)
                         MenuRow(
                             Icons.Outlined.Schedule, "Jam operasional", "Jadwal buka per hari",
                             { onSegeraHadir("Jam operasional") }, showDivider = true,
@@ -193,7 +194,7 @@ fun PengaturanScreen(
 
 /** Judul bagian bergaya prototype: label kapital kecil + keterangan, lalu isinya. */
 @Composable
-private fun Bagian(judul: String, keterangan: String? = null, isi: @Composable ColumnScope.() -> Unit) {
+internal fun Bagian(judul: String, keterangan: String? = null, isi: @Composable ColumnScope.() -> Unit) {
     val colors = LarisTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.padding(start = 2.dp, end = 2.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -25,8 +25,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.example.toko_kelontong.data.local.Session
+import com.example.toko_kelontong.data.model.ProfilToko
 import com.example.toko_kelontong.ui.components.DangerButton
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.InitialAvatar
@@ -65,6 +69,7 @@ fun AccountScreen(
         ScreenScrollColumn {
             Profil(session)
             KartuToko(
+                profil = state.profilToko,
                 keterangan = state.statusToko,
                 bisaDibuka = session.isPemilik,
                 onClick = onOpenProfilToko,
@@ -137,9 +142,9 @@ private fun Profil(session: Session) {
     }
 }
 
-/** Kartu berwarna kabut berisi status buka/tutup toko. Pemilik bisa mengetuknya. */
+/** ".store-card": logo, nama, alamat, dan status buka/tutup toko. Pemilik bisa mengetuknya untuk ke Profil toko. */
 @Composable
-private fun KartuToko(keterangan: String?, bisaDibuka: Boolean, onClick: () -> Unit) {
+private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Boolean, onClick: () -> Unit) {
     val colors = LarisTheme.colors
     Surface(
         onClick = onClick,
@@ -155,10 +160,29 @@ private fun KartuToko(keterangan: String?, bisaDibuka: Boolean, onClick: () -> U
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Surface(Modifier.size(42.dp), shape = MaterialTheme.shapes.small, color = colors.card, contentColor = colors.ink) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Storefront, contentDescription = null) }
+                Box(contentAlignment = Alignment.Center) {
+                    if (profil?.logoUrl != null) {
+                        AsyncImage(
+                            model = profil.logoUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    } else {
+                        Icon(Icons.Outlined.Storefront, contentDescription = null)
+                    }
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Toko", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    profil?.namaToko?.takeIf { it.isNotBlank() } ?: "Toko",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                profil?.alamat?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Text(keterangan ?: "Memuat status toko...", style = MaterialTheme.typography.bodySmall)
             }
             if (bisaDibuka) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
