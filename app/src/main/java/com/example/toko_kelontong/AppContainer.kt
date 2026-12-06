@@ -71,7 +71,7 @@ class AppContainer(context: Context) {
     val unitRepository = UnitRepository(catalogApi, catalogChanges)
     val transactionRepository = TransactionRepository(transactionApi)
     val reportRepository = ReportRepository(reportApi, catalogChanges)
-    val homeRepository = HomeRepository(reportApi, transactionApi)
+    val homeRepository = HomeRepository(reportApi, transactionApi, tokoApi)
     val kasirRepository = KasirRepository(kasirApi)
     val ringkasanAkunRepository = RingkasanAkunRepository(ringkasanAkunApi)
     val cashierRepository = CashierRepository(cashierApi, transactionApi)

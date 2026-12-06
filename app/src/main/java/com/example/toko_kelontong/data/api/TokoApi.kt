@@ -1,8 +1,10 @@
 package com.example.toko_kelontong.data.api
 
 import com.example.toko_kelontong.data.model.ApiResponse
+import com.example.toko_kelontong.data.model.JamOperasional
 import com.example.toko_kelontong.data.model.ProfilToko
 import com.example.toko_kelontong.data.model.StatusToko
+import com.example.toko_kelontong.data.model.UbahJamOperasionalRequest
 import com.example.toko_kelontong.data.model.UbahProfilTokoRequest
 import okhttp3.MultipartBody
 import retrofit2.Response
@@ -29,6 +31,12 @@ interface TokoApi {
 
     @DELETE("toko/logo")
     suspend fun hapusLogo(): Response<ApiResponse<ProfilToko>>
+
+    @GET("toko/jam-operasional")
+    suspend fun jamOperasional(): Response<ApiResponse<JamOperasional>>
+
+    @PUT("toko/jam-operasional")
+    suspend fun ubahJamOperasional(@Body body: UbahJamOperasionalRequest): Response<ApiResponse<JamOperasional>>
 
     @GET("toko/status")
     suspend fun status(): Response<ApiResponse<StatusToko>>

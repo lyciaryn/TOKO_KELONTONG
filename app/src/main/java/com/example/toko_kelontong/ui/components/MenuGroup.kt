@@ -141,7 +141,7 @@ fun SwitchRow(
 
 /** Saklar 44x26 seperti prototype: abu-abu saat mati, gelap dengan bulatan lime saat menyala. */
 @Composable
-private fun Saklar(checked: Boolean) {
+internal fun Saklar(checked: Boolean) {
     val colors = LarisTheme.colors
     val geser by animateDpAsState(if (checked) 18.dp else 0.dp, label = "geser")
     val latar by animateColorAsState(if (checked) colors.ink else colors.track, label = "latar")
