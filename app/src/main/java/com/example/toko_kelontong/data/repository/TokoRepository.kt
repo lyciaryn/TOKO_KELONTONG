@@ -1,0 +1,36 @@
+package com.example.toko_kelontong.data.repository
+
+import com.example.toko_kelontong.data.api.TokoApi
+import com.example.toko_kelontong.data.model.PickedImage
+import com.example.toko_kelontong.data.model.ProfilToko
+import com.example.toko_kelontong.data.model.StatusToko
+import com.example.toko_kelontong.data.model.UbahProfilTokoRequest
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+
+class TokoRepository(private val api: TokoApi) {
+
+    /**
+     * Profil toko. Database yang baru dibuat belum punya profil (server membalas 404);
+     * itu bukan error, jadi dikembalikan sebagai Success dengan data null supaya form tampil kosong.
+     */
+    suspend fun profil(): ApiResult<ProfilToko> =
+        when (val hasil = safeApiCall { api.profil() }) {
+            is ApiResult.Error -> if (hasil.code == 404) ApiResult.Success(null, hasil.message) else hasil
+            is ApiResult.Success -> hasil
+        }
+
+    suspend fun ubahProfil(nama: String, alamat: String, noWhatsapp: String): ApiResult<ProfilToko> =
+        safeApiCall { api.ubahProfil(UbahProfilTokoRequest(nama, alamat, noWhatsapp)) }
+
+    suspend fun unggahLogo(gambar: PickedImage): ApiResult<ProfilToko> {
+        val body = gambar.bytes.toRequestBody(gambar.mimeType.toMediaType())
+        val part = MultipartBody.Part.createFormData("logo", gambar.fileName, body)
+        return safeApiCall { api.unggahLogo(part) }
+    }
+
+    suspend fun hapusLogo(): ApiResult<ProfilToko> = safeApiCall { api.hapusLogo() }
+
+    suspend fun status(): ApiResult<StatusToko> = safeApiCall { api.status() }
+}

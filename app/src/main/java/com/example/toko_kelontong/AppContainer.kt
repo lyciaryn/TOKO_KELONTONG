@@ -9,6 +9,7 @@ import com.example.toko_kelontong.data.api.CashierApi
 import com.example.toko_kelontong.data.api.CatalogApi
 import com.example.toko_kelontong.data.api.KasirApi
 import com.example.toko_kelontong.data.api.RingkasanAkunApi
+import com.example.toko_kelontong.data.api.TokoApi
 import com.example.toko_kelontong.data.local.SessionManager
 import com.example.toko_kelontong.data.local.ThemeManager
 import com.example.toko_kelontong.data.repository.AuthRepository
@@ -21,6 +22,7 @@ import com.example.toko_kelontong.data.repository.RingkasanAkunRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
 import com.example.toko_kelontong.data.repository.UnitRepository
 import com.example.toko_kelontong.data.repository.ReportRepository
+import com.example.toko_kelontong.data.repository.TokoRepository
 import com.example.toko_kelontong.data.repository.TransactionRepository
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -60,6 +62,7 @@ class AppContainer(context: Context) {
     private val kasirApi: KasirApi = retrofit.create(KasirApi::class.java)
     private val ringkasanAkunApi: RingkasanAkunApi = retrofit.create(RingkasanAkunApi::class.java)
     private val cashierApi: CashierApi = retrofit.create(CashierApi::class.java)
+    private val tokoApi: TokoApi = retrofit.create(TokoApi::class.java)
 
     val authRepository = AuthRepository(authApi, sessionManager)
     val catalogChanges = CatalogChanges()
@@ -72,4 +75,5 @@ class AppContainer(context: Context) {
     val kasirRepository = KasirRepository(kasirApi)
     val ringkasanAkunRepository = RingkasanAkunRepository(ringkasanAkunApi)
     val cashierRepository = CashierRepository(cashierApi, transactionApi)
+    val tokoRepository = TokoRepository(tokoApi)
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.KasirRepository
+import com.example.toko_kelontong.data.repository.TokoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,8 @@ data class PengaturanUiState(
     val preferensi: Map<String, Boolean> = emptyMap(),
     /** "2 akun · 1 aktif" untuk baris Kelola kasir (khusus pemilik). */
     val ringkasanKasir: String? = null,
+    /** Nama toko untuk keterangan baris "Profil toko" (khusus pemilik). */
+    val namaToko: String? = null,
     /** Pesan error sekali tampil (toast), mis. gagal menyimpan pilihan notifikasi. */
     val pesanError: String? = null,
 )
@@ -25,17 +28,14 @@ data class PengaturanUiState(
 class PengaturanViewModel(
     private val authRepository: AuthRepository,
     private val kasirRepository: KasirRepository,
+    private val tokoRepository: TokoRepository,
     private val pemilik: Boolean,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PengaturanUiState())
     val state: StateFlow<PengaturanUiState> = _state.asStateFlow()
 
-    init {
-        muat()
-    }
-
-    /** Ambil data akun (nomor HP + pilihan notifikasi) dan, untuk pemilik, jumlah kasir. */
+    /** Ambil data akun (nomor HP + pilihan notifikasi) dan, untuk pemilik, jumlah kasir serta nama toko. */
     fun muat() {
         viewModelScope.launch {
             val hasil = authRepository.me()
@@ -57,6 +57,12 @@ class PengaturanViewModel(
                     _state.update {
                         it.copy(ringkasanKasir = "${daftar.size} akun · ${daftar.count { k -> k.isAktif }} aktif")
                     }
+                }
+            }
+            viewModelScope.launch {
+                val hasil = tokoRepository.profil()
+                if (hasil is ApiResult.Success) {
+                    _state.update { it.copy(namaToko = hasil.data?.namaToko?.takeIf { n -> n.isNotBlank() }) }
                 }
             }
         }

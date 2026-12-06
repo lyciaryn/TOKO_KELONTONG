@@ -3,6 +3,7 @@ package com.example.toko_kelontong.ui.account
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,6 +31,8 @@ import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.LembarEditProfil
 import com.example.toko_kelontong.ui.profil.LembarUbahPassword
 import com.example.toko_kelontong.ui.profil.ProfilViewModel
+import com.example.toko_kelontong.ui.toko.ProfilTokoScreen
+import com.example.toko_kelontong.ui.toko.ProfilTokoViewModel
 import kotlinx.coroutines.launch
 
 fun NavGraphBuilder.accountGraph(
@@ -39,7 +42,7 @@ fun NavGraphBuilder.accountGraph(
 ) {
     tabScreen(Routes.ACCOUNT, navController) {
         val scope = rememberCoroutineScope()
-        val viewModel = appViewModel { AkunViewModel(container.ringkasanAkunRepository) }
+        val viewModel = appViewModel { AkunViewModel(container.ringkasanAkunRepository, container.tokoRepository) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         // Muat ulang setiap kali tab Akun dibuka, supaya status toko & jumlah notifikasi segar.
         LaunchedEffect(Unit) { viewModel.muat() }
@@ -48,20 +51,24 @@ fun NavGraphBuilder.accountGraph(
             state = state,
             onOpenPengaturan = { navController.navigate(Routes.PENGATURAN) },
             onOpenNotifikasi = { navController.navigate(Routes.segeraHadir("Notifikasi")) },
-            onOpenProfilToko = { navController.navigate(Routes.segeraHadir("Profil toko")) },
+            onOpenProfilToko = { navController.navigate(Routes.PROFIL_TOKO) },
             onLogout = { scope.launch { container.authRepository.logout() } },
         )
     }
 
     detailScreen(Routes.PENGATURAN) {
         val pemilik = session().isPemilik
-        val viewModel = appViewModel { PengaturanViewModel(container.authRepository, container.kasirRepository, pemilik) }
+        val viewModel = appViewModel {
+            PengaturanViewModel(container.authRepository, container.kasirRepository, container.tokoRepository, pemilik)
+        }
         val profilViewModel = appViewModel { ProfilViewModel(container.authRepository) }
         val passwordViewModel = appViewModel { GantiPasswordViewModel(container.authRepository) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val themeMode by container.themeManager.mode.collectAsStateWithLifecycle()
         val toast = LocalToast.current
         var lembar by rememberLembarPengaturan()
+        // Dimuat ulang setiap kali layar ini tampil lagi, mis. setelah nama toko diubah di Profil toko.
+        LaunchedEffect(Unit) { viewModel.muat() }
 
         LaunchedEffect(state.pesanError) {
             state.pesanError?.let {
@@ -81,6 +88,7 @@ fun NavGraphBuilder.accountGraph(
                 viewModel.ubahPreferensi(kunci, nyala)
                 toast.tampilkan(if (nyala) "Alert diaktifkan" else "Alert dimatikan untuk akun Anda", JenisToast.Info)
             },
+            onOpenProfilToko = { navController.navigate(Routes.PROFIL_TOKO) },
             onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             onOpenKategori = { navController.navigate(Routes.categories()) },
             onOpenSatuan = { navController.navigate(Routes.UNITS) },
@@ -101,7 +109,20 @@ fun NavGraphBuilder.accountGraph(
         }
     }
 
-    // Layar sementara untuk menu yang API-nya belum ada (profil toko, jam buka, pembayaran, notifikasi).
+    detailScreen(Routes.PROFIL_TOKO) {
+        if (session().isPemilik) {
+            val viewModel = appViewModel { ProfilTokoViewModel(container.tokoRepository) }
+            ProfilTokoScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpenJamOperasional = { navController.navigate(Routes.segeraHadir("Jam operasional")) },
+            )
+        } else {
+            AksesDitolak("Profil toko")
+        }
+    }
+
+    // Layar sementara untuk menu yang API-nya belum ada (jam buka, pembayaran, notifikasi).
     detailScreen(
         route = Routes.SEGERA_HADIR,
         arguments = listOf(navArgument("judul") { type = NavType.StringType }),
@@ -136,13 +157,7 @@ fun NavGraphBuilder.accountGraph(
                 onTambah = { navController.navigate(Routes.TAMBAH_KASIR) },
             )
         } else {
-            ScreenLayout(title = "Kelola Kasir") {
-                EmptyState(
-                    icon = Icons.Outlined.Lock,
-                    title = "Akses ditolak",
-                    message = "Halaman ini hanya untuk pemilik toko.",
-                )
-            }
+            AksesDitolak("Kelola Kasir")
         }
     }
 
@@ -161,6 +176,18 @@ fun NavGraphBuilder.accountGraph(
                 },
             )
         }
+    }
+}
+
+/** Ditampilkan kalau kasir entah bagaimana membuka layar khusus pemilik. */
+@Composable
+private fun AksesDitolak(judul: String) {
+    ScreenLayout(title = judul) {
+        EmptyState(
+            icon = Icons.Outlined.Lock,
+            title = "Akses ditolak",
+            message = "Halaman ini hanya untuk pemilik toko.",
+        )
     }
 }
 

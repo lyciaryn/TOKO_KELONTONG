@@ -39,6 +39,30 @@ object Validators {
         if (v.isEmpty()) return null
         return if (Regex("^08[0-9]{8,11}$").matches(v)) null else "No HP diawali 08, 10-13 angka"
     }
+    /** Nama toko di Profil toko: minimal 3 huruf, sama dengan aturan API. */
+    fun namaToko(value: String): String? = when {
+        value.isBlank() -> "Nama toko wajib diisi"
+        value.trim().length < 3 -> "Nama toko minimal 3 huruf"
+        else -> null
+    }
+
+    fun alamatToko(value: String): String? = when {
+        value.isBlank() -> "Alamat wajib diisi"
+        value.trim().length < 8 -> "Tulis alamat lengkap, minimal 8 karakter"
+        else -> null
+    }
+
+    /** Nomor WhatsApp toko boleh pakai spasi, tanda hubung, atau +62; yang dihitung hanya angkanya. */
+    fun noWhatsapp(value: String): String? {
+        val v = value.trim()
+        return when {
+            v.isEmpty() -> "Nomor WhatsApp wajib diisi"
+            !Regex("^\\+?[0-9][0-9 -]*$").matches(v) -> "Hanya angka, spasi, dan tanda hubung"
+            v.count { it.isDigit() } < 10 -> "Nomor minimal 10 digit"
+            else -> null
+        }
+    }
+
     /**
      * Skor kekuatan password 0..4 untuk meter di layar Daftar:
      * +1 kalau minimal 8 karakter, +1 ada angka, +1 ada huruf besar & kecil, +1 ada simbol.
