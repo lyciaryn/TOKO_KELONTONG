@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.BuildConfig
 import com.example.toko_kelontong.data.local.Session
 import com.example.toko_kelontong.data.local.ThemeMode
+import com.example.toko_kelontong.data.model.AturanToko
 import com.example.toko_kelontong.ui.catalog.DataTab
 import com.example.toko_kelontong.ui.components.InitialAvatar
 import com.example.toko_kelontong.ui.components.LarisSheet
@@ -92,6 +93,7 @@ fun PengaturanScreen(
     onBack: () -> Unit,
     onBukaLembar: (LembarPengaturan) -> Unit,
     onUbahNotifikasi: (kunci: List<String>, nyala: Boolean) -> Unit,
+    onUbahAturan: (AturanToko) -> Unit,
     onOpenProfilToko: () -> Unit,
     onOpenJamOperasional: () -> Unit,
     onOpenMetodePembayaran: () -> Unit,
@@ -142,6 +144,18 @@ fun PengaturanScreen(
                     }
                 }
                 Bagian("Stok & produk", "Aturan stok dan pengelompokan produk.") {
+                    val aturan = state.aturan
+                    KartuPilihanAturan(
+                        judul = "Stok minimum bawaan",
+                        pilihan = PilihanAturan.stokMinimum,
+                        terpilih = aturan?.stokMinimumDefault,
+                        label = PilihanAturan::labelStok,
+                        keterangan = PilihanAturan.keterangan(
+                            "Hanya mengisi otomatis stok minimum di produk baru. Tiap produk punya stok minimumnya sendiri di form produk.",
+                            aturan?.stokMinimumDefault, PilihanAturan.stokMinimum, PilihanAturan::labelStok,
+                        ),
+                        onPilih = { v -> aturan?.let { onUbahAturan(it.copy(stokMinimumDefault = v)) } },
+                    )
                     MenuGroup {
                         MenuRow(Icons.Outlined.Inventory2, "Satuan", "Pcs, kg, liter, dan lainnya", onOpenSatuan)
                         MenuRow(Icons.Outlined.Sell, "Kategori produk", "Kelompokkan produk", onOpenKategori, showDivider = true)
@@ -179,6 +193,20 @@ fun PengaturanScreen(
                             enabled = state.preferensi.isNotEmpty(),
                         )
                     }
+                }
+                if (pemilik) {
+                    val aturan = state.aturan
+                    KartuPilihanAturan(
+                        judul = "Batas transaksi besar",
+                        pilihan = PilihanAturan.batasTransaksiBesar,
+                        terpilih = aturan?.batasTransaksiBesar,
+                        label = PilihanAturan::labelBatas,
+                        keterangan = PilihanAturan.keterangan(
+                            "Transaksi di atas nominal ini memicu alert ke pemilik.",
+                            aturan?.batasTransaksiBesar, PilihanAturan.batasTransaksiBesar, PilihanAturan::labelBatas,
+                        ),
+                        onPilih = { v -> aturan?.let { onUbahAturan(it.copy(batasTransaksiBesar = v)) } },
+                    )
                 }
             }
             Bagian("Tampilan", "Tema terang, gelap, atau ikuti sistem.") {

@@ -1,6 +1,7 @@
 package com.example.toko_kelontong.data.api
 
 import com.example.toko_kelontong.data.model.ApiResponse
+import com.example.toko_kelontong.data.model.AturanToko
 import com.example.toko_kelontong.data.model.JamOperasional
 import com.example.toko_kelontong.data.model.PengaturanPembayaran
 import com.example.toko_kelontong.data.model.ProfilToko
@@ -42,6 +43,14 @@ interface TokoApi {
 
     @PUT("toko/jam-operasional")
     suspend fun ubahJamOperasional(@Body body: UbahJamOperasionalRequest): Response<ApiResponse<JamOperasional>>
+
+    // Stok minimum bawaan & batas transaksi besar (khusus pemilik)
+
+    @GET("toko/aturan")
+    suspend fun aturan(): Response<ApiResponse<AturanToko>>
+
+    @PUT("toko/aturan")
+    suspend fun ubahAturan(@Body body: AturanToko): Response<ApiResponse<AturanToko>>
 
     @GET("toko/status")
     suspend fun status(): Response<ApiResponse<StatusToko>>

@@ -70,7 +70,7 @@ fun NavGraphBuilder.catalogGraph(
             val productId = entry.arguments?.getInt(ARG_ID)?.takeIf { it != NO_ID }
             ProductFormScreen(
                 viewModel = appViewModel {
-                    ProductFormViewModel(container.productRepository, container.categoryRepository, productId)
+                    ProductFormViewModel(container.productRepository, container.categoryRepository, container.tokoRepository, productId)
                 },
                 onBack = { navController.popBackStack() },
                 onFinished = { navController.popBackStack() },

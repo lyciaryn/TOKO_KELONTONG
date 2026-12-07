@@ -91,3 +91,9 @@ data class UbahMetodePembayaranRequest(
     @com.google.gson.annotations.SerializedName("transfer_aktif") val transferAktif: Boolean,
     @com.google.gson.annotations.SerializedName("qris_aktif") val qrisAktif: Boolean,
 )
+
+/** GET/PUT /api/toko/aturan (khusus pemilik). Batas 0 berarti alert transaksi besar tidak pernah dikirim. */
+data class AturanToko(
+    @com.google.gson.annotations.SerializedName("stok_minimum_default") val stokMinimumDefault: Double = 0.0,
+    @com.google.gson.annotations.SerializedName("batas_transaksi_besar") val batasTransaksiBesar: Double = 0.0,
+)

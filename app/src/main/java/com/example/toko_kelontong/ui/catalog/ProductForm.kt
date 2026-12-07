@@ -46,6 +46,10 @@ data class ProductForm(
         kedaluwarsa = expiry,
     )
 
+    /** Isi stok minimum dari "Stok minimum bawaan" toko; null (gagal dimuat) membiarkan angka bawaan aplikasi. */
+    fun withMinStock(stokMinimumBawaan: Double?): ProductForm =
+        if (stokMinimumBawaan == null) this else copy(minStock = formatQuantity(stokMinimumBawaan))
+
     companion object {
         const val DEFAULT_MIN_STOCK = "5"
         const val MIN_NAME_LENGTH = 3
