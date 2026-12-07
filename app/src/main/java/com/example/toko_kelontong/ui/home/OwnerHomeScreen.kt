@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,12 +39,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.toko_kelontong.data.model.Dashboard
+import com.example.toko_kelontong.data.model.RentangBeranda
 import com.example.toko_kelontong.data.model.Product
-import com.example.toko_kelontong.data.model.ProdukLaris
 import com.example.toko_kelontong.ui.catalog.DataTab
 import com.example.toko_kelontong.ui.catalog.photoUrl
 import com.example.toko_kelontong.ui.common.formatQuantity
+import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.PillTone
 import com.example.toko_kelontong.ui.components.SmallButton
@@ -63,15 +64,18 @@ private const val LOW_STOCK_PREVIEW = 5
 @Composable
 fun OwnerHomeScreen(
     nama: String?,
-    viewModel: HomeViewModel<Dashboard>,
+    viewModel: HomeViewModel,
     onOpenTab: (route: String) -> Unit,
     onAddProduct: () -> Unit,
     onIsiStok: (id: Int) -> Unit,
     onOpenData: (DataTab) -> Unit,
     onOpenJamOperasional: () -> Unit,
     onOpenTutupKas: () -> Unit,
+    onOpenNotifikasi: () -> Unit,
+    onOpenKelolaKasir: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val rentang by viewModel.rentang.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
     // Ambil data setiap kali tab Beranda tampil (termasuk kembali dari tab lain).
@@ -81,6 +85,8 @@ fun OwnerHomeScreen(
         nama = nama,
         state = state,
         isRefreshing = isRefreshing,
+        belumDibaca = (state as? UiState.Success)?.data?.belumDibaca ?: 0,
+        onOpenNotifikasi = onOpenNotifikasi,
         onAvatarClick = { onOpenTab(Routes.ACCOUNT) },
         onRetry = { viewModel.load() },
         onRefresh = { viewModel.load(fromPull = true) },
@@ -92,13 +98,15 @@ fun OwnerHomeScreen(
         Column {
             DateLine(listOfNotNull(HomeMath.dateLine(), data.namaToko).joinToString(" · "))
             data.status?.let { StorePill(it, onClick = onOpenJamOperasional) }
+            RentangChips(rentang, data.label.takeIf { rentang.kunci == RentangBeranda.KUSTOM }, viewModel::pilihRentang)
+            Spacer(Modifier.height(12.dp))
             HeroCard(
-                label = "Omzet hari ini",
+                label = "Omzet · ${data.label}",
                 amount = formatRupiah(data.omzet),
-                extra = { DeltaLine(HomeMath.percentChange(data.omzet, data.omzetKemarin)) },
+                extra = { DeltaLine(data.pembanding.persen, data.pembanding.label) },
                 stats = listOf(
-                    "Laba kotor" to formatRupiah(data.laba),
-                    "Rata-rata per transaksi" to formatRupiah(HomeMath.average(data.omzet, data.jumlahTransaksi)),
+                    "Laba kotor" to formatRupiah(data.laba ?: 0.0),
+                    "Rata-rata per transaksi" to formatRupiah(data.rataRataTransaksi),
                 ),
             )
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -117,13 +125,16 @@ fun OwnerHomeScreen(
             QuickAction(Icons.Outlined.AccountBalanceWallet, "Tutup kas", onOpenTutupKas)
         }
         KartuTutupKas(data.tutupKas, onClick = onOpenTutupKas)
-        SalesChartCard(data.grafik)
+        SalesChartCard("Grafik penjualan", data.grafik, HomeMath.chartSummary(data))
+        KartuMetodePembayaran(data.perMetode, "${data.label} · ${data.jumlahTransaksi} transaksi")
+        KartuPerKasir(data.perKasir, data.label, onOpenKelolaKasir)
         LowStockCard(
             products = data.stokMenipis,
             onRestock = onIsiStok,
             modifier = Modifier.onGloballyPositioned { lowStockY = it.positionInParent().y.toInt() },
         )
-        TopProductsCard(data.terlaris7Hari)
+        KartuKedaluwarsa(data.segeraKedaluwarsa)
+        KartuTerlaris("Produk terlaris", data.label, data.terlaris)
     }
 }
 
@@ -180,61 +191,5 @@ private fun LowStockRow(product: Product, onRestock: () -> Unit) {
             onClick = onRestock,
             style = if (habis) SmallButtonStyle.Ink else SmallButtonStyle.Outline,
         )
-    }
-}
-
-/** ".rank": peringkat 1-3, bilah hijau sepanjang qty dibanding peringkat pertama. */
-@Composable
-private fun TopProductsCard(products: List<ProdukLaris>) {
-    val colors = LarisTheme.colors
-    val topQty = products.firstOrNull()?.qty?.takeIf { it > 0 } ?: 1.0
-
-    ReportCard {
-        CardHeader("Produk terlaris", "7 hari terakhir")
-        if (products.isEmpty()) {
-            Text("Belum ada penjualan 7 hari terakhir.", style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
-        }
-        products.forEachIndexed { index, product ->
-            Row(
-                Modifier.padding(vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    Modifier
-                        .size(26.dp)
-                        .background(if (index == 0) colors.accent else colors.paper, RoundedCornerShape(9.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "${index + 1}",
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold),
-                        color = colors.onAccent,
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(product.nama, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Box(
-                        Modifier
-                            .padding(top = 6.dp)
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .background(colors.paper, RoundedCornerShape(4.dp)),
-                    ) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth((product.qty / topQty).toFloat().coerceIn(0f, 1f))
-                                .height(6.dp)
-                                .background(colors.sage, RoundedCornerShape(4.dp)),
-                        )
-                    }
-                }
-                Text(
-                    "${formatQuantity(product.qty)} ${product.satuan}",
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold),
-                    color = colors.ink2,
-                )
-            }
-        }
     }
 }

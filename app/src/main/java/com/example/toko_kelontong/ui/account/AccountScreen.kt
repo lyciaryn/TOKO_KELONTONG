@@ -192,7 +192,7 @@ private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Bool
 
 /** Tombol lonceng di judul, dengan bulatan angka kalau ada notifikasi belum dibaca. */
 @Composable
-private fun LoncengNotifikasi(jumlah: Int, onClick: () -> Unit) {
+internal fun LoncengNotifikasi(jumlah: Int, onClick: () -> Unit) {
     val colors = LarisTheme.colors
     Box {
         SquareIconButton(Icons.Outlined.Notifications, "Notifikasi", onClick)

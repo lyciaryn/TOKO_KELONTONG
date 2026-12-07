@@ -47,6 +47,7 @@ import com.example.toko_kelontong.data.model.StatusToko
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
+import com.example.toko_kelontong.ui.account.LoncengNotifikasi
 import com.example.toko_kelontong.ui.components.InitialAvatar
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
@@ -72,9 +73,9 @@ fun Eyebrow(text: String, color: Color = LarisTheme.colors.ink3) {
     )
 }
 
-/** ".appbar.big" Beranda: sapaan + nama depan, avatar di kanan membuka tab Akun. */
+/** ".appbar.big" Beranda: sapaan + nama depan; di kanan lonceng notifikasi dan avatar (membuka tab Akun). */
 @Composable
-fun HomeHeader(nama: String?, onAvatarClick: () -> Unit) {
+fun HomeHeader(nama: String?, belumDibaca: Int, onOpenNotifikasi: () -> Unit, onAvatarClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -87,6 +88,7 @@ fun HomeHeader(nama: String?, onAvatarClick: () -> Unit) {
             Eyebrow(HomeMath.greeting(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) + ",")
             Text(HomeMath.firstName(nama), style = MaterialTheme.typography.headlineLarge, maxLines = 1)
         }
+        LoncengNotifikasi(belumDibaca, onOpenNotifikasi)
         InitialAvatar(
             nama = nama.orEmpty(),
             toneKey = 2,
@@ -158,6 +160,8 @@ fun HeroCard(
     amount: String,
     stats: List<Pair<String, String>>,
     extra: @Composable () -> Unit = {},
+    /** Baris angka kedua (kasir: rata-rata per transaksi dan per hari). */
+    moreStats: List<Pair<String, String>> = emptyList(),
 ) {
     val lime = LarisTheme.colors.accent
     val shape = RoundedCornerShape(26.dp)
@@ -190,21 +194,41 @@ fun HeroCard(
         )
         extra()
         HorizontalDivider(Modifier.padding(top = 14.dp), color = HeroPaper.copy(alpha = 0.12f))
-        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            stats.forEach { (title, value) ->
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(title, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = HeroPaper.copy(alpha = 0.6f))
-                    Text(value, style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp), color = HeroPaper)
-                }
+        HeroStats(stats)
+        if (moreStats.isNotEmpty()) {
+            HorizontalDivider(Modifier.padding(top = 10.dp), color = HeroPaper.copy(alpha = 0.12f))
+            HeroStats(moreStats)
+        }
+    }
+}
+
+@Composable
+private fun HeroStats(stats: List<Pair<String, String>>) {
+    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        stats.forEach { (title, value) ->
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = HeroPaper.copy(alpha = 0.6f))
+                Text(value, style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp), color = HeroPaper)
             }
         }
     }
 }
 
-/** ".delta" + teks pembanding: "▲ 12% dibanding kemarin di jam yang sama". */
+/**
+ * ".delta" + teks pembanding: "▲ 12% dibanding kemarin di jam yang sama".
+ * Kalau periode pembanding belum ada penjualan ([percent] null), hanya teks keterangan yang tampil.
+ */
 @Composable
-fun DeltaLine(percent: Int) {
+fun DeltaLine(percent: Int?, pembanding: String) {
     val colors = LarisTheme.colors
+    if (percent == null) {
+        Text(
+            "Belum ada data pembanding ($pembanding)",
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+            color = HeroPaper.copy(alpha = 0.6f),
+        )
+        return
+    }
     val down = percent < 0
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(
@@ -219,7 +243,7 @@ fun DeltaLine(percent: Int) {
             )
         }
         Text(
-            "dibanding kemarin di jam yang sama",
+            "dibanding $pembanding",
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
             color = HeroPaper.copy(alpha = 0.6f),
         )
@@ -336,13 +360,15 @@ fun <T> HomeLayout(
     nama: String?,
     state: UiState<T>,
     isRefreshing: Boolean,
+    belumDibaca: Int,
+    onOpenNotifikasi: () -> Unit,
     onAvatarClick: () -> Unit,
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     content: @Composable ColumnScope.(data: T, scroll: ScrollState) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        HomeHeader(nama, onAvatarClick)
+        HomeHeader(nama, belumDibaca, onOpenNotifikasi, onAvatarClick)
         when (state) {
             UiState.Loading -> HomeSkeleton()
             UiState.Empty -> EmptyState(Icons.Outlined.Dashboard, "Belum ada data", "Ringkasan akan tampil di sini.")

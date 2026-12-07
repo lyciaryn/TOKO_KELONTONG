@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -29,47 +28,37 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.data.model.OmzetHarian
+import com.example.toko_kelontong.data.model.Grafik
 import com.example.toko_kelontong.ui.common.formatRupiah
-import com.example.toko_kelontong.ui.components.SegmentOption
-import com.example.toko_kelontong.ui.components.SegmentedControl
 import com.example.toko_kelontong.ui.report.CardHeader
 import com.example.toko_kelontong.ui.report.ReportCard
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import kotlin.math.max
 import kotlin.math.min
 
-private val rangeOptions = listOf(SegmentOption(7, "7 hari"), SegmentOption(30, "30 hari"))
-
 /**
- * Kartu "Grafik penjualan". Server selalu mengirim 30 hari; pilihan "7 hari" cukup
- * mengambil 7 elemen terakhir, jadi berganti rentang tidak perlu memanggil API lagi.
+ * Kartu "Grafik penjualan". Isinya mengikuti chip rentang di atas: satu batang per jam untuk
+ * rentang satu hari, satu batang per hari untuk rentang yang lebih panjang (dihitung server).
  */
 @Composable
-fun SalesChartCard(days: List<OmzetHarian>) {
-    var range by rememberSaveable { mutableIntStateOf(7) }
-    // Batang yang sedang diketuk. Di-reset setiap kali rentang berganti.
-    var selected by rememberSaveable(range) { mutableStateOf<Int?>(null) }
-    val shown = days.takeLast(range)
+fun SalesChartCard(title: String, grafik: Grafik, ringkasan: String) {
+    // Batang yang sedang diketuk. Di-reset setiap kali datanya berganti (rentang lain).
+    var selected by rememberSaveable(grafik) { mutableStateOf<Int?>(null) }
 
-    val info = selected?.let { shown.getOrNull(it) }
-        ?.let { "${HomeMath.barDay(it.tanggal)} · ${formatRupiah(it.omzet)} · ${it.jumlahTransaksi} transaksi" }
-        ?: run {
-            val total = shown.sumOf { it.omzet }
-            "$range hari terakhir · ${formatRupiah(total)} · rata-rata ${formatRupiah(total / range)}/hari"
-        }
+    val info = selected?.let { grafik.titik.getOrNull(it) }
+        ?.let { "${HomeMath.barTitle(grafik.per, it.mulai)} · ${formatRupiah(it.omzet)} · ${it.jumlahTransaksi} transaksi" }
+        ?: ringkasan
 
     ReportCard {
-        CardHeader(title = "Grafik penjualan", subtitle = info) {
-            SegmentedControl(rangeOptions, range, { range = it }, compact = true)
-        }
-        BarChart(shown, selected, onSelect = { selected = if (selected == it) null else it })
+        CardHeader(title = title, subtitle = info)
+        BarChart(grafik, selected, onSelect = { selected = if (selected == it) null else it })
     }
 }
 
 /** Grafik batang digambar sendiri dengan Canvas. Ukurannya mengikuti SVG prototype (296 x 172). */
 @Composable
-private fun BarChart(days: List<OmzetHarian>, selected: Int?, onSelect: (Int) -> Unit) {
+private fun BarChart(grafik: Grafik, selected: Int?, onSelect: (Int) -> Unit) {
+    val days = grafik.titik
     val colors = LarisTheme.colors
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
@@ -89,7 +78,7 @@ private fun BarChart(days: List<OmzetHarian>, selected: Int?, onSelect: (Int) ->
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(296f / 172f)
-            .semantics { contentDescription = "Grafik omzet ${days.size} hari terakhir" }
+            .semantics { contentDescription = "Grafik omzet per ${grafik.per}" }
             .pointerInput(days) {
                 detectTapGestures { tap ->
                     val left = 36.dp.toPx()
@@ -130,7 +119,7 @@ private fun BarChart(days: List<OmzetHarian>, selected: Int?, onSelect: (Int) ->
         val slot = innerWidth / days.size
         val barWidth = min(24.dp.toPx(), slot * 0.64f)
         days.forEachIndexed { index, day ->
-            val isToday = index == days.lastIndex
+            val isToday = HomeMath.isCurrent(grafik.per, day.mulai)
             val height = max(2.dp.toPx(), innerHeight * (day.omzet / ceiling).toFloat()) * grow.value
             val x = left + slot * index + (slot - barWidth) / 2
             drawRoundRect(
@@ -143,7 +132,7 @@ private fun BarChart(days: List<OmzetHarian>, selected: Int?, onSelect: (Int) ->
                 size = Size(barWidth, height),
                 cornerRadius = CornerRadius(min(7.dp.toPx(), barWidth / 2.4f)),
             )
-            val label = HomeMath.barLabel(day.tanggal, index, days.size)
+            val label = HomeMath.barLabel(grafik.per, day.mulai, index, days.size)
             if (label.isNotEmpty()) {
                 val text = measurer.measure(label, if (isToday) labelStyle.copy(color = colors.ink) else labelStyle)
                 drawText(

@@ -22,21 +22,24 @@ fun NavGraphBuilder.homeGraph(
         if (current.isPemilik) {
             OwnerHomeScreen(
                 nama = current.nama,
-                viewModel = appViewModel { HomeViewModel { container.homeRepository.ownerHome() } },
+                viewModel = appViewModel { HomeViewModel(container.homeRepository::beranda) },
                 onOpenTab = navController::navigateToTab,
                 onAddProduct = { navController.navigate(Routes.productForm()) },
                 onIsiStok = { navController.navigate(Routes.isiStok(it)) },
                 onOpenData = { navController.navigate(Routes.categories(it.key)) },
                 onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },
                 onOpenTutupKas = { navController.navigate(Routes.TUTUP_KAS) },
+                onOpenNotifikasi = { navController.navigate(Routes.NOTIFIKASI) },
+                onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             )
         } else {
             CashierHomeScreen(
                 nama = current.nama,
-                viewModel = appViewModel { HomeViewModel { container.homeRepository.cashierHome() } },
+                viewModel = appViewModel { HomeViewModel(container.homeRepository::beranda) },
                 onOpenTab = navController::navigateToTab,
                 onOpenTutupKas = { navController.navigate(Routes.TUTUP_KAS) },
                 onOpenTransaksi = { navController.navigate(Routes.detailTransaksi(it)) },
+                onOpenNotifikasi = { navController.navigate(Routes.NOTIFIKASI) },
             )
         }
     }
