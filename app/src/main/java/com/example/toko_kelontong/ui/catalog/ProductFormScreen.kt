@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -73,6 +74,7 @@ fun ProductFormScreen(
     onFinished: () -> Unit,
     onManageCategories: () -> Unit,
     onManageUnits: () -> Unit,
+    onIsiStok: (id: Int) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val title = if (viewModel.isEditing) "Ubah produk" else "Tambah produk"
@@ -89,7 +91,7 @@ fun ProductFormScreen(
         when (val options = state.options) {
             UiState.Loading, UiState.Empty -> ProductFormSkeleton()
             is UiState.Error -> ErrorState(options.message, viewModel::load)
-            is UiState.Success -> ProductFormBody(state, options.data, viewModel, onManageCategories, onManageUnits)
+            is UiState.Success -> ProductFormBody(state, options.data, viewModel, onManageCategories, onManageUnits, onIsiStok)
         }
     }
 }
@@ -138,6 +140,7 @@ private fun ColumnScope.ProductFormBody(
     viewModel: ProductFormViewModel,
     onManageCategories: () -> Unit,
     onManageUnits: () -> Unit,
+    onIsiStok: (id: Int) -> Unit,
 ) {
     val form = state.form
     val errors = state.errors
@@ -231,6 +234,10 @@ private fun ColumnScope.ProductFormBody(
                 keyboardType = KeyboardType.Decimal,
                 hint = "Di bawah ini masuk alert stok menipis.",
             )
+        }
+        // Barang datang lebih enak dicatat lewat Isi stok: ada hitungan per dus dan riwayatnya.
+        state.original?.let { produk ->
+            FieldLink("Isi stok (per satuan atau per dus)", { onIsiStok(produk.id) }, icon = Icons.Outlined.Add)
         }
         LarisDateField(
             label = "Tanggal kedaluwarsa (opsional)",

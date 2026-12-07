@@ -2,6 +2,7 @@ package com.example.toko_kelontong.ui.catalog
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -16,6 +17,8 @@ import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.navigation.tabScreen
 import com.example.toko_kelontong.ui.report.ExportViewModel
 import com.example.toko_kelontong.ui.report.ImportViewModel
+import com.example.toko_kelontong.ui.stok.IsiStokScreen
+import com.example.toko_kelontong.ui.stok.IsiStokViewModel
 
 private const val ARG_ID = "id"
 private const val ARG_TAB = "tab"
@@ -73,16 +76,39 @@ fun NavGraphBuilder.catalogGraph(
                 onFinished = { navController.popBackStack() },
                 onManageCategories = { navController.navigate(Routes.categories()) },
                 onManageUnits = { navController.navigate(Routes.UNITS) },
+                onIsiStok = { navController.navigate(Routes.isiStok(it)) },
             )
         } else {
-            ScreenLayout(title = "Produk", onBack = { navController.popBackStack() }) {
-                EmptyState(
-                    icon = Icons.Outlined.Lock,
-                    title = "Akses ditolak",
-                    message = "Halaman ini hanya untuk pemilik toko.",
-                )
-            }
+            AksesDitolak(navController)
         }
+    }
+    detailScreen(
+        route = Routes.ISI_STOK,
+        arguments = listOf(navArgument(ARG_ID) { type = NavType.IntType }),
+    ) { entry ->
+        if (session().isPemilik) {
+            val productId = entry.arguments?.getInt(ARG_ID) ?: NO_ID
+            IsiStokScreen(
+                viewModel = appViewModel {
+                    IsiStokViewModel(container.productRepository, container.stokMasukRepository, productId)
+                },
+                onBack = { navController.popBackStack() },
+                onSelesai = { navController.popBackStack() },
+            )
+        } else {
+            AksesDitolak(navController)
+        }
+    }
+}
+
+@Composable
+private fun AksesDitolak(navController: NavHostController) {
+    ScreenLayout(title = "Produk", onBack = { navController.popBackStack() }) {
+        EmptyState(
+            icon = Icons.Outlined.Lock,
+            title = "Akses ditolak",
+            message = "Halaman ini hanya untuk pemilik toko.",
+        )
     }
 }
 

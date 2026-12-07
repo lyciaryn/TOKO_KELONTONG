@@ -8,6 +8,7 @@ object Routes {
     const val CATEGORIES = "categories?tab={tab}"
     const val UNITS = "units"
     const val PRODUCT_FORM = "products/form?id={id}"
+    const val ISI_STOK = "products/{id}/isi-stok"
     const val CASHIER = "cashier"
     const val CASHIER_CART = "cashier/keranjang"
     const val CASHIER_PAY = "cashier/bayar"
@@ -28,6 +29,8 @@ object Routes {
     fun categories(tab: String? = null) = if (tab == null) "categories" else "categories?tab=$tab"
 
     fun productForm(id: Int? = null) = if (id == null) "products/form" else "products/form?id=$id"
+
+    fun isiStok(id: Int) = "products/$id/isi-stok"
 
     val Auth = setOf(LOGIN, REGISTER)
 }
