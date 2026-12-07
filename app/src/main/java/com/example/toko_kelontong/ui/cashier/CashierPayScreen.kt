@@ -27,6 +27,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +44,7 @@ import com.example.toko_kelontong.data.model.QrisAccount
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.Banner
+import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.InfoBox
 import com.example.toko_kelontong.ui.components.LarisTextField
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
@@ -111,6 +115,7 @@ fun CashierPayScreen(
                 PaymentMethod.Transfer -> InfoBox("Pastikan dana transfer sudah masuk ke rekening toko sebelum menyimpan.")
                 PaymentMethod.Qris -> QrisCard(
                     account = state.paymentMethods?.qris?.akun,
+                    total = state.total,
                     confirmed = state.qrisConfirmed,
                     onConfirmedChange = viewModel::onQrisConfirmedChange,
                 )
@@ -197,8 +202,20 @@ private fun QuickAmountChip(label: String, onClick: () -> Unit) {
 
 /** Kartu QRIS dari GET /pembayaran/metode + centang "Dana sudah masuk" (wajib untuk QRIS). */
 @Composable
-private fun QrisCard(account: QrisAccount?, confirmed: Boolean, onConfirmedChange: (Boolean) -> Unit) {
+private fun QrisCard(account: QrisAccount?, total: Double, confirmed: Boolean, onConfirmedChange: (Boolean) -> Unit) {
     val colors = LarisTheme.colors
+    var layarPenuh by rememberSaveable { mutableStateOf(false) }
+    if (layarPenuh && account != null) {
+        QrisLayarPenuh(
+            account = account,
+            total = total,
+            onTutup = { layarPenuh = false },
+            onSudahDibayar = {
+                onConfirmedChange(true)
+                layarPenuh = false
+            },
+        )
+    }
     CashierCard {
         Column(
             Modifier.fillMaxWidth(),
@@ -231,6 +248,13 @@ private fun QrisCard(account: QrisAccount?, confirmed: Boolean, onConfirmedChang
                     color = colors.ink2,
                     textAlign = TextAlign.Center,
                 )
+                if (!account.gambarUrl.isNullOrBlank()) {
+                    GhostButton(
+                        "Tampilkan layar penuh ke pembeli",
+                        onClick = { layarPenuh = true },
+                        leadingIcon = Icons.Outlined.QrCode,
+                    )
+                }
             }
             Row(
                 modifier = Modifier
