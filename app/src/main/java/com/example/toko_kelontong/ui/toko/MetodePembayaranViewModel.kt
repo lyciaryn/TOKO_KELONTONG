@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.toko
 
+import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.toko_kelontong.data.model.AkunQris
@@ -34,6 +35,12 @@ data class PasangQrisState(
     val namaError: String? = null,
     val pakaiDiKasir: Boolean = true,
     val menyimpan: Boolean = false,
+    /** Gambar asli, dipakai untuk "Atur potongan manual". */
+    val foto: Bitmap? = null,
+    /** Non-null selama pemilik mengatur kotak potong di atas [foto]. */
+    val kotak: KotakPotong? = null,
+    /** Potongan terakhir dibuat manual (pil "Dipotong manual"). */
+    val manual: Boolean = false,
 )
 
 data class MetodePembayaranUiState(
@@ -145,11 +152,17 @@ class MetodePembayaranViewModel(private val repository: TokoRepository) : ViewMo
     /** Hasil dari [bacaQrisDariGambar]. Isi kode dibaca dulu di sini untuk pratinjau nama merchant dan NMID. */
     fun hasilBaca(hasil: HasilBacaGambar) = ubahPasang { p ->
         when (hasil) {
-            is HasilBacaGambar.Gagal -> p.copy(membaca = false, gambar = null, payload = null, info = null, masalah = hasil.alasan)
+            is HasilBacaGambar.Gagal -> p.copy(
+                membaca = false, gambar = null, payload = null, info = null, masalah = hasil.alasan,
+                foto = hasil.foto, kotak = null, manual = hasil.manual,
+            )
             is HasilBacaGambar.Terbaca -> {
                 val info = IsiQris.baca(hasil.payload)
                 p.copy(
                     membaca = false,
+                    foto = hasil.foto,
+                    kotak = null,
+                    manual = hasil.manual,
                     gambar = hasil.gambar,
                     payload = hasil.payload,
                     info = info,
@@ -165,6 +178,16 @@ class MetodePembayaranViewModel(private val repository: TokoRepository) : ViewMo
             }
         }
     }
+
+    /** "Atur potongan manual": tampilkan kotak potong di tengah gambar asli. */
+    fun mulaiPotong() = ubahPasang { p ->
+        val foto = p.foto ?: return@ubahPasang p
+        p.copy(kotak = KotakPotong.tengah(foto.width, foto.height))
+    }
+
+    fun ubahKotak(kotak: KotakPotong) = ubahPasang { it.copy(kotak = kotak) }
+
+    fun batalPotong() = ubahPasang { it.copy(kotak = null) }
 
     fun ubahNama(nama: String) = ubahPasang { it.copy(nama = nama, namaError = null) }
 

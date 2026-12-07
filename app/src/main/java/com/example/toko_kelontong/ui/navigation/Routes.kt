@@ -7,7 +7,7 @@ object Routes {
     const val PRODUCTS = "products"
     const val CATEGORIES = "categories?tab={tab}"
     const val UNITS = "units"
-    const val PRODUCT_FORM = "products/form?id={id}"
+    const val PRODUCT_FORM = "products/form?id={id}&nama={nama}"
     const val ISI_STOK = "products/{id}/isi-stok"
     const val CASHIER = "cashier"
     const val CASHIER_CART = "cashier/keranjang"
@@ -31,6 +31,9 @@ object Routes {
     fun categories(tab: String? = null) = if (tab == null) "categories" else "categories?tab=$tab"
 
     fun productForm(id: Int? = null) = if (id == null) "products/form" else "products/form?id=$id"
+
+    /** Form produk baru dengan nama sudah terisi, dari pencarian yang tidak menemukan apa-apa. */
+    fun productFormBaru(nama: String) = "products/form?nama=${android.net.Uri.encode(nama)}"
 
     fun isiStok(id: Int) = "products/$id/isi-stok"
 

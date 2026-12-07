@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -240,6 +243,36 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                     Text("Mencari kode QR di gambar…", style = MaterialTheme.typography.bodySmall, color = colors.ink2, modifier = Modifier.padding(top = 12.dp))
                 }
             }
+            p.kotak != null && p.foto != null -> {
+                PotongQris(p.foto, p.kotak, viewModel::ubahKotak)
+                Text(
+                    "Geser kotak ke kode QR, tarik sudut kanan bawah untuk mengubah ukuran.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.ink3,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GhostButton("Batal", viewModel::batalPotong, Modifier.weight(1f))
+                    PrimaryButton(
+                        "Terapkan",
+                        onClick = {
+                            val foto = p.foto
+                            val kotak = p.kotak
+                            viewModel.mulaiMembaca()
+                            scope.launch { viewModel.hasilBaca(bacaQrisDariPotongan(foto, kotak)) }
+                        },
+                        modifier = Modifier.weight(1f),
+                        leadingIcon = Icons.Outlined.Check,
+                    )
+                }
+            }
+            p.gambar == null && p.foto != null -> {
+                // Gambar terbuka tapi kodenya tidak terdeteksi: tawarkan potong manual.
+                Image(p.foto.asImageBitmap(), "Gambar asli QRIS", Modifier.fillMaxWidth(0.6f).align(Alignment.CenterHorizontally).clip(MaterialTheme.shapes.large))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = Icons.Outlined.Image)
+                    PrimaryButton("Atur potongan", viewModel::mulaiPotong, Modifier.weight(1f), leadingIcon = Icons.Outlined.Crop)
+                }
+            }
             p.gambar == null -> Surface(
                 onClick = buka,
                 modifier = Modifier.fillMaxWidth(),
@@ -261,7 +294,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
             else -> {
                 GambarQr(p.gambar.bytes, Modifier.fillMaxWidth(0.6f).align(Alignment.CenterHorizontally))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusPill("Dipotong otomatis", PillTone.Positive)
+                    StatusPill(if (p.manual) "Dipotong manual" else "Dipotong otomatis", if (p.manual) PillTone.Neutral else PillTone.Positive)
                     if (p.info != null && p.masalah == null) StatusPill("QRIS statis", PillTone.Positive)
                 }
                 if (p.info != null && p.masalah == null) {
@@ -274,7 +307,10 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                         modifier = Modifier.fillMaxWidth().background(colors.sage, MaterialTheme.shapes.medium).padding(12.dp),
                     )
                 }
-                GhostButton("Ganti gambar", buka, leadingIcon = Icons.Outlined.Image)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = Icons.Outlined.Image)
+                    if (p.foto != null) GhostButton("Atur potongan", viewModel::mulaiPotong, Modifier.weight(1f), leadingIcon = Icons.Outlined.Crop)
+                }
             }
         }
 

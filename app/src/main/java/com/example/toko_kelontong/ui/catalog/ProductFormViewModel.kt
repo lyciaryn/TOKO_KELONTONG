@@ -51,9 +51,11 @@ class ProductFormViewModel(
     private val categories: CategoryRepository,
     private val toko: TokoRepository,
     private val productId: Int?,
+    /** Produk baru dari pencarian kosong: nama langsung terisi kata kuncinya. */
+    namaAwal: String = "",
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ProductFormState())
+    private val _state = MutableStateFlow(ProductFormState(form = ProductForm(name = namaAwal.trim())))
     val state: StateFlow<ProductFormState> = _state.asStateFlow()
 
     private val _events = Channel<FormEvent>(Channel.BUFFERED)

@@ -69,6 +69,9 @@ private val NotifikasiPemilik = listOf(
     ),
     BarisNotifikasi("Transaksi besar", "Saat kasir mencatat transaksi di atas batas", listOf("transaksi_besar")),
     BarisNotifikasi("Selisih tutup kas", "Saat uang di laci tidak sama dengan catatan", listOf("tutup_kas")),
+    BarisNotifikasi("Keamanan akun", "Saat ada 3 kali gagal masuk", listOf("keamanan")),
+    BarisNotifikasi("Aktivitas akun kasir", "Akun dibuat, diaktifkan, atau dinonaktifkan", listOf("akun_kasir")),
+    BarisNotifikasi("Hasil impor data", "Saat ada baris yang gagal diimpor", listOf("impor")),
 )
 
 private val NotifikasiKasir = listOf(
@@ -77,6 +80,8 @@ private val NotifikasiKasir = listOf(
         "Supaya tidak menjual produk yang kosong",
         listOf("stok_menipis", "kedaluwarsa"),
     ),
+    BarisNotifikasi("Perubahan harga", "Saat pemilik mengubah harga jual", listOf("perubahan_harga")),
+    BarisNotifikasi("Perubahan pembayaran", "Saat QRIS toko dipasang, diganti, atau dicopot", listOf("pembayaran")),
 )
 
 /**

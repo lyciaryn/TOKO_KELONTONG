@@ -30,6 +30,7 @@ import com.example.toko_kelontong.ui.stok.IsiStokScreen
 import com.example.toko_kelontong.ui.stok.IsiStokViewModel
 
 private const val ARG_ID = "id"
+private const val ARG_NAMA = "nama"
 private const val ARG_TAB = "tab"
 private const val NO_ID = -1
 
@@ -46,6 +47,7 @@ fun NavGraphBuilder.catalogGraph(
             categoryViewModel = appViewModel { CategoryViewModel(container.categoryRepository) },
             canManage = session().isPemilik,
             onAdd = { navController.navigate(Routes.productForm()) },
+            onAddDenganNama = { navController.navigate(Routes.productFormBaru(it)) },
             onEdit = { navController.navigate(Routes.productForm(it.id)) },
             onLihat = { dilihat = it },
             onOpenImport = { navController.navigate(Routes.categories(DataTab.Impor.key)) },
@@ -96,13 +98,17 @@ fun NavGraphBuilder.catalogGraph(
     }
     detailScreen(
         route = Routes.PRODUCT_FORM,
-        arguments = listOf(navArgument(ARG_ID) { type = NavType.IntType; defaultValue = NO_ID }),
+        arguments = listOf(
+            navArgument(ARG_ID) { type = NavType.IntType; defaultValue = NO_ID },
+            navArgument(ARG_NAMA) { type = NavType.StringType; nullable = true; defaultValue = null },
+        ),
     ) { entry ->
         if (session().isPemilik) {
             val productId = entry.arguments?.getInt(ARG_ID)?.takeIf { it != NO_ID }
+            val namaAwal = entry.arguments?.getString(ARG_NAMA).orEmpty()
             ProductFormScreen(
                 viewModel = appViewModel {
-                    ProductFormViewModel(container.productRepository, container.categoryRepository, container.tokoRepository, productId)
+                    ProductFormViewModel(container.productRepository, container.categoryRepository, container.tokoRepository, productId, namaAwal)
                 },
                 onBack = { navController.popBackStack() },
                 onFinished = { navController.popBackStack() },

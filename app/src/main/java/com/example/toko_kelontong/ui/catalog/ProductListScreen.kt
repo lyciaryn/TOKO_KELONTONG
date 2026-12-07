@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.SearchOff
@@ -40,8 +41,9 @@ import com.example.toko_kelontong.ui.components.SearchField
 import com.example.toko_kelontong.ui.components.SkeletonChipRow
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SkeletonRow
-import com.example.toko_kelontong.ui.components.rememberSkeletonColor
+import com.example.toko_kelontong.ui.components.SmallButton
 import com.example.toko_kelontong.ui.components.SquareIconButton
+import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.LarisDimens
 import com.example.toko_kelontong.ui.theme.LarisTheme
@@ -52,6 +54,8 @@ fun ProductListScreen(
     categoryViewModel: CategoryViewModel,
     canManage: Boolean,
     onAdd: () -> Unit,
+    /** Pemilik: tombol "Tambah “kata kunci”" saat pencarian tidak menemukan produk. */
+    onAddDenganNama: (String) -> Unit,
     onEdit: (Product) -> Unit,
     /** Kasir: buka lembar detail produk (pemilik langsung ke form ubah). */
     onLihat: (Product) -> Unit,
@@ -101,6 +105,8 @@ fun ProductListScreen(
                 modifier = Modifier
                     .weight(1f)
                     .padding(top = LarisDimens.itemSpacing),
+                onAdd = onAdd.takeIf { canManage },
+                onAddDenganNama = onAddDenganNama.takeIf { canManage },
             )
         }
         if (canManage) AddFab("Tambah produk", onAdd)
@@ -130,6 +136,8 @@ private fun ProductResults(
     onEdit: ((Product) -> Unit)?,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    onAdd: (() -> Unit)? = null,
+    onAddDenganNama: ((String) -> Unit)? = null,
 ) {
     val refresh = products.loadState.refresh
     val isEmpty = products.itemCount == 0
@@ -143,26 +151,35 @@ private fun ProductResults(
             refresh is LoadState.Error -> ErrorState(refresh.error.message.orEmpty(), onRefresh)
             !isEmpty -> ProductLazyList(products, filter.search, summaryText, onEdit)
             refresh is LoadState.NotLoading && products.loadState.append.endOfPaginationReached ->
-                EmptyProducts(filter)
+                EmptyProducts(filter, onAdd, onAddDenganNama)
             else -> SkeletonList()
         }
     }
 }
 
 @Composable
-private fun EmptyProducts(filter: ProductFilter) {
-    if (filter.search.isNotBlank()) {
+private fun EmptyProducts(filter: ProductFilter, onAdd: (() -> Unit)?, onAddDenganNama: ((String) -> Unit)?) {
+    val kata = filter.search.trim()
+    if (kata.isNotEmpty()) {
         EmptyState(
             icon = Icons.Outlined.SearchOff,
-            title = "Tidak ada “${filter.search.trim()}”",
+            title = "Tidak ada “$kata”",
             message = "Periksa ejaan atau coba kata kunci lain.",
-        )
+        ) {
+            onAddDenganNama?.let { tambah ->
+                // Kata kunci panjang dipotong supaya tombol tetap satu baris, sama seperti prototype.
+                val label = if (kata.length > 18) kata.take(18) + "…" else kata
+                SmallButton("Tambah “$label”", onClick = { tambah(kata) }, icon = Icons.Outlined.Add)
+            }
+        }
     } else {
         EmptyState(
             icon = Icons.Outlined.Inventory2,
             title = if (filter.categoryId == null) "Belum ada produk" else "Kategori ini masih kosong",
             message = "Produk yang ditambahkan akan tampil di sini.",
-        )
+        ) {
+            onAdd?.let { SmallButton("Tambah produk", onClick = it, icon = Icons.Outlined.Add) }
+        }
     }
 }
 

@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -18,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
 import com.example.toko_kelontong.ui.account.accountGraph
+import com.example.toko_kelontong.ui.account.bukaNotifikasi
 import com.example.toko_kelontong.ui.auth.authGraph
 import com.example.toko_kelontong.ui.cashier.cashierGraph
 import com.example.toko_kelontong.ui.catalog.catalogGraph
@@ -29,10 +31,12 @@ import com.example.toko_kelontong.ui.components.ToastState
 import com.example.toko_kelontong.ui.history.historyGraph
 import com.example.toko_kelontong.ui.home.homeGraph
 import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.notifikasi.PopUpNotifikasiHost
 import com.example.toko_kelontong.ui.report.reportGraph
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 @Composable
 fun TokoApp(container: AppContainer) {
@@ -64,6 +68,7 @@ fun TokoApp(container: AppContainer) {
     MintaIzinJaringanLokal()
 
     val toast = remember { ToastState() }
+    val scope = rememberCoroutineScope()
 
     CompositionLocalProvider(LocalToast provides toast) {
         Box(Modifier.fillMaxSize()) {
@@ -85,6 +90,15 @@ fun TokoApp(container: AppContainer) {
                     accountGraph(container, navController) { session }
                 }
             }
+            // Notifikasi baru dari server muncul sebentar di atas layar (selama sudah masuk).
+            PopUpNotifikasiHost(
+                repository = container.notifikasiRepository,
+                akun = session.email.takeIf { session.isLoggedIn },
+                onBuka = { n ->
+                    scope.launch { container.notifikasiRepository.baca(n.idNotifikasi) }
+                    navController.bukaNotifikasi(n, session.isPemilik)
+                },
+            )
             // Pesan singkat melayang di atas semua layar.
             ToastHost(toast)
         }

@@ -211,7 +211,12 @@ class CashierViewModel(
     }
 
     fun remove(item: CartItem) {
-        cartCall { cashierRepository.remove(item.productId) }
+        cartCall(onSuccess = { _events.trySend(CashierEvent.Removed(item)) }) { cashierRepository.remove(item.productId) }
+    }
+
+    /** "Urungkan": kembalikan produk yang baru dihapus dengan jumlah semula. */
+    fun undoRemove(item: CartItem) {
+        cartCall { cashierRepository.addProduct(item.productId, item.qty) }
     }
 
     /** Juga dipakai saat kasir membatalkan penjualan; stok tidak berubah. */

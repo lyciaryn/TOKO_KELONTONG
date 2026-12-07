@@ -36,6 +36,7 @@ import coil3.compose.AsyncImage
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
+import com.example.toko_kelontong.ui.components.AksiToast
 import com.example.toko_kelontong.ui.components.JenisToast
 import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.theme.Elevation
@@ -55,6 +56,11 @@ fun CashierEventEffect(viewModel: CashierViewModel, onSaved: () -> Unit = {}) {
                 is CashierEvent.Message ->
                     toast.tampilkan(event.text, if (event.isError) JenisToast.Error else JenisToast.Info)
                 CashierEvent.Saved -> currentOnSaved()
+                is CashierEvent.Removed -> toast.tampilkan(
+                    "${event.item.namaProduk} dihapus dari keranjang",
+                    JenisToast.Info,
+                    AksiToast("Urungkan") { viewModel.undoRemove(event.item) },
+                )
             }
         }
     }
