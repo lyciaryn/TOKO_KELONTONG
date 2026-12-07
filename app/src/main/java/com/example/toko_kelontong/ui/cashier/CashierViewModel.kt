@@ -184,14 +184,15 @@ class CashierViewModel(
 
     // ---------- Keranjang ----------
 
-    fun addProduct(product: Product) {
+    /** [onAdded] dipanggil setelah server menerima, mis. untuk menutup lembar detail produk. */
+    fun addProduct(product: Product, onAdded: () -> Unit = {}) {
         if (!guardStoreOpen()) return
         when {
             product.stokHabis || product.stok <= 0 ->
                 message("${product.nama} sedang habis.")
             product.stok - _state.value.qtyInCart(product.id) <= 0 ->
                 message("Semua stok ${product.nama} sudah di keranjang.")
-            else -> cartCall { cashierRepository.addProduct(product.id) }
+            else -> cartCall(onSuccess = { onAdded() }) { cashierRepository.addProduct(product.id) }
         }
     }
 

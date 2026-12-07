@@ -3,14 +3,23 @@ package com.example.toko_kelontong.ui.catalog
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
+import com.example.toko_kelontong.data.model.Product
+import com.example.toko_kelontong.ui.cashier.CashierEventEffect
+import com.example.toko_kelontong.ui.cashier.cashierViewModel
 import com.example.toko_kelontong.ui.common.appViewModel
 import com.example.toko_kelontong.ui.components.EmptyState
+import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.navigation.detailScreen
@@ -30,14 +39,37 @@ fun NavGraphBuilder.catalogGraph(
     session: () -> Session,
 ) {
     tabScreen(Routes.PRODUCTS, navController) {
+        val pemilik = session().isPemilik
+        var dilihat by remember { mutableStateOf<Product?>(null) }
         ProductListScreen(
             productViewModel = appViewModel { ProductViewModel(container.productRepository) },
             categoryViewModel = appViewModel { CategoryViewModel(container.categoryRepository) },
             canManage = session().isPemilik,
             onAdd = { navController.navigate(Routes.productForm()) },
             onEdit = { navController.navigate(Routes.productForm(it.id)) },
+            onLihat = { dilihat = it },
             onOpenImport = { navController.navigate(Routes.categories(DataTab.Impor.key)) },
         )
+        if (!pemilik) {
+            // Keranjang kasir tersimpan di server dan dipegang CashierViewModel yang sama dengan tab Kasir.
+            val kasir = cashierViewModel(container)
+            val stateKasir by kasir.state.collectAsStateWithLifecycle()
+            val toast = LocalToast.current
+            CashierEventEffect(kasir)
+            dilihat?.let { produk ->
+                LembarDetailProduk(
+                    product = produk,
+                    menambahkan = stateKasir.cartBusy,
+                    onTambah = {
+                        kasir.addProduct(produk) {
+                            dilihat = null
+                            toast.tampilkan("${produk.nama} masuk keranjang")
+                        }
+                    },
+                    onDismiss = { dilihat = null },
+                )
+            }
+        }
     }
     detailScreen(
         route = Routes.CATEGORIES,
