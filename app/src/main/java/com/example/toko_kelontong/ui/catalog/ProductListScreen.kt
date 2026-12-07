@@ -53,6 +53,8 @@ fun ProductListScreen(
     canManage: Boolean,
     onAdd: () -> Unit,
     onEdit: (Product) -> Unit,
+    /** Kasir: buka lembar detail produk (pemilik langsung ke form ubah). */
+    onLihat: (Product) -> Unit,
     onOpenImport: () -> Unit,
 ) {
     val filter by productViewModel.filter.collectAsStateWithLifecycle()
@@ -91,7 +93,7 @@ fun ProductListScreen(
                 products = products,
                 filter = filter,
                 summaryText = summary?.toText(overview).orEmpty(),
-                onEdit = onEdit.takeIf { canManage },
+                onEdit = if (canManage) onEdit else onLihat,
                 onRefresh = {
                     products.refresh()
                     categoryViewModel.load()

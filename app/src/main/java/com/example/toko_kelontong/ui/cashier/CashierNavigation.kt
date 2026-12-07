@@ -55,8 +55,9 @@ fun NavGraphBuilder.cashierGraph(container: AppContainer, navController: NavHost
     }
 }
 
+/** Dipakai juga oleh tab Produk supaya kasir bisa menambah produk ke keranjang yang sama. */
 @Composable
-private fun cashierViewModel(container: AppContainer): CashierViewModel {
+internal fun cashierViewModel(container: AppContainer): CashierViewModel {
     val activity = LocalActivity.current as ComponentActivity
     return viewModel(
         viewModelStoreOwner = activity,
