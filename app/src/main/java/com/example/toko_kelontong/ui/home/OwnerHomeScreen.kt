@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
@@ -49,6 +50,7 @@ import com.example.toko_kelontong.ui.components.SmallButton
 import com.example.toko_kelontong.ui.components.SmallButtonStyle
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.Thumbnail
+import com.example.toko_kelontong.ui.kas.KartuTutupKas
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.report.CardHeader
 import com.example.toko_kelontong.ui.report.ReportCard
@@ -67,6 +69,7 @@ fun OwnerHomeScreen(
     onIsiStok: (id: Int) -> Unit,
     onOpenData: (DataTab) -> Unit,
     onOpenJamOperasional: () -> Unit,
+    onOpenTutupKas: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -111,7 +114,9 @@ fun OwnerHomeScreen(
             QuickAction(Icons.Outlined.Add, "Tambah produk", onAddProduct)
             QuickAction(Icons.Outlined.FileUpload, "Impor Excel") { onOpenData(DataTab.Impor) }
             QuickAction(Icons.Outlined.FileDownload, "Ekspor laporan") { onOpenData(DataTab.Ekspor) }
+            QuickAction(Icons.Outlined.AccountBalanceWallet, "Tutup kas", onOpenTutupKas)
         }
+        KartuTutupKas(data.tutupKas, onClick = onOpenTutupKas)
         SalesChartCard(data.grafik)
         LowStockCard(
             products = data.stokMenipis,

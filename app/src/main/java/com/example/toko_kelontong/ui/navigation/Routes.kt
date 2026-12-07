@@ -25,6 +25,7 @@ object Routes {
     const val JAM_OPERASIONAL = "pengaturan/jam-operasional"
     const val METODE_PEMBAYARAN = "pengaturan/metode-pembayaran"
     const val NOTIFIKASI = "notifikasi"
+    const val TUTUP_KAS = "tutup-kas"
 
     fun categories(tab: String? = null) = if (tab == null) "categories" else "categories?tab=$tab"
 

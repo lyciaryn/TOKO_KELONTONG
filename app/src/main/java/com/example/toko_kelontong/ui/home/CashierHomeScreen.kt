@@ -38,6 +38,7 @@ import com.example.toko_kelontong.ui.components.LimeNote
 import com.example.toko_kelontong.ui.components.SmallButton
 import com.example.toko_kelontong.ui.components.SmallButtonStyle
 import com.example.toko_kelontong.ui.history.TransactionRow
+import com.example.toko_kelontong.ui.kas.KartuTutupKas
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
@@ -46,6 +47,7 @@ fun CashierHomeScreen(
     nama: String?,
     viewModel: HomeViewModel<CashierHome>,
     onOpenTab: (route: String) -> Unit,
+    onOpenTutupKas: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -72,6 +74,8 @@ fun CashierHomeScreen(
             )
             StartTransactionButton(onClick = { onOpenTab(Routes.CASHIER) })
         }
+
+        KartuTutupKas(data.tutupKas, onClick = onOpenTutupKas)
 
         if (data.lowStockCount > 0) {
             LimeNote(

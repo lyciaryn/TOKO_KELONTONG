@@ -46,4 +46,5 @@ data class CashierHome(
     val today: HistorySummary = HistorySummary(),
     val recent: List<HistoryRow> = emptyList(),
     val lowStockCount: Int = 0,
+    val tutupKas: TutupKasHariIni? = null,
 )
