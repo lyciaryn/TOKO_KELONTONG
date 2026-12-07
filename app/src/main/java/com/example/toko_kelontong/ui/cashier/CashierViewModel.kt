@@ -264,6 +264,10 @@ class CashierViewModel(
 
     fun setCashReceived(amount: Long) = onCashReceivedChange(amount.toString())
 
+    fun onNoteChange(note: String) {
+        _state.update { it.copy(note = note.take(CashierMath.MAKS_CATATAN)) }
+    }
+
     fun onQrisConfirmedChange(confirmed: Boolean) {
         _state.update { it.copy(qrisConfirmed = confirmed, saveError = null) }
     }
@@ -293,6 +297,7 @@ class CashierViewModel(
             metodeBayar = s.paymentMethod.apiValue,
             uangDiterima = if (s.paymentMethod == PaymentMethod.Tunai) s.cashReceivedAmount else null,
             danaDikonfirmasi = if (s.paymentMethod == PaymentMethod.Qris) true else null,
+            catatan = CashierMath.catatanUntukApi(s.note),
         )
 
         _state.update { it.copy(isSaving = true, saveError = null) }
@@ -306,6 +311,7 @@ class CashierViewModel(
                             cart = Cart(), // server sudah mengosongkan keranjang
                             cashReceived = "",
                             qrisConfirmed = false,
+                            note = "",
                             receipt = result.data,
                             productsVersion = it.productsVersion + 1, // stok sudah berubah
                         )
@@ -332,7 +338,7 @@ class CashierViewModel(
     fun startNewTransaction() {
         pendingRequestId = null
         _state.update {
-            it.copy(receipt = null, cashReceived = "", qrisConfirmed = false, saveError = null)
+            it.copy(receipt = null, cashReceived = "", qrisConfirmed = false, note = "", saveError = null)
         }
     }
 
