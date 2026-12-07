@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -59,7 +60,7 @@ import java.util.Calendar
 
 /** Warna kartu gelap ".hero-card": sengaja tetap gelap di tema terang maupun gelap. */
 private val HeroInk = Color(0xFF212121)
-private val HeroPaper = Color(0xFFF6F5FA)
+internal val HeroPaper = Color(0xFFF6F5FA)
 
 /** ".eyebrow": huruf kapital kecil berjarak, mis. "SELAMAT PAGI,". */
 @Composable
@@ -270,7 +271,14 @@ fun RowScope.QuickAction(icon: ImageVector, label: String, onClick: () -> Unit) 
             ) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(19.dp))
             }
-            Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), maxLines = 1)
+            // Empat tombol sejajar terlalu sempit untuk "Tambah produk", jadi label boleh dua baris.
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                textAlign = TextAlign.Center,
+                minLines = 2,
+                maxLines = 2,
+            )
         }
     }
 }

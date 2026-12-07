@@ -12,6 +12,7 @@ import com.example.toko_kelontong.data.api.NotifikasiApi
 import com.example.toko_kelontong.data.api.RingkasanAkunApi
 import com.example.toko_kelontong.data.api.StokMasukApi
 import com.example.toko_kelontong.data.api.TokoApi
+import com.example.toko_kelontong.data.api.TutupKasApi
 import com.example.toko_kelontong.data.local.SessionManager
 import com.example.toko_kelontong.data.local.ThemeManager
 import com.example.toko_kelontong.data.repository.AuthRepository
@@ -28,6 +29,7 @@ import com.example.toko_kelontong.data.repository.ReportRepository
 import com.example.toko_kelontong.data.repository.StokMasukRepository
 import com.example.toko_kelontong.data.repository.TokoRepository
 import com.example.toko_kelontong.data.repository.TransactionRepository
+import com.example.toko_kelontong.data.repository.TutupKasRepository
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -69,6 +71,7 @@ class AppContainer(context: Context) {
     private val tokoApi: TokoApi = retrofit.create(TokoApi::class.java)
     private val notifikasiApi: NotifikasiApi = retrofit.create(NotifikasiApi::class.java)
     private val stokMasukApi: StokMasukApi = retrofit.create(StokMasukApi::class.java)
+    private val tutupKasApi: TutupKasApi = retrofit.create(TutupKasApi::class.java)
 
     val authRepository = AuthRepository(authApi, sessionManager)
     val catalogChanges = CatalogChanges()
@@ -78,10 +81,11 @@ class AppContainer(context: Context) {
     val stokMasukRepository = StokMasukRepository(stokMasukApi, catalogChanges)
     val transactionRepository = TransactionRepository(transactionApi)
     val reportRepository = ReportRepository(reportApi, catalogChanges)
-    val homeRepository = HomeRepository(reportApi, transactionApi, tokoApi)
+    val homeRepository = HomeRepository(reportApi, transactionApi, tokoApi, tutupKasApi)
     val kasirRepository = KasirRepository(kasirApi)
     val notifikasiRepository = NotifikasiRepository(notifikasiApi)
     val ringkasanAkunRepository = RingkasanAkunRepository(ringkasanAkunApi, notifikasiRepository)
     val cashierRepository = CashierRepository(cashierApi, transactionApi)
     val tokoRepository = TokoRepository(tokoApi)
+    val tutupKasRepository = TutupKasRepository(tutupKasApi)
 }

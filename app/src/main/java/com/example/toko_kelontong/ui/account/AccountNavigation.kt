@@ -157,6 +157,7 @@ fun NavGraphBuilder.accountGraph(
                 when {
                     n.tipe == "pembayaran" && pemilik -> navController.navigate(Routes.METODE_PEMBAYARAN)
                     n.tipe == "jam_operasional" && pemilik -> navController.navigate(Routes.JAM_OPERASIONAL)
+                    n.tipe == "tutup_kas" -> navController.navigate(Routes.TUTUP_KAS)
                     n.idProduk != null && pemilik -> navController.navigate(Routes.productForm(n.idProduk))
                     n.tipe == "transaksi_besar" && pemilik -> navController.navigate(Routes.HISTORY) {
                         popUpTo(Routes.HOME)
