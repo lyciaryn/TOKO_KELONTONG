@@ -121,6 +121,14 @@ fun CashierPayScreen(
                 )
             }
 
+            LarisTextField(
+                label = "Catatan (opsional)",
+                value = state.note,
+                onValueChange = viewModel::onNoteChange,
+                placeholder = "mis. kembalian kurang Rp500, diganti permen",
+                hint = "Tampil di struk dan riwayat transaksi · ${state.note.length}/${CashierMath.MAKS_CATATAN}",
+            )
+
             OrderSummary(state, onEdit = onBack)
         }
 

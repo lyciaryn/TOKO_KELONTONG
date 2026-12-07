@@ -122,6 +122,7 @@ private fun ReceiptCard(receipt: Transaction) {
                 SummaryRow("Kembalian", formatRupiah(receipt.kembalian))
             }
             SummaryRow("Stok diperbarui", "${receipt.jumlahProdukBerkurang} produk berkurang")
+            receipt.catatan?.takeIf { it.isNotBlank() }?.let { SummaryRow("Catatan", it) }
         }
     }
 }

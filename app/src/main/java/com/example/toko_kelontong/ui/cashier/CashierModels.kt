@@ -35,6 +35,8 @@ data class CashierUiState(
     val cashReceived: String = "",
     /** Kasir mencentang "Dana sudah masuk" (wajib untuk QRIS). */
     val qrisConfirmed: Boolean = false,
+    /** Catatan opsional, tampil di struk dan riwayat (maks. [CashierMath.MAKS_CATATAN] karakter). */
+    val note: String = "",
     val isSaving: Boolean = false,
     val saveError: String? = null,
     /** Transaksi yang baru tersimpan, untuk layar sukses. */
@@ -64,6 +66,12 @@ sealed interface CashierEvent {
 }
 
 object CashierMath {
+    /** Sama dengan aturan API: catatan maksimal 100 karakter. */
+    const val MAKS_CATATAN = 100
+
+    /** Catatan yang dikirim ke API: spasi di ujung dibuang, kosong dikirim sebagai null. */
+    fun catatanUntukApi(note: String): String? = note.trim().takeIf { it.isNotEmpty() }
+
     /**
      * Saran nominal uang diterima: pembulatan ke atas ke kelipatan 5 rb, 10 rb,
      * 50 rb, dan 100 rb (tanpa duplikat, maksimal 3). Contoh total 74.000 -> 75.000, 80.000, 100.000.
