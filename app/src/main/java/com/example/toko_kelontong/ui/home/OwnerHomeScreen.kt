@@ -64,7 +64,7 @@ fun OwnerHomeScreen(
     viewModel: HomeViewModel<Dashboard>,
     onOpenTab: (route: String) -> Unit,
     onAddProduct: () -> Unit,
-    onEditProduct: (id: Int) -> Unit,
+    onIsiStok: (id: Int) -> Unit,
     onOpenData: (DataTab) -> Unit,
     onOpenJamOperasional: () -> Unit,
 ) {
@@ -115,7 +115,7 @@ fun OwnerHomeScreen(
         SalesChartCard(data.grafik)
         LowStockCard(
             products = data.stokMenipis,
-            onRestock = onEditProduct,
+            onRestock = onIsiStok,
             modifier = Modifier.onGloballyPositioned { lowStockY = it.positionInParent().y.toInt() },
         )
         TopProductsCard(data.terlaris7Hari)

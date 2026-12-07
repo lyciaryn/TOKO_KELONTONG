@@ -61,7 +61,29 @@ class ProductFormViewModel(
 
     init {
         load()
-        viewModelScope.launch { products.version.drop(1).collect { refreshOptions() } }
+        viewModelScope.launch {
+            products.version.drop(1).collect {
+                refreshOptions()
+                refreshStock()
+            }
+        }
+    }
+
+    /**
+     * Setelah Isi stok, stok (dan mungkin harga beli) di server sudah berubah. Kolom itu diganti
+     * dengan nilai baru, supaya "Simpan perubahan" tidak menimpa stok kembali ke angka lama.
+     */
+    private fun refreshStock() {
+        val id = productId ?: return
+        viewModelScope.launch {
+            val fresh = (products.get(id) as? ApiResult.Success)?.data ?: return@launch
+            val old = _state.value.original ?: return@launch
+            if (fresh.stok == old.stok && fresh.hargaBeli == old.hargaBeli) return@launch
+            val loaded = ProductForm.from(fresh)
+            _state.update {
+                it.copy(original = fresh, form = it.form.copy(stock = loaded.stock, buyPrice = loaded.buyPrice))
+            }
+        }
     }
 
     private fun refreshOptions() {

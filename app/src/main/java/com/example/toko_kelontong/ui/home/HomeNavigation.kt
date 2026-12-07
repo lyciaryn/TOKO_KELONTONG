@@ -22,7 +22,7 @@ fun NavGraphBuilder.homeGraph(
                 viewModel = appViewModel { HomeViewModel { container.homeRepository.ownerHome() } },
                 onOpenTab = navController::navigateToTab,
                 onAddProduct = { navController.navigate(Routes.productForm()) },
-                onEditProduct = { navController.navigate(Routes.productForm(it)) },
+                onIsiStok = { navController.navigate(Routes.isiStok(it)) },
                 onOpenData = { navController.navigate(Routes.categories(it.key)) },
                 onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },
             )
