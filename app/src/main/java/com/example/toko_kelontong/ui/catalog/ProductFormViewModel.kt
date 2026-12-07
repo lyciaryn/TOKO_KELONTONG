@@ -9,6 +9,7 @@ import com.example.toko_kelontong.data.model.Satuan
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
+import com.example.toko_kelontong.data.repository.TokoRepository
 import com.example.toko_kelontong.ui.common.FormEvent
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.decimalOnly
@@ -48,6 +49,7 @@ data class ProductFormState(
 class ProductFormViewModel(
     private val products: ProductRepository,
     private val categories: CategoryRepository,
+    private val toko: TokoRepository,
     private val productId: Int?,
 ) : ViewModel() {
 
@@ -111,6 +113,9 @@ class ProductFormViewModel(
             val categoriesResult = async { categories.getAll() }
             val unitsResult = async { products.units() }
             val productResult = productId?.let { async { products.get(it) } }
+            // Produk baru: stok minimum diisi dari "Stok minimum bawaan" di Pengaturan.
+            // Kalau gagal dimuat, form tetap terbuka dengan angka bawaan aplikasi.
+            val aturanResult = if (productId == null) async { toko.aturan() } else null
 
             val categoryList = categoriesResult.await()
             val units = unitsResult.await()
@@ -126,11 +131,13 @@ class ProductFormViewModel(
                 units = (units as? ApiResult.Success)?.data.orEmpty(),
             )
             val loaded = (product as? ApiResult.Success)?.data
+            val stokMinimumBawaan = (aturanResult?.await() as? ApiResult.Success)?.data?.stokMinimumDefault
             _state.update { current ->
                 current.copy(
                     options = UiState.Success(options),
                     original = loaded ?: current.original,
-                    form = loaded?.let(ProductForm::from) ?: current.form.withDefaultUnit(options.units),
+                    form = loaded?.let(ProductForm::from)
+                        ?: current.form.withDefaultUnit(options.units).withMinStock(stokMinimumBawaan),
                     photo = loaded?.let { PhotoState(existingUrl = it.photoUrl()) } ?: current.photo,
                 )
             }

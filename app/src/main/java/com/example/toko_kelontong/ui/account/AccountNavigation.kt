@@ -13,6 +13,7 @@ import androidx.navigation.NavHostController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
 import com.example.toko_kelontong.ui.common.appViewModel
+import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.JenisToast
 import com.example.toko_kelontong.ui.components.LocalToast
@@ -90,6 +91,18 @@ fun NavGraphBuilder.accountGraph(
             onUbahNotifikasi = { kunci, nyala ->
                 viewModel.ubahPreferensi(kunci, nyala)
                 toast.tampilkan(if (nyala) "Alert diaktifkan" else "Alert dimatikan untuk akun Anda", JenisToast.Info)
+            },
+            onUbahAturan = { baru ->
+                val lama = state.aturan
+                viewModel.ubahAturan(baru)
+                toast.tampilkan(
+                    if (lama != null && baru.batasTransaksiBesar != lama.batasTransaksiBesar) {
+                        "Batas transaksi besar: ${PilihanAturan.labelBatas(baru.batasTransaksiBesar)}"
+                    } else {
+                        "Stok minimum bawaan produk baru: ${formatQuantity(baru.stokMinimumDefault)}"
+                    },
+                    JenisToast.Info,
+                )
             },
             onOpenProfilToko = { navController.navigate(Routes.PROFIL_TOKO) },
             onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },

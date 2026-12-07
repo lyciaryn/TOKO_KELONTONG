@@ -2,6 +2,7 @@ package com.example.toko_kelontong.ui.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.toko_kelontong.data.model.AturanToko
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.AuthRepository
 import com.example.toko_kelontong.data.repository.KasirRepository
@@ -26,6 +27,8 @@ data class PengaturanUiState(
     val ringkasanJam: String? = null,
     /** "Aktif: Tunai, QRIS · QRIS BRI" untuk baris "Metode pembayaran & QRIS" (khusus pemilik). */
     val ringkasanPembayaran: String? = null,
+    /** Stok minimum bawaan & batas transaksi besar (khusus pemilik). Null kalau belum dimuat. */
+    val aturan: AturanToko? = null,
     /** Pesan error sekali tampil (toast), mis. gagal menyimpan pilihan notifikasi. */
     val pesanError: String? = null,
 )
@@ -77,6 +80,10 @@ class PengaturanViewModel(
                 }
             }
             viewModelScope.launch {
+                val hasil = tokoRepository.aturan()
+                if (hasil is ApiResult.Success) _state.update { it.copy(aturan = hasil.data) }
+            }
+            viewModelScope.launch {
                 val hasil = tokoRepository.pembayaran()
                 val data = (hasil as? ApiResult.Success)?.data ?: return@launch
                 val aktif = listOfNotNull(
@@ -102,6 +109,21 @@ class PengaturanViewModel(
                     _state.update { it.copy(preferensi = data.preferensiNotifikasi) }
                 }
                 is ApiResult.Error -> _state.update { it.copy(preferensi = lama, pesanError = hasil.message) }
+            }
+        }
+    }
+
+    /**
+     * Chip stok minimum bawaan atau batas transaksi besar diketuk. Sama seperti saklar notifikasi:
+     * tampilan langsung berubah, lalu dikembalikan kalau server menolak.
+     */
+    fun ubahAturan(baru: AturanToko) {
+        val lama = _state.value.aturan ?: return
+        _state.update { it.copy(aturan = baru) }
+        viewModelScope.launch {
+            when (val hasil = tokoRepository.ubahAturan(baru)) {
+                is ApiResult.Success -> hasil.data?.let { data -> _state.update { it.copy(aturan = data) } }
+                is ApiResult.Error -> _state.update { it.copy(aturan = lama, pesanError = hasil.message) }
             }
         }
     }
