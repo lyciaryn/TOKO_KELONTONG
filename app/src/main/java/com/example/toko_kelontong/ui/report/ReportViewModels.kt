@@ -6,10 +6,12 @@ import com.example.toko_kelontong.data.model.ReportSummary
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.ReportRepository
 import com.example.toko_kelontong.ui.common.UiState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -53,8 +55,9 @@ class ReportViewModel(private val repository: ReportRepository) : ViewModel() {
             val (from, to) = period()
             _message.value = when (val result = repository.export(from, to, format)) {
                 is ApiResult.Error -> result.message
-                is ApiResult.Success -> runCatching { save(result.data ?: ByteArray(0)) }
-                    .fold({ "Laporan berhasil disimpan." }, { "Gagal menyimpan berkas." })
+                is ApiResult.Success -> runCatching {
+                    withContext(Dispatchers.IO) { save(result.data ?: ByteArray(0)) }
+                }.fold({ "Laporan berhasil disimpan." }, { "Gagal menyimpan berkas." })
             }
         }
     }
