@@ -10,14 +10,6 @@ data class StatusToko(
     val dipaksa: Boolean = false,
 )
 
-/** Satu notifikasi dari GET /api/notifikasi. Untuk sekarang hanya dipakai untuk menghitung yang belum dibaca. */
-data class Notifikasi(
-    @com.google.gson.annotations.SerializedName("id_notifikasi") val idNotifikasi: Int = 0,
-    val judul: String = "",
-    val pesan: String = "",
-    val dibaca: Boolean = false,
-)
-
 /** Profil toko dari GET /api/toko. Kasir juga boleh membacanya (nama toko tampil di beberapa layar). */
 data class ProfilToko(
     @com.google.gson.annotations.SerializedName("nama_toko") val namaToko: String = "",
