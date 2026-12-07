@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -37,7 +38,10 @@ import kotlinx.coroutines.delay
 
 enum class JenisToast { Sukses, Error, Info }
 
-data class PesanToast(val id: Long, val teks: String, val jenis: JenisToast)
+/** Tombol kecil di kanan toast, mis. "Urungkan" setelah produk dihapus dari keranjang. */
+data class AksiToast(val label: String, val onClick: () -> Unit)
+
+data class PesanToast(val id: Long, val teks: String, val jenis: JenisToast, val aksi: AksiToast? = null)
 
 /**
  * Pesan singkat yang muncul sebentar di atas layar (".toast" di prototype),
@@ -47,8 +51,8 @@ class ToastState {
     val daftar = mutableStateListOf<PesanToast>()
     private var urutan = 0L
 
-    fun tampilkan(teks: String, jenis: JenisToast = JenisToast.Sukses) {
-        daftar.add(PesanToast(urutan++, teks, jenis))
+    fun tampilkan(teks: String, jenis: JenisToast = JenisToast.Sukses, aksi: AksiToast? = null) {
+        daftar.add(PesanToast(urutan++, teks, jenis, aksi))
         while (daftar.size > 2) daftar.removeAt(0)
     }
 
@@ -84,7 +88,8 @@ private fun KartuToast(pesan: PesanToast, onTutup: () -> Unit) {
     val muncul = remember { MutableTransitionState(false).apply { targetState = true } }
 
     LaunchedEffect(pesan.id) {
-        delay(if (pesan.jenis == JenisToast.Error) 3800 else 2600)
+        // Toast dengan tombol diberi waktu lebih lama supaya sempat diketuk.
+        delay(if (pesan.jenis == JenisToast.Error) 3800 else if (pesan.aksi != null) 4200 else 2600)
         muncul.targetState = false
         delay(300)
         onTutup()
@@ -119,7 +124,17 @@ private fun KartuToast(pesan: PesanToast, onTutup: () -> Unit) {
                         Icon(ikon, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 }
-                Text(pesan.teks, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                Text(
+                    pesan.teks,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                    modifier = Modifier.weight(1f),
+                )
+                pesan.aksi?.let { aksi ->
+                    TextButton(onClick = {
+                        aksi.onClick()
+                        onTutup()
+                    }) { Text(aksi.label, color = colors.accent) }
+                }
             }
         }
     }

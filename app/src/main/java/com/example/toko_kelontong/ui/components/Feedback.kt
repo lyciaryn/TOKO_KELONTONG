@@ -41,6 +41,8 @@ fun EmptyState(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
+    /** Tombol opsional di bawah pesan, mis. "Tambah “durian”" di pencarian produk. */
+    action: @Composable () -> Unit = {},
 ) {
     MessageState(
         icon = icon,
@@ -49,6 +51,7 @@ fun EmptyState(
         title = title,
         message = message,
         modifier = modifier,
+        action = action,
     )
 }
 

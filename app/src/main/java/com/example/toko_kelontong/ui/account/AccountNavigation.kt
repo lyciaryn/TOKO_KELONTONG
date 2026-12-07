@@ -12,6 +12,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
+import com.example.toko_kelontong.data.model.Notifikasi
+import com.example.toko_kelontong.ui.catalog.DataTab
 import com.example.toko_kelontong.ui.common.appViewModel
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.components.EmptyState
@@ -23,10 +25,11 @@ import com.example.toko_kelontong.ui.kasir.KelolaKasirViewModel
 import com.example.toko_kelontong.ui.kasir.TambahKasirScreen
 import com.example.toko_kelontong.ui.kasir.TambahKasirViewModel
 import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.navigation.detailScreen
+import com.example.toko_kelontong.ui.navigation.navigateToTab
+import com.example.toko_kelontong.ui.navigation.tabScreen
 import com.example.toko_kelontong.ui.notifikasi.NotifikasiScreen
 import com.example.toko_kelontong.ui.notifikasi.NotifikasiViewModel
-import com.example.toko_kelontong.ui.navigation.detailScreen
-import com.example.toko_kelontong.ui.navigation.tabScreen
 import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.LembarEditProfil
 import com.example.toko_kelontong.ui.profil.LembarUbahPassword
@@ -164,21 +167,7 @@ fun NavGraphBuilder.accountGraph(
         NotifikasiScreen(
             viewModel = viewModel,
             onBack = { navController.popBackStack() },
-            // Buka layar yang berhubungan, seperti openNotif() di prototype. Pengaturan toko dan
-            // form produk khusus pemilik; untuk kasir notifikasinya cukup ditandai dibaca.
-            onBuka = { n ->
-                when {
-                    n.tipe == "pembayaran" && pemilik -> navController.navigate(Routes.METODE_PEMBAYARAN)
-                    n.tipe == "jam_operasional" && pemilik -> navController.navigate(Routes.JAM_OPERASIONAL)
-                    n.tipe == "tutup_kas" -> navController.navigate(Routes.TUTUP_KAS)
-                    n.idProduk != null && pemilik -> navController.navigate(Routes.productForm(n.idProduk))
-                    n.idTransaksi != null && pemilik -> navController.navigate(Routes.detailTransaksi(n.idTransaksi))
-                    n.tipe == "transaksi_besar" && pemilik -> navController.navigate(Routes.HISTORY) {
-                        popUpTo(Routes.HOME)
-                        launchSingleTop = true
-                    }
-                }
-            },
+            onBuka = { n -> navController.bukaNotifikasi(n, pemilik) },
         )
     }
 
@@ -238,3 +227,26 @@ private fun AksesDitolak(judul: String) {
 
 /** Kunci untuk menitipkan pesan antar-layar lewat savedStateHandle. */
 private const val PESAN_KASIR = "pesan_kasir"
+
+/**
+ * Buka layar yang berhubungan dengan notifikasi, seperti openNotif() di prototype. Dipakai layar
+ * Notifikasi dan pop-up notifikasi. Pengaturan toko dan form produk khusus pemilik; untuk kasir
+ * kebanyakan notifikasi cukup ditandai dibaca.
+ */
+internal fun NavHostController.bukaNotifikasi(n: Notifikasi, pemilik: Boolean) {
+    when {
+        n.tipe == "pembayaran" && pemilik -> navigate(Routes.METODE_PEMBAYARAN)
+        n.tipe == "pembayaran" -> navigateToTab(Routes.CASHIER)
+        (n.tipe == "keamanan" || n.tipe == "akun_kasir") && pemilik -> navigate(Routes.KELOLA_KASIR)
+        n.tipe == "impor" && pemilik -> navigate(Routes.categories(DataTab.Impor.key))
+        n.tipe == "perubahan_harga" && !pemilik -> navigateToTab(Routes.PRODUCTS)
+        n.tipe == "jam_operasional" && pemilik -> navigate(Routes.JAM_OPERASIONAL)
+        n.tipe == "tutup_kas" -> navigate(Routes.TUTUP_KAS)
+        n.idProduk != null && pemilik -> navigate(Routes.productForm(n.idProduk))
+        n.idTransaksi != null && pemilik -> navigate(Routes.detailTransaksi(n.idTransaksi))
+        n.tipe == "transaksi_besar" && pemilik -> navigate(Routes.HISTORY) {
+            popUpTo(Routes.HOME)
+            launchSingleTop = true
+        }
+    }
+}

@@ -15,14 +15,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.outlined.RemoveShoppingCart
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -57,10 +61,10 @@ import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Label, ikon, dan warna kotak ikon untuk satu tipe notifikasi (seperti daftar NT di prototype). */
-private data class GayaTipe(val label: String, val ikon: ImageVector, val latar: Color, val isi: Color)
+internal data class GayaTipe(val label: String, val ikon: ImageVector, val latar: Color, val isi: Color)
 
 @Composable
-private fun gayaTipe(tipe: String): GayaTipe {
+internal fun gayaTipe(tipe: String): GayaTipe {
     val c = LarisTheme.colors
     return when (tipe) {
         "stok_menipis" -> GayaTipe("Stok menipis", Icons.Outlined.Inventory2, c.accent, c.onLime)
@@ -70,6 +74,10 @@ private fun gayaTipe(tipe: String): GayaTipe {
         "tutup_kas" -> GayaTipe("Tutup kas", Icons.Outlined.AccountBalanceWallet, c.mist, c.onAccent)
         "jam_operasional" -> GayaTipe("Jam operasional", Icons.Outlined.Schedule, c.mist, c.onAccent)
         "pembayaran" -> GayaTipe("Pembayaran", Icons.Outlined.QrCode, c.mist, c.onAccent)
+        "keamanan" -> GayaTipe("Keamanan", Icons.Outlined.Lock, c.dangerSoft, c.danger)
+        "akun_kasir" -> GayaTipe("Akun kasir", Icons.Outlined.Group, c.sage, c.onSage)
+        "impor" -> GayaTipe("Impor data", Icons.Outlined.Description, c.mist, c.onAccent)
+        "perubahan_harga" -> GayaTipe("Perubahan harga", Icons.Outlined.Sell, c.accent, c.onLime)
         // Tipe baru dari server yang belum dikenal aplikasi tetap tampil dengan ikon umum.
         else -> GayaTipe("Notifikasi", Icons.Outlined.Notifications, c.track, c.ink)
     }

@@ -63,9 +63,15 @@ data class CashierUiState(
 sealed interface CashierEvent {
     data class Message(val text: String, val isError: Boolean = true) : CashierEvent
     data object Saved : CashierEvent
+
+    /** Produk baru saja dihapus dari keranjang; toast menawarkan "Urungkan". */
+    data class Removed(val item: CartItem) : CashierEvent
 }
 
 object CashierMath {
+    /** Timer "Menunggu pembeli scan": 75 detik -> "01:15". */
+    fun formatTimer(detik: Long): String = "%02d:%02d".format(detik / 60, detik % 60)
+
     /** Sama dengan aturan API: catatan maksimal 100 karakter. */
     const val MAKS_CATATAN = 100
 

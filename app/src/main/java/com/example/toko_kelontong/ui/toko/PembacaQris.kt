@@ -21,10 +21,35 @@ import kotlin.coroutines.resumeWithException
 import kotlin.math.max
 import kotlin.math.min
 
+/**
+ * [foto] = gambar asli yang sudah dibuka (null kalau gambarnya sendiri tidak bisa dibuka).
+ * Disimpan supaya pemilik bisa mengatur potongan secara manual.
+ */
 sealed interface HasilBacaGambar {
+    val foto: Bitmap?
+
     /** [gambar] = potongan kotak kode QR saja (PNG), siap diunggah dan ditampilkan di kasir. */
-    data class Terbaca(val gambar: PickedImage, val payload: String) : HasilBacaGambar
-    data class Gagal(val alasan: String) : HasilBacaGambar
+    data class Terbaca(val gambar: PickedImage, val payload: String, override val foto: Bitmap?, val manual: Boolean = false) : HasilBacaGambar
+    data class Gagal(val alasan: String, override val foto: Bitmap? = null, val manual: Boolean = false) : HasilBacaGambar
+}
+
+/** Kotak potong persegi dalam piksel gambar asli. */
+data class KotakPotong(val x: Float, val y: Float, val sisi: Float) {
+    companion object {
+        /** Kotak awal: 60% sisi terpendek, di tengah gambar (seperti prototype). */
+        fun tengah(lebar: Int, tinggi: Int): KotakPotong {
+            val sisi = min(lebar, tinggi) * 0.6f
+            return KotakPotong((lebar - sisi) / 2, (tinggi - sisi) / 2, sisi)
+        }
+    }
+
+    /** Geser sejauh [dx],[dy] tanpa keluar dari gambar. */
+    fun geser(dx: Float, dy: Float, lebar: Int, tinggi: Int) =
+        copy(x = (x + dx).coerceIn(0f, lebar - sisi), y = (y + dy).coerceIn(0f, tinggi - sisi))
+
+    /** Perbesar/perkecil dari sudut kanan bawah; minimal 40 px dan tidak melewati tepi gambar. */
+    fun ubahUkuran(delta: Float, lebar: Int, tinggi: Int) =
+        copy(sisi = (sisi + delta).coerceIn(min(40f, min(lebar - x, tinggi - y)), min(lebar - x, tinggi - y)))
 }
 
 /**
@@ -41,23 +66,51 @@ suspend fun bacaQrisDariGambar(context: Context, uri: Uri): HasilBacaGambar {
     val kode = try {
         cariKodeQr(foto)
     } catch (e: MlKitException) {
-        return HasilBacaGambar.Gagal(
-            if (e.errorCode == MlKitException.UNAVAILABLE) {
-                "Pembaca QR sedang disiapkan oleh Google Play. Tunggu sebentar lalu coba lagi."
-            } else {
-                "Gagal membaca gambar: ${e.message}"
-            },
-        )
-    } ?: return HasilBacaGambar.Gagal("Kode QR tidak ditemukan. Pakai foto yang lebih jelas dan tidak terpotong.")
+        return HasilBacaGambar.Gagal(pesanMlKit(e), foto)
+    } ?: return HasilBacaGambar.Gagal("Kode QR tidak terdeteksi otomatis. Gambar mungkin buram atau terpotong. Atur potongan secara manual.", foto)
 
     val payload = kode.rawValue
-        ?: return HasilBacaGambar.Gagal("Kode QR tidak terbaca. Coba foto yang lebih jelas.")
+        ?: return HasilBacaGambar.Gagal("Kode QR tidak terbaca. Coba foto yang lebih jelas atau atur potongan manual.", foto)
     val kotak = kode.boundingBox
-        ?: return HasilBacaGambar.Gagal("Posisi kode QR tidak terbaca. Coba foto yang lebih jelas.")
+        ?: return HasilBacaGambar.Gagal("Posisi kode QR tidak terbaca. Atur potongan secara manual.", foto)
 
     val png = withContext(Dispatchers.Default) { potongPersegi(foto, kotak.left, kotak.top, kotak.right, kotak.bottom) }
-    return HasilBacaGambar.Terbaca(PickedImage(png, "image/png", "qris.png"), payload)
+    return HasilBacaGambar.Terbaca(PickedImage(png, "image/png", "qris.png"), payload, foto)
 }
+
+/**
+ * "Atur potongan manual": potong [kotak] dari [foto] apa adanya, lalu baca lagi kode QR di potongan itu.
+ * Potongan kecil diperbesar dulu supaya modul QR-nya cukup besar untuk dibaca.
+ */
+suspend fun bacaQrisDariPotongan(foto: Bitmap, kotak: KotakPotong): HasilBacaGambar {
+    val sisi = kotak.sisi.toInt().coerceAtLeast(1)
+    val x = kotak.x.toInt().coerceIn(0, foto.width - sisi)
+    val y = kotak.y.toInt().coerceIn(0, foto.height - sisi)
+    val potongan = withContext(Dispatchers.Default) {
+        val p = Bitmap.createBitmap(foto, x, y, sisi, sisi)
+        if (sisi < 800) Bitmap.createScaledBitmap(p, 800, 800, true) else p
+    }
+    val kode = try {
+        cariKodeQr(potongan)
+    } catch (e: MlKitException) {
+        return HasilBacaGambar.Gagal(pesanMlKit(e), foto, manual = true)
+    }
+    val payload = kode?.rawValue
+        ?: return HasilBacaGambar.Gagal(
+            "Hasil potongan belum bisa dibaca sebagai QR. Coba perbesar kotak sampai seluruh kode masuk.",
+            foto,
+            manual = true,
+        )
+    val png = withContext(Dispatchers.Default) { keDalamPng(if (potongan.width > 800) Bitmap.createScaledBitmap(potongan, 800, 800, true) else potongan) }
+    return HasilBacaGambar.Terbaca(PickedImage(png, "image/png", "qris.png"), payload, foto, manual = true)
+}
+
+private fun pesanMlKit(e: MlKitException) =
+    if (e.errorCode == MlKitException.UNAVAILABLE) {
+        "Pembaca QR sedang disiapkan oleh Google Play. Tunggu sebentar lalu coba lagi."
+    } else {
+        "Gagal membaca gambar: ${e.message}"
+    }
 
 /** Kalau di gambar ada beberapa QR, utamakan yang isinya QR pembayaran (diawali 000201). */
 private suspend fun cariKodeQr(foto: Bitmap): Barcode? {
@@ -112,9 +165,11 @@ private fun potongPersegi(foto: Bitmap, kiri: Int, atas: Int, kanan: Int, bawah:
 
     var potongan = Bitmap.createBitmap(foto, x, y, ukuran, ukuran)
     if (ukuran > 800) potongan = Bitmap.createScaledBitmap(potongan, 800, 800, true)
+    return keDalamPng(potongan)
+}
 
-    return ByteArrayOutputStream().use { keluar ->
+private fun keDalamPng(potongan: Bitmap): ByteArray =
+    ByteArrayOutputStream().use { keluar ->
         potongan.compress(Bitmap.CompressFormat.PNG, 100, keluar)
         keluar.toByteArray()
     }
-}
