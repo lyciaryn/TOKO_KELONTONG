@@ -72,6 +72,7 @@ fun HistoryScreen(
     viewModel: HistoryViewModel,
     isPemilik: Boolean,
     onExport: () -> Unit,
+    onOpen: (idTransaksi: Int) -> Unit,
 ) {
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
@@ -100,6 +101,7 @@ fun HistoryScreen(
             filter = filter,
             summary = summary,
             showCashier = isPemilik,
+            onOpen = onOpen,
             modifier = Modifier
                 .weight(1f)
                 .padding(top = LarisDimens.itemSpacing),
@@ -114,6 +116,7 @@ private fun HistoryResults(
     filter: HistoryFilter,
     summary: HistorySummary?,
     showCashier: Boolean,
+    onOpen: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val refresh = items.loadState.refresh
@@ -126,7 +129,7 @@ private fun HistoryResults(
     ) {
         when {
             refresh is LoadState.Error -> ErrorState(refresh.error.message.orEmpty(), items::refresh)
-            !isEmpty -> HistoryList(items, summary, showCashier)
+            !isEmpty -> HistoryList(items, summary, showCashier, onOpen)
             refresh is LoadState.NotLoading && items.loadState.append.endOfPaginationReached ->
                 EmptyHistory(filter)
             else -> SkeletonList()
@@ -157,6 +160,7 @@ private fun HistoryList(
     items: LazyPagingItems<HistoryItem>,
     summary: HistorySummary?,
     showCashier: Boolean,
+    onOpen: (Int) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -178,7 +182,7 @@ private fun HistoryList(
         ) { index ->
             when (val item = items[index]) {
                 is HistoryItem.Header -> DayHeader(item.key)
-                is HistoryItem.Row -> TransactionRow(item.row, showCashier)
+                is HistoryItem.Row -> TransactionRow(item.row, showCashier, onClick = { onOpen(item.row.id) })
                 null -> Unit
             }
         }
@@ -230,7 +234,7 @@ private fun methodStyle(metode: String): MethodStyle = when (metode) {
 
 /** Satu baris transaksi. Dipakai juga oleh Beranda kasir ("Transaksi terakhir Anda"). */
 @Composable
-fun TransactionRow(row: HistoryRow, showCashier: Boolean) {
+fun TransactionRow(row: HistoryRow, showCashier: Boolean, onClick: () -> Unit) {
     val colors = LarisTheme.colors
     val method = methodStyle(row.metodeBayar)
     val (container, tint) = when (row.metodeBayar) {
@@ -244,7 +248,7 @@ fun TransactionRow(row: HistoryRow, showCashier: Boolean) {
         if (showCashier) append(" · ${row.kasir.nama.substringBefore(' ')}")
     }
 
-    ListCard {
+    ListCard(onClick = onClick) {
         MethodIcon(method.icon, container, tint)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(row.nomor, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -48,6 +48,7 @@ fun CashierHomeScreen(
     viewModel: HomeViewModel<CashierHome>,
     onOpenTab: (route: String) -> Unit,
     onOpenTutupKas: () -> Unit,
+    onOpenTransaksi: (id: Int) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -100,7 +101,7 @@ fun CashierHomeScreen(
                 Text("Belum ada transaksi.", style = MaterialTheme.typography.bodyMedium, color = LarisTheme.colors.ink2)
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                data.recent.forEach { TransactionRow(it, showCashier = false) }
+                data.recent.forEach { TransactionRow(it, showCashier = false, onClick = { onOpenTransaksi(it.id) }) }
             }
         }
     }

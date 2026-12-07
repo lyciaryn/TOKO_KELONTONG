@@ -14,6 +14,7 @@ object Routes {
     const val CASHIER_PAY = "cashier/bayar"
     const val CASHIER_SUCCESS = "cashier/sukses"
     const val HISTORY = "history"
+    const val DETAIL_TRANSAKSI = "history/{id}"
     const val ACCOUNT = "account"
     const val REPORTS = "reports"
     const val IMPORT = "import"
@@ -32,6 +33,8 @@ object Routes {
     fun productForm(id: Int? = null) = if (id == null) "products/form" else "products/form?id=$id"
 
     fun isiStok(id: Int) = "products/$id/isi-stok"
+
+    fun detailTransaksi(id: Int) = "history/$id"
 
     val Auth = setOf(LOGIN, REGISTER)
 }

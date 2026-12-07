@@ -159,6 +159,7 @@ fun NavGraphBuilder.accountGraph(
                     n.tipe == "jam_operasional" && pemilik -> navController.navigate(Routes.JAM_OPERASIONAL)
                     n.tipe == "tutup_kas" -> navController.navigate(Routes.TUTUP_KAS)
                     n.idProduk != null && pemilik -> navController.navigate(Routes.productForm(n.idProduk))
+                    n.idTransaksi != null && pemilik -> navController.navigate(Routes.detailTransaksi(n.idTransaksi))
                     n.tipe == "transaksi_besar" && pemilik -> navController.navigate(Routes.HISTORY) {
                         popUpTo(Routes.HOME)
                         launchSingleTop = true

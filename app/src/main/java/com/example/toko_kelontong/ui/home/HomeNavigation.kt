@@ -36,6 +36,7 @@ fun NavGraphBuilder.homeGraph(
                 viewModel = appViewModel { HomeViewModel { container.homeRepository.cashierHome() } },
                 onOpenTab = navController::navigateToTab,
                 onOpenTutupKas = { navController.navigate(Routes.TUTUP_KAS) },
+                onOpenTransaksi = { navController.navigate(Routes.detailTransaksi(it)) },
             )
         }
     }

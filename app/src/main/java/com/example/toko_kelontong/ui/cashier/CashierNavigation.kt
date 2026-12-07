@@ -11,7 +11,6 @@ import androidx.navigation.NavHostController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.navigation.detailScreen
-import com.example.toko_kelontong.ui.navigation.navigateToTab
 import com.example.toko_kelontong.ui.navigation.tabScreen
 
 /**
@@ -51,8 +50,7 @@ fun NavGraphBuilder.cashierGraph(container: AppContainer, navController: NavHost
                 viewModel.startNewTransaction()
                 navController.popBackStack(Routes.CASHIER, inclusive = false)
             },
-            // TODO FR-09: buka detail transaksi (GET /transaksi/{id}) setelah layar riwayat dibuat.
-            onViewReceipt = { navController.navigateToTab(Routes.HISTORY) },
+            onViewReceipt = { navController.navigate(Routes.detailTransaksi(it)) },
         )
     }
 }
