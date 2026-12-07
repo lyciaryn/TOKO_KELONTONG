@@ -1,9 +1,12 @@
 package com.example.toko_kelontong.ui.home
 
+import com.example.toko_kelontong.data.model.Beranda
+import com.example.toko_kelontong.ui.common.formatRupiah
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
@@ -53,22 +56,70 @@ object HomeMath {
     fun dateLine(date: Date = Date(), withYear: Boolean = true): String =
         SimpleDateFormat(if (withYear) "EEEE, d MMMM yyyy" else "EEEE, d MMMM", indonesia).format(date)
 
-    private fun parseDay(tanggal: String): Date? =
-        runCatching { SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(tanggal) }.getOrNull()
+    private fun parseIso(iso: String): Date? =
+        runCatching { SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(iso) }.getOrNull()
 
-    /** Label di bawah batang: 7 hari -> "Sen", "Sel"; 30 hari -> tanggal setiap 6 hari dan hari ini. */
-    fun barLabel(tanggal: String, index: Int, total: Int): String {
-        val date = parseDay(tanggal) ?: return ""
-        val isToday = index == total - 1
-        return when {
-            total <= 7 -> SimpleDateFormat("EEE", indonesia).format(date).take(3)
-            index % 6 == 0 || isToday -> Calendar.getInstance().apply { time = date }
-                .get(Calendar.DAY_OF_MONTH).toString()
-            else -> ""
-        }
+    private fun calendarOf(iso: String): Calendar? = parseIso(iso)?.let { Calendar.getInstance().apply { time = it } }
+
+    /**
+     * Label di bawah batang grafik.
+     * Per jam: "06", "09", ... setiap 3 jam. Per hari: nama hari ("Sen") kalau paling banyak 7 batang,
+     * kalau lebih, tanggal setiap beberapa hari (supaya muat sekitar 7 label) dan batang terakhir.
+     */
+    fun barLabel(per: String, mulai: String, index: Int, total: Int): String {
+        val cal = calendarOf(mulai) ?: return ""
+        if (per == "jam") return if (index % 3 == 0) "%02d".format(cal.get(Calendar.HOUR_OF_DAY)) else ""
+        if (total <= 7) return SimpleDateFormat("EEE", indonesia).format(cal.time).take(3)
+        val step = (total + 6) / 7
+        return if (index % step == 0 || index == total - 1) cal.get(Calendar.DAY_OF_MONTH).toString() else ""
     }
 
-    /** Keterangan di bawah judul grafik saat sebuah batang diketuk, mis. "Sabtu, 5 Des". */
-    fun barDay(tanggal: String): String =
-        parseDay(tanggal)?.let { SimpleDateFormat("EEEE, d MMM", indonesia).format(it) } ?: tanggal
+    /** Batang yang sedang berjalan (jam sekarang atau hari ini) digambar gelap. */
+    fun isCurrent(per: String, mulai: String, now: Calendar = Calendar.getInstance()): Boolean {
+        val cal = calendarOf(mulai) ?: return false
+        val sameDay = cal.get(Calendar.YEAR) == now.get(Calendar.YEAR) &&
+            cal.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR)
+        return sameDay && (per != "jam" || cal.get(Calendar.HOUR_OF_DAY) == now.get(Calendar.HOUR_OF_DAY))
+    }
+
+    /** Keterangan saat batang diketuk: "09.00–10.00" (per jam) atau "Senin, 7 Des" (per hari). */
+    fun barTitle(per: String, mulai: String): String {
+        val cal = calendarOf(mulai) ?: return mulai
+        if (per == "jam") {
+            val jam = cal.get(Calendar.HOUR_OF_DAY)
+            return "%02d.00–%02d.00".format(jam, (jam + 1) % 24)
+        }
+        return SimpleDateFormat("EEEE, d MMM", indonesia).format(cal.time)
+    }
+
+    /** Lebar tiap metode di bilah berwarna, 0..1. Semua nol = bilah kosong. */
+    fun shares(totals: List<Double>): List<Float> {
+        val sum = totals.sum()
+        return totals.map { if (sum > 0) (it / sum).toFloat() else 0f }
+    }
+
+    /** Sisa hari sampai kedaluwarsa ("yyyy-MM-dd"); negatif kalau sudah lewat. Null kalau tanggal tidak terbaca. */
+    fun daysUntil(expiry: String?, today: String): Int? {
+        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val exp = expiry?.take(10)?.let { runCatching { format.parse(it) }.getOrNull() } ?: return null
+        val now = runCatching { format.parse(today) }.getOrNull() ?: return null
+        return ((exp.time - now.time) / 86_400_000L).toInt()
+    }
+
+    /** Pil di kartu "Segera kedaluwarsa": "Lewat", "Hari ini", atau "5 hari". */
+    fun expiryPill(days: Int): String = when {
+        days < 0 -> "Lewat"
+        days == 0 -> "Hari ini"
+        else -> "$days hari"
+    }
+
+    /** Teks di bawah judul grafik sebelum batang diketuk. */
+    fun chartSummary(data: Beranda): String =
+        if (data.grafik.per == "jam") "${data.label} per jam · ketuk batang untuk detail"
+        else "${data.label} · rata-rata ${formatRupiah(data.rataRataHarian)}/hari · ketuk batang untuk detail"
+
+    /** "Tutup · buka lagi besok 06.00" -> "Buka lagi besok 06.00" untuk tombol kasir saat toko tutup. */
+    fun closedCtaSubtitle(keterangan: String): String =
+        keterangan.substringAfter("·", keterangan).trim().replaceFirstChar { it.uppercase() }
+            .ifBlank { "Belum ada jadwal buka" }
 }

@@ -40,11 +40,3 @@ enum class HistoryRange(val query: String, val label: String) {
     WEEK("7_hari", "7 hari"),
     MONTH("30_hari", "30 hari"),
 }
-
-/** Beranda kasir: ringkasan hari ini milik kasir, 4 transaksi terakhirnya, dan jumlah stok menipis. */
-data class CashierHome(
-    val today: HistorySummary = HistorySummary(),
-    val recent: List<HistoryRow> = emptyList(),
-    val lowStockCount: Int = 0,
-    val tutupKas: TutupKasHariIni? = null,
-)
