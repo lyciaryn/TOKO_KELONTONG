@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.BuildConfig
 import com.example.toko_kelontong.data.local.Session
 import com.example.toko_kelontong.data.local.ThemeMode
+import com.example.toko_kelontong.ui.catalog.DataTab
 import com.example.toko_kelontong.ui.components.InitialAvatar
 import com.example.toko_kelontong.ui.components.LarisSheet
 import com.example.toko_kelontong.ui.components.MenuGroup
@@ -79,7 +80,7 @@ private val NotifikasiKasir = listOf(
 
 /**
  * Layar Pengaturan sesuai prototype. Bagian Toko, Pembayaran, Stok & produk, Data, dan Pengguna
- * hanya untuk pemilik. Menu yang API-nya belum ada membuka layar "segera hadir".
+ * hanya untuk pemilik.
  * Edit profil, Ubah password, dan Tentang dibuka sebagai lembar bawah ([lembar]).
  */
 @Composable
@@ -97,7 +98,7 @@ fun PengaturanScreen(
     onOpenKelolaKasir: () -> Unit,
     onOpenKategori: () -> Unit,
     onOpenSatuan: () -> Unit,
-    onSegeraHadir: (judul: String) -> Unit,
+    onOpenData: (DataTab) -> Unit,
 ) {
     val pemilik = session.isPemilik
     ScreenLayout(
@@ -148,10 +149,10 @@ fun PengaturanScreen(
                 }
                 Bagian("Data", "Pindahkan data dari dan ke Excel.") {
                     MenuGroup {
-                        MenuRow(Icons.Outlined.Upload, "Impor data produk", "Dari file Excel atau CSV", { onSegeraHadir("Impor data produk") })
+                        MenuRow(Icons.Outlined.Upload, "Impor data produk", "Dari file Excel atau CSV", { onOpenData(DataTab.Impor) })
                         MenuRow(
                             Icons.Outlined.Download, "Ekspor laporan", "Excel atau CSV",
-                            { onSegeraHadir("Ekspor laporan") }, showDivider = true,
+                            { onOpenData(DataTab.Ekspor) }, showDivider = true,
                         )
                     }
                 }

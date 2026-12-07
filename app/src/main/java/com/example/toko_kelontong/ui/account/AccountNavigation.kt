@@ -1,7 +1,6 @@
 package com.example.toko_kelontong.ui.account
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,8 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
 import com.example.toko_kelontong.ui.common.appViewModel
@@ -25,6 +22,8 @@ import com.example.toko_kelontong.ui.kasir.KelolaKasirViewModel
 import com.example.toko_kelontong.ui.kasir.TambahKasirScreen
 import com.example.toko_kelontong.ui.kasir.TambahKasirViewModel
 import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.notifikasi.NotifikasiScreen
+import com.example.toko_kelontong.ui.notifikasi.NotifikasiViewModel
 import com.example.toko_kelontong.ui.navigation.detailScreen
 import com.example.toko_kelontong.ui.navigation.tabScreen
 import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
@@ -54,7 +53,7 @@ fun NavGraphBuilder.accountGraph(
             session = session(),
             state = state,
             onOpenPengaturan = { navController.navigate(Routes.PENGATURAN) },
-            onOpenNotifikasi = { navController.navigate(Routes.segeraHadir("Notifikasi")) },
+            onOpenNotifikasi = { navController.navigate(Routes.NOTIFIKASI) },
             onOpenProfilToko = { navController.navigate(Routes.PROFIL_TOKO) },
             onLogout = { scope.launch { container.authRepository.logout() } },
         )
@@ -98,7 +97,7 @@ fun NavGraphBuilder.accountGraph(
             onOpenKelolaKasir = { navController.navigate(Routes.KELOLA_KASIR) },
             onOpenKategori = { navController.navigate(Routes.categories()) },
             onOpenSatuan = { navController.navigate(Routes.UNITS) },
-            onSegeraHadir = { judul -> navController.navigate(Routes.segeraHadir(judul)) },
+            onOpenData = { tab -> navController.navigate(Routes.categories(tab.key)) },
         )
 
         val tutup = { lembar = null }
@@ -146,19 +145,26 @@ fun NavGraphBuilder.accountGraph(
         }
     }
 
-    // Layar sementara untuk menu yang API-nya belum ada (notifikasi).
-    detailScreen(
-        route = Routes.SEGERA_HADIR,
-        arguments = listOf(navArgument("judul") { type = NavType.StringType }),
-    ) { entry ->
-        val judul = entry.arguments?.getString("judul").orEmpty()
-        ScreenLayout(title = judul, onBack = { navController.popBackStack() }) {
-            EmptyState(
-                icon = Icons.Outlined.HourglassEmpty,
-                title = "Segera hadir",
-                message = "Fitur $judul sedang disiapkan.",
-            )
-        }
+    detailScreen(Routes.NOTIFIKASI) {
+        val pemilik = session().isPemilik
+        val viewModel = appViewModel { NotifikasiViewModel(container.notifikasiRepository) }
+        NotifikasiScreen(
+            viewModel = viewModel,
+            onBack = { navController.popBackStack() },
+            // Buka layar yang berhubungan, seperti openNotif() di prototype. Pengaturan toko dan
+            // form produk khusus pemilik; untuk kasir notifikasinya cukup ditandai dibaca.
+            onBuka = { n ->
+                when {
+                    n.tipe == "pembayaran" && pemilik -> navController.navigate(Routes.METODE_PEMBAYARAN)
+                    n.tipe == "jam_operasional" && pemilik -> navController.navigate(Routes.JAM_OPERASIONAL)
+                    n.idProduk != null && pemilik -> navController.navigate(Routes.productForm(n.idProduk))
+                    n.tipe == "transaksi_besar" && pemilik -> navController.navigate(Routes.HISTORY) {
+                        popUpTo(Routes.HOME)
+                        launchSingleTop = true
+                    }
+                }
+            },
+        )
     }
 
     detailScreen(Routes.KELOLA_KASIR) { entry ->

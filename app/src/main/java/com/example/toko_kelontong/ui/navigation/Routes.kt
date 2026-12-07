@@ -23,13 +23,11 @@ object Routes {
     const val PROFIL_TOKO = "pengaturan/profil-toko"
     const val JAM_OPERASIONAL = "pengaturan/jam-operasional"
     const val METODE_PEMBAYARAN = "pengaturan/metode-pembayaran"
-    const val SEGERA_HADIR = "segera-hadir/{judul}"
+    const val NOTIFIKASI = "notifikasi"
 
     fun categories(tab: String? = null) = if (tab == null) "categories" else "categories?tab=$tab"
 
     fun productForm(id: Int? = null) = if (id == null) "products/form" else "products/form?id=$id"
-
-    fun segeraHadir(judul: String) = "segera-hadir/" + android.net.Uri.encode(judul)
 
     val Auth = setOf(LOGIN, REGISTER)
 }

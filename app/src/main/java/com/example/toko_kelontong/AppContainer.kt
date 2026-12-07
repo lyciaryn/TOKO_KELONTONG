@@ -8,6 +8,7 @@ import com.example.toko_kelontong.data.api.AuthInterceptor
 import com.example.toko_kelontong.data.api.CashierApi
 import com.example.toko_kelontong.data.api.CatalogApi
 import com.example.toko_kelontong.data.api.KasirApi
+import com.example.toko_kelontong.data.api.NotifikasiApi
 import com.example.toko_kelontong.data.api.RingkasanAkunApi
 import com.example.toko_kelontong.data.api.TokoApi
 import com.example.toko_kelontong.data.local.SessionManager
@@ -18,6 +19,7 @@ import com.example.toko_kelontong.data.repository.CatalogChanges
 import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.HomeRepository
 import com.example.toko_kelontong.data.repository.KasirRepository
+import com.example.toko_kelontong.data.repository.NotifikasiRepository
 import com.example.toko_kelontong.data.repository.RingkasanAkunRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
 import com.example.toko_kelontong.data.repository.UnitRepository
@@ -63,6 +65,7 @@ class AppContainer(context: Context) {
     private val ringkasanAkunApi: RingkasanAkunApi = retrofit.create(RingkasanAkunApi::class.java)
     private val cashierApi: CashierApi = retrofit.create(CashierApi::class.java)
     private val tokoApi: TokoApi = retrofit.create(TokoApi::class.java)
+    private val notifikasiApi: NotifikasiApi = retrofit.create(NotifikasiApi::class.java)
 
     val authRepository = AuthRepository(authApi, sessionManager)
     val catalogChanges = CatalogChanges()
@@ -73,7 +76,8 @@ class AppContainer(context: Context) {
     val reportRepository = ReportRepository(reportApi, catalogChanges)
     val homeRepository = HomeRepository(reportApi, transactionApi, tokoApi)
     val kasirRepository = KasirRepository(kasirApi)
-    val ringkasanAkunRepository = RingkasanAkunRepository(ringkasanAkunApi)
+    val notifikasiRepository = NotifikasiRepository(notifikasiApi)
+    val ringkasanAkunRepository = RingkasanAkunRepository(ringkasanAkunApi, notifikasiRepository)
     val cashierRepository = CashierRepository(cashierApi, transactionApi)
     val tokoRepository = TokoRepository(tokoApi)
 }
