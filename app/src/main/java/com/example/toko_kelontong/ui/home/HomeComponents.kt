@@ -57,8 +57,7 @@ import java.util.Calendar
 
 /* Potongan tampilan yang dipakai Beranda pemilik dan kasir. Nama kelas CSS di prototype ditulis di KDoc. */
 
-/** Warna kartu gelap ".hero-card": sengaja tetap gelap di tema terang maupun gelap. */
-private val HeroInk = Color(0xFF212121)
+/** Teks di atas kartu gelap ".hero-card" (latarnya LarisTheme.colors.hero). */
 internal val HeroPaper = Color(0xFFF6F5FA)
 
 /** ".eyebrow": huruf kapital kecil berjarak, mis. "SELAMAT PAGI,". */
@@ -169,7 +168,7 @@ fun HeroCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(HeroInk)
+            .background(LarisTheme.colors.hero)
             .drawBehind {
                 // Lingkaran-lingkaran tipis di pojok kanan atas, lalu titik lime dengan cincin samar.
                 val center = Offset(size.width - 40.dp.toPx(), 30.dp.toPx())

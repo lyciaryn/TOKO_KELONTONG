@@ -145,13 +145,13 @@ fun SwitchRow(
     }
 }
 
-/** Saklar 44x26 seperti prototype: abu-abu saat mati, gelap dengan bulatan lime saat menyala. */
+/** Saklar 44x26 seperti prototype: abu-abu saat mati, gelap dengan bulatan lime saat menyala (di mode gelap: latar terang, bulatan gelap). */
 @Composable
 internal fun Saklar(checked: Boolean) {
     val colors = LarisTheme.colors
     val geser by animateDpAsState(if (checked) 18.dp else 0.dp, label = "geser")
     val latar by animateColorAsState(if (checked) colors.ink else colors.track, label = "latar")
-    val bulatan by animateColorAsState(if (checked) colors.accent else colors.card, label = "bulatan")
+    val bulatan by animateColorAsState(if (checked) colors.knobOn else colors.knobOff, label = "bulatan")
     Box(
         Modifier
             .width(44.dp)
