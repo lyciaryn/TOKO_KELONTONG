@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.history
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Canvas
@@ -19,7 +20,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -35,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.toko_kelontong.data.model.Transaction
 import com.example.toko_kelontong.data.model.TransactionItem
@@ -43,6 +48,8 @@ import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.ErrorState
+import com.example.toko_kelontong.ui.components.JenisToast
+import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonBlock
@@ -51,12 +58,19 @@ import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Layar "Detail transaksi": struk lengkap + tombol bagikan di pojok kanan atas. */
 @Composable
 fun DetailTransaksiScreen(viewModel: DetailTransaksiViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val toast = LocalToast.current
+    // Mencegah ketukan ganda selama PDF dibuat.
+    var menyiapkan by remember { mutableStateOf(false) }
     val trx = (state as? UiState.Success)?.data
 
     ScreenLayout(
@@ -65,7 +79,18 @@ fun DetailTransaksiScreen(viewModel: DetailTransaksiViewModel, onBack: () -> Uni
         isSubtitleLoading = state is UiState.Loading,
         onBack = onBack,
         actions = {
-            if (trx != null) SquareIconButton(LarisIcons.Share, "Bagikan struk", { bagikanStruk(context, trx) })
+            if (trx != null) {
+                SquareIconButton(LarisIcons.Share, "Bagikan struk", {
+                    if (!menyiapkan) {
+                        menyiapkan = true
+                        scope.launch {
+                            runCatching { bagikanStruk(context, trx) }
+                                .onFailure { toast.tampilkan("PDF struk gagal dibuat. Coba lagi.", JenisToast.Error) }
+                            menyiapkan = false
+                        }
+                    }
+                })
+            }
         },
     ) {
         when (val s = state) {
@@ -86,12 +111,19 @@ fun DetailTransaksiScreen(viewModel: DetailTransaksiViewModel, onBack: () -> Uni
     }
 }
 
-/** Membuka lembar bagikan Android (WhatsApp, SMS, salin, dst.) berisi teks struk. */
-private fun bagikanStruk(context: Context, trx: Transaction) {
+/**
+ * Buat PDF struk (di thread latar), lalu buka lembar bagikan Android (WhatsApp, email, Drive, dst.).
+ * Berkasnya dibagikan lewat FileProvider, jadi aplikasi tujuan hanya mendapat izin baca sementara.
+ */
+private suspend fun bagikanStruk(context: Context, trx: Transaction) {
+    val berkas = withContext(Dispatchers.IO) { StrukPdf.buat(context, trx) }
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", berkas)
     val kirim = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
+        type = "application/pdf"
+        putExtra(Intent.EXTRA_STREAM, uri)
         putExtra(Intent.EXTRA_SUBJECT, "Struk ${trx.nomor}")
-        putExtra(Intent.EXTRA_TEXT, Struk.teks(trx))
+        clipData = ClipData.newRawUri(berkas.name, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     context.startActivity(Intent.createChooser(kirim, "Bagikan struk"))
 }

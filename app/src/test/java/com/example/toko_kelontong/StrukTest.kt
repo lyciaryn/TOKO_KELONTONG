@@ -87,4 +87,10 @@ class StrukTest {
         assertEquals(listOf(3, 2, 1, 2), pola.take(4)) // digit 2
         assertEquals(listOf(2, 1, 2, 1), pola.drop(8).take(4)) // digit 1
     }
+
+    @Test
+    fun nama_berkas_pdf() {
+        assertEquals("Struk-TRX-261207-003.pdf", Struk.namaBerkasPdf("TRX-261207-003"))
+        assertEquals("Struk-TRX-1-2.pdf", Struk.namaBerkasPdf("TRX/1 2"))
+    }
 }

@@ -46,6 +46,10 @@ object Struk {
         append("Terima kasih sudah berbelanja")
     }
 
+    /** Nama berkas PDF yang dibagikan, mis. "Struk-TRX-261207-003.pdf". Karakter aneh diganti "-". */
+    fun namaBerkasPdf(nomor: String): String =
+        "Struk-" + nomor.replace(Regex("[^A-Za-z0-9-]"), "-").ifBlank { "transaksi" } + ".pdf"
+
     /**
      * Lebar batang/celah barcode hiasan struk dari digit nomor transaksi (13 digit, ditambah 0).
      * Sama dengan barcodeSVG() di prototype; indeks genap = batang hitam.
