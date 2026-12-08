@@ -8,12 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +40,7 @@ import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.StatusPill
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 /**
@@ -76,7 +72,7 @@ fun AccountScreen(
             )
             MenuGroup {
                 MenuRow(
-                    icon = Icons.Outlined.Settings,
+                    icon = LarisIcons.Gear,
                     title = "Pengaturan",
                     subtitle = if (session.isPemilik) {
                         "Akun, toko, pembayaran, stok, kasir, notifikasi, tampilan"
@@ -86,7 +82,7 @@ fun AccountScreen(
                     onClick = onOpenPengaturan,
                 )
                 MenuRow(
-                    icon = Icons.Outlined.Notifications,
+                    icon = LarisIcons.Bell,
                     title = "Notifikasi",
                     subtitle = when (val n = state.belumDibaca) {
                         null -> "Pemberitahuan stok dan transaksi"
@@ -116,7 +112,7 @@ fun AccountScreen(
 @Composable
 private fun LembarKeluar(onBatal: () -> Unit, onKeluar: () -> Unit) {
     LarisSheet(onDismiss = onBatal) {
-        SheetIcon(Icons.AutoMirrored.Outlined.Logout)
+        SheetIcon(LarisIcons.Logout)
         SheetHeading("Keluar dari akun?", "Token sesi di perangkat ini akan dihapus.")
         SheetActions {
             GhostButton("Batal", onBatal, Modifier.weight(1f))
@@ -169,7 +165,7 @@ private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Bool
                             modifier = Modifier.matchParentSize(),
                         )
                     } else {
-                        Icon(Icons.Outlined.Storefront, contentDescription = null)
+                        Icon(LarisIcons.Store, contentDescription = null)
                     }
                 }
             }
@@ -185,7 +181,7 @@ private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Bool
                 }
                 Text(keterangan ?: "Memuat status toko...", style = MaterialTheme.typography.bodySmall)
             }
-            if (bisaDibuka) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
+            if (bisaDibuka) Icon(LarisIcons.ChevR, contentDescription = null)
         }
     }
 }
@@ -195,7 +191,7 @@ private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Bool
 internal fun LoncengNotifikasi(jumlah: Int, onClick: () -> Unit) {
     val colors = LarisTheme.colors
     Box {
-        SquareIconButton(Icons.Outlined.Notifications, "Notifikasi", onClick)
+        SquareIconButton(LarisIcons.Bell, "Notifikasi", onClick)
         if (jumlah > 0) {
             Surface(
                 modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp).size(22.dp),
@@ -213,4 +209,4 @@ internal fun LoncengNotifikasi(jumlah: Int, onClick: () -> Unit) {
 
 @Composable
 private fun TombolKeluar(onClick: () -> Unit) =
-    DangerButton("Keluar", onClick, leadingIcon = Icons.AutoMirrored.Outlined.Logout)
+    DangerButton("Keluar", onClick, leadingIcon = LarisIcons.Logout)

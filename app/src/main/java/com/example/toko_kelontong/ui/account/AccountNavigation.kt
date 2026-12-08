@@ -1,6 +1,5 @@
 package com.example.toko_kelontong.ui.account
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +33,7 @@ import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.LembarEditProfil
 import com.example.toko_kelontong.ui.profil.LembarUbahPassword
 import com.example.toko_kelontong.ui.profil.ProfilViewModel
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.toko.JamOperasionalScreen
 import com.example.toko_kelontong.ui.toko.JamOperasionalViewModel
 import com.example.toko_kelontong.ui.toko.MetodePembayaranScreen
@@ -66,7 +66,10 @@ fun NavGraphBuilder.accountGraph(
     detailScreen(Routes.PENGATURAN) {
         val pemilik = session().isPemilik
         val viewModel = appViewModel {
-            PengaturanViewModel(container.authRepository, container.kasirRepository, container.tokoRepository, pemilik)
+            PengaturanViewModel(
+                container.authRepository, container.kasirRepository, container.tokoRepository, pemilik,
+                container.productRepository, container.categoryRepository,
+            )
         }
         val profilViewModel = appViewModel { ProfilViewModel(container.authRepository) }
         val passwordViewModel = appViewModel { GantiPasswordViewModel(container.authRepository) }
@@ -168,6 +171,7 @@ fun NavGraphBuilder.accountGraph(
             viewModel = viewModel,
             onBack = { navController.popBackStack() },
             onBuka = { n -> navController.bukaNotifikasi(n, pemilik) },
+            onPengaturan = { navController.navigate(Routes.PENGATURAN) },
         )
     }
 
@@ -218,7 +222,7 @@ fun NavGraphBuilder.accountGraph(
 private fun AksesDitolak(judul: String) {
     ScreenLayout(title = judul) {
         EmptyState(
-            icon = Icons.Outlined.Lock,
+            icon = LarisIcons.Lock,
             title = "Akses ditolak",
             message = "Halaman ini hanya untuk pemilik toko.",
         )

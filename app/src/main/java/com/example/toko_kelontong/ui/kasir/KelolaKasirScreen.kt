@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,6 +35,7 @@ import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -62,7 +60,7 @@ fun KelolaKasirScreen(
         title = "Kelola kasir",
         subtitle = daftar?.let { "${it.size} akun · ${it.count { k -> k.isAktif }} aktif" },
         onBack = onBack,
-        actions = { SquareIconButton(Icons.Outlined.Add, "Tambah kasir", onTambah, primary = true) },
+        actions = { SquareIconButton(LarisIcons.Plus, "Tambah kasir", onTambah, primary = true) },
     ) {
         Column(
             Modifier.padding(horizontal = LarisDimens.screenPadding),
@@ -74,7 +72,7 @@ fun KelolaKasirScreen(
         when (val isi = state.daftar) {
             UiState.Loading -> SkeletonList()
             UiState.Empty -> EmptyState(
-                icon = Icons.Outlined.PersonSearch,
+                icon = LarisIcons.Search,
                 title = if (state.cari.isBlank()) "Belum ada kasir" else "Kasir tidak ditemukan",
                 message = if (state.cari.isBlank()) {
                     "Tambahkan akun untuk penjaga toko Anda."
@@ -95,7 +93,7 @@ fun KelolaKasirScreen(
                     PrimaryButton(
                         text = "Tambah akun kasir",
                         onClick = onTambah,
-                        leadingIcon = Icons.Outlined.Add,
+                        leadingIcon = LarisIcons.Plus,
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }

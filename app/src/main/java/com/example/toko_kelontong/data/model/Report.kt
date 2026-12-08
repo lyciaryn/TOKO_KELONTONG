@@ -48,6 +48,9 @@ data class ImportResult(
 data class ImportedProduct(
     @SerializedName("nama_produk") val nama: String = "",
     @SerializedName("harga_jual") val hargaJual: Double = 0.0,
+    @SerializedName("harga_beli") val hargaBeli: Double = 0.0,
+    /** true kalau harga beli dihitung dari harga_beli_kemasan ÷ isi_kemasan. */
+    @SerializedName("dari_kemasan") val dariKemasan: Boolean = false,
 )
 
 data class ImportRowError(

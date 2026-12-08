@@ -107,10 +107,14 @@ object HomeMath {
     }
 
     /** Pil di kartu "Segera kedaluwarsa": "Lewat", "Hari ini", atau "5 hari". */
-    fun expiryPill(days: Int): String = when {
-        days < 0 -> "Lewat"
-        days == 0 -> "Hari ini"
-        else -> "$days hari"
+    fun expiryPill(days: Int): String = if (days <= 0) "Hari ini" else "$days hari"
+
+    /** "13 Desember" (tanpa tahun), seperti kartu "Segera kedaluwarsa" di prototype. */
+    fun expiryDate(expiry: String?): String {
+        val tanggal = expiry?.take(10) ?: return ""
+        return runCatching {
+            SimpleDateFormat("d MMMM", indonesia).format(SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(tanggal)!!)
+        }.getOrDefault(tanggal)
     }
 
     /** Teks di bawah judul grafik sebelum batang diketuk. */

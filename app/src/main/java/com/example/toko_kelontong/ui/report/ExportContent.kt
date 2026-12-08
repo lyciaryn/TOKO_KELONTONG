@@ -11,11 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -52,6 +48,7 @@ import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import java.util.Locale
 
@@ -103,7 +100,7 @@ fun ExportContent(viewModel: ExportViewModel) {
                     }
                 },
                 enabled = !state.exporting && (summary?.jumlahTransaksi ?: 0) > 0,
-                leadingIcon = Icons.Outlined.FileDownload,
+                leadingIcon = LarisIcons.Download,
             )
         }
     }
@@ -255,16 +252,16 @@ private fun ExportedSheet(report: ExportedReport, onCopy: () -> Unit, onDismiss:
     val colors = LarisTheme.colors
     val size = String.format(Locale.US, "%.1f", report.sizeBytes / 1024.0).replace('.', ',')
     LarisSheet(onDismiss = onDismiss) {
-        SheetIcon(Icons.Outlined.Check, SheetIconTone.Sage)
+        SheetIcon(LarisIcons.Check, SheetIconTone.Sage)
         SheetHeading("Laporan siap", "File disimpan di ${report.location}.")
         FileChip(
-            icon = Icons.Outlined.Description,
+            icon = LarisIcons.File,
             title = report.name,
             subtitle = "$size KB · ${report.transactions} transaksi",
             iconColor = if (report.format == ExportFormat.Excel) colors.sage else colors.mist,
         )
         SheetActions {
-            GhostButton("Salin CSV", onCopy, Modifier.weight(1f), leadingIcon = Icons.Outlined.ContentCopy)
+            GhostButton("Salin CSV", onCopy, Modifier.weight(1f), leadingIcon = LarisIcons.Copy)
             PrimaryButton("Selesai", onDismiss, Modifier.weight(1f))
         }
     }

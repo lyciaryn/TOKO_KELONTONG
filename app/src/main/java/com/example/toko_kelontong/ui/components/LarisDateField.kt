@@ -1,7 +1,5 @@
 package com.example.toko_kelontong.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,6 +15,7 @@ import androidx.compose.ui.Modifier
 import com.example.toko_kelontong.ui.common.isoToDisplay
 import com.example.toko_kelontong.ui.common.isoToMillis
 import com.example.toko_kelontong.ui.common.millisToIso
+import com.example.toko_kelontong.ui.theme.LarisIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,7 +34,7 @@ fun LarisDateField(
         PickerBox(
             text = isoDate.takeIf { it.isNotBlank() }?.let(::isoToDisplay),
             placeholder = placeholder,
-            trailingIcon = Icons.Outlined.CalendarMonth,
+            trailingIcon = LarisIcons.Calendar,
             onClick = { open = true },
             hasError = error != null,
         )

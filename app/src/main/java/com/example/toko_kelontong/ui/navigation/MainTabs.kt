@@ -1,20 +1,16 @@
 package com.example.toko_kelontong.ui.navigation
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.navigation.NavHostController
-import com.example.toko_kelontong.ui.components.BarcodeScannerIcon
 import com.example.toko_kelontong.ui.components.BottomBarItem
+import com.example.toko_kelontong.ui.theme.LarisIcons
 
 val MainTabs = listOf(
-    BottomBarItem(Routes.HOME, "Beranda", Icons.Outlined.Home),
-    BottomBarItem(Routes.PRODUCTS, "Produk", Icons.Outlined.Inventory2),
-    BottomBarItem(Routes.CASHIER, "Kasir", BarcodeScannerIcon, isPrimary = true),
-    BottomBarItem(Routes.HISTORY, "Riwayat", Icons.AutoMirrored.Outlined.ReceiptLong),
-    BottomBarItem(Routes.ACCOUNT, "Akun", Icons.Outlined.Person),
+    BottomBarItem(Routes.HOME, "Beranda", LarisIcons.Home),
+    BottomBarItem(Routes.PRODUCTS, "Produk", LarisIcons.Box),
+    BottomBarItem(Routes.CASHIER, "Kasir", LarisIcons.Scan, isPrimary = true),
+    BottomBarItem(Routes.HISTORY, "Riwayat", LarisIcons.Receipt),
+    BottomBarItem(Routes.ACCOUNT, "Akun", LarisIcons.User),
 )
 
 fun NavHostController.navigateToTab(route: String) {

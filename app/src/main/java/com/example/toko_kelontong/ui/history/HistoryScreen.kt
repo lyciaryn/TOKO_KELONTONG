@@ -10,16 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.QrCode
-import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.outlined.Today
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,8 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -59,13 +52,12 @@ import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.softShadow
 
-private val rangeOptions = listOf(
-    SegmentOption(HistoryRange.TODAY, HistoryRange.TODAY.label, Icons.Outlined.Today),
-    SegmentOption(HistoryRange.WEEK, HistoryRange.WEEK.label, Icons.Outlined.DateRange),
-    SegmentOption(HistoryRange.MONTH, HistoryRange.MONTH.label, Icons.Outlined.CalendarMonth),
-)
+// Segmen tanpa ikon, sama dengan prototype.
+private val rangeOptions = HistoryRange.entries.map { SegmentOption(it, it.label) }
 
 @Composable
 fun HistoryScreen(
@@ -82,7 +74,7 @@ fun HistoryScreen(
         title = "Riwayat",
         subtitle = if (isPemilik) "Semua transaksi toko" else "Hanya transaksi yang Anda catat",
         actions = {
-            if (isPemilik) SquareIconButton(Icons.Outlined.FileDownload, "Ekspor laporan", onExport)
+            if (isPemilik) SquareIconButton(LarisIcons.Download, "Ekspor laporan", onExport)
         },
     ) {
         Column(
@@ -142,13 +134,13 @@ private fun EmptyHistory(filter: HistoryFilter) {
     val search = filter.search.trim()
     if (search.isNotEmpty()) {
         EmptyState(
-            icon = Icons.Outlined.SearchOff,
+            icon = LarisIcons.Search,
             title = "Nomor tidak ditemukan",
             message = "Tidak ada transaksi dengan nomor “$search” di periode ini.",
         )
     } else {
         EmptyState(
-            icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+            icon = LarisIcons.Receipt,
             title = "Belum ada transaksi",
             message = "Transaksi yang disimpan dari layar kasir akan muncul di sini.",
         )
@@ -181,7 +173,7 @@ private fun HistoryList(
             contentType = items.itemContentType { it::class.simpleName },
         ) { index ->
             when (val item = items[index]) {
-                is HistoryItem.Header -> DayHeader(item.key)
+                is HistoryItem.Header -> DayHeader(item.key, summary?.perHari?.get(item.key))
                 is HistoryItem.Row -> TransactionRow(item.row, showCashier, onClick = { onOpen(item.row.id) })
                 null -> Unit
             }
@@ -192,44 +184,57 @@ private fun HistoryList(
     }
 }
 
+/** ".sumstrip": dua kartu (1 : 1,4); "Total penjualan" berlatar hijau sage. */
 @Composable
 private fun SummaryStrip(summary: HistorySummary) {
     val colors = LarisTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(colors.card, MaterialTheme.shapes.large)
-            .padding(16.dp),
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SummaryCell("Transaksi", summary.jumlahTransaksi.toString(), colors.card, colors.ink2, colors.ink, Modifier.weight(1f))
+        SummaryCell(
+            "Total penjualan", formatRupiah(summary.totalPenjualan), colors.sage, colors.onSage, colors.onAccent,
+            Modifier.weight(1.4f),
+        )
+    }
+}
+
+@Composable
+private fun SummaryCell(label: String, value: String, latar: Color, warnaLabel: Color, warnaNilai: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .softShadow(RoundedCornerShape(18.dp))
+            .background(latar, RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        SummaryCell("Transaksi", summary.jumlahTransaksi.toString(), Modifier.weight(1f))
-        SummaryCell("Total penjualan", formatRupiah(summary.totalPenjualan), Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = warnaLabel)
+        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp, fontWeight = FontWeight.ExtraBold), color = warnaNilai)
     }
 }
 
+/** ".group-h": "Hari ini" di kiri, total hari itu di kanan. */
 @Composable
-private fun SummaryCell(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = LarisTheme.colors.ink3)
-        Text(value, style = MaterialTheme.typography.titleLarge)
+private fun DayHeader(key: String, total: Double?) {
+    val colors = LarisTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 2.dp, end = 2.dp, top = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        Text(dayLabel(key), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink2)
+        if (total != null) {
+            Text(formatRupiah(total), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = colors.ink3)
+        }
     }
-}
-
-@Composable
-private fun DayHeader(key: String) {
-    Text(
-        dayLabel(key),
-        style = MaterialTheme.typography.titleSmall,
-        color = LarisTheme.colors.ink2,
-        modifier = Modifier.padding(start = 2.dp, top = 8.dp),
-    )
 }
 
 private data class MethodStyle(val label: String, val icon: ImageVector)
 
 private fun methodStyle(metode: String): MethodStyle = when (metode) {
-    "qris" -> MethodStyle("QRIS", Icons.Outlined.QrCode)
-    "transfer" -> MethodStyle("Transfer", Icons.Outlined.AccountBalance)
-    else -> MethodStyle("Tunai", Icons.Outlined.Payments)
+    "qris" -> MethodStyle("QRIS", LarisIcons.Qr)
+    "transfer" -> MethodStyle("Transfer", LarisIcons.Card)
+    else -> MethodStyle("Tunai", LarisIcons.Wallet)
 }
 
 /** Satu baris transaksi. Dipakai juga oleh Beranda kasir ("Transaksi terakhir Anda"). */
@@ -238,9 +243,10 @@ fun TransactionRow(row: HistoryRow, showCashier: Boolean, onClick: () -> Unit) {
     val colors = LarisTheme.colors
     val method = methodStyle(row.metodeBayar)
     val (container, tint) = when (row.metodeBayar) {
-        "qris" -> colors.mist to colors.onMist
-        "transfer" -> colors.accent to colors.onLime
-        else -> colors.sage to colors.onSage
+        // METHOD_IC di prototype: Tunai sage, Transfer kabut, QRIS lime; ikonnya hitam.
+        "qris" -> colors.accent to colors.onAccent
+        "transfer" -> colors.mist to colors.onAccent
+        else -> colors.sage to colors.onAccent
     }
     val meta = buildString {
         append(formatJam(row.waktu))

@@ -46,5 +46,15 @@ object Struk {
         append("Terima kasih sudah berbelanja")
     }
 
+    /**
+     * Lebar batang/celah barcode hiasan struk dari digit nomor transaksi (13 digit, ditambah 0).
+     * Sama dengan barcodeSVG() di prototype; indeks genap = batang hitam.
+     */
+    fun polaBarcode(nomor: String): List<Int> =
+        nomor.filter { it.isDigit() }.padEnd(13, '0').flatMap { c ->
+            val n = c.digitToInt()
+            listOf(1 + n % 3, 1 + (n + 1) % 2, 1 + n % 2, 1 + (n + 2) % 3)
+        }
+
     private const val GARIS = "------------------------------"
 }

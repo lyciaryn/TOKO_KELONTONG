@@ -1,19 +1,19 @@
 package com.example.toko_kelontong.ui.cashier
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,14 +28,15 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.example.toko_kelontong.data.model.CategoryList
-import com.example.toko_kelontong.ui.components.BarcodeScannerIcon
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.FilterChipRow
@@ -47,6 +48,7 @@ import com.example.toko_kelontong.ui.components.SearchField
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 /** Langkah 1 dari 3: pilih produk. Layar tab, jadi navbar tampil di bawah. */
@@ -73,7 +75,7 @@ fun CashierScreen(
                 subtitle = "Catat penjualan dalam 3 langkah",
                 actions = {
                     SquareIconButton(
-                        BarcodeScannerIcon,
+                        LarisIcons.Scan,
                         "Scan barcode",
                         onClick = {
                             if (viewModel.canScan()) {
@@ -107,7 +109,7 @@ fun CashierScreen(
             if (!state.storeOpen) {
                 LimeNote(
                     text = closedNote(state.closedMessage),
-                    icon = Icons.Outlined.Lock,
+                    icon = LarisIcons.Lock,
                     modifier = Modifier.padding(
                         start = LarisDimens.screenPadding,
                         end = LarisDimens.screenPadding,
@@ -124,9 +126,9 @@ fun CashierScreen(
                     ErrorState(refresh.error.message ?: "Gagal memuat produk.", onRetry = products::retry)
                 refresh is LoadState.NotLoading && products.itemCount == 0 ->
                     if (state.search.isBlank()) {
-                        EmptyState(Icons.Outlined.Inventory2, "Belum ada produk", "Produk yang ditambahkan pemilik akan tampil di sini.")
+                        EmptyState(LarisIcons.Box, "Belum ada produk", "Produk yang ditambahkan pemilik akan tampil di sini.")
                     } else {
-                        EmptyState(Icons.Outlined.SearchOff, "Tidak ada “${state.search.trim()}”", "Coba kata lain atau periksa barcode.")
+                        EmptyState(LarisIcons.Search, "Tidak ada “${state.search.trim()}”", "Coba kata lain atau periksa barcode.")
                     }
                 else -> LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
@@ -171,7 +173,8 @@ fun CashierScreen(
                     .padding(horizontal = LarisDimens.screenPadding)
                     .padding(bottom = bottomInset - CART_BAR_OVERLAP),
             )
-            !state.storeOpen -> ClosedNotice(
+            else -> PetunjukKeranjang(
+                teks = if (state.storeOpen) "Ketuk produk untuk menambahkannya ke keranjang" else "Toko tutup · transaksi baru dikunci",
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = LarisDimens.screenPadding)
@@ -196,20 +199,19 @@ private fun closedNote(message: String): AnnotatedString = buildAnnotatedString 
     append(message.removePrefix("Toko sedang tutup. "))
 }
 
+/** ".cartbar.empty": pil kaca tipis di atas tab saat keranjang kosong. */
 @Composable
-private fun ClosedNotice(modifier: Modifier = Modifier) {
+private fun PetunjukKeranjang(teks: String, modifier: Modifier = Modifier) {
     val colors = LarisTheme.colors
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = colors.card,
+        modifier = modifier.fillMaxWidth().height(46.dp),
+        shape = RoundedCornerShape(21.dp),
+        color = colors.card.copy(alpha = 0.85f),
         contentColor = colors.ink2,
+        border = BorderStroke(1.5.dp, colors.line),
     ) {
-        Text(
-            "Toko tutup · transaksi baru dikunci",
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
+        Box(contentAlignment = Alignment.Center) {
+            Text(teks, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+        }
     }
 }

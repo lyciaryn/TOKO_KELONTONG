@@ -55,7 +55,7 @@ fun SalesChartCard(title: String, grafik: Grafik, ringkasan: String) {
     }
 }
 
-/** Grafik batang digambar sendiri dengan Canvas. Ukurannya mengikuti SVG prototype (296 x 172). */
+/** Grafik batang digambar sendiri dengan Canvas. Ukurannya mengikuti SVG prototype (296 x 160). */
 @Composable
 private fun BarChart(grafik: Grafik, selected: Int?, onSelect: (Int) -> Unit) {
     val days = grafik.titik
@@ -77,7 +77,7 @@ private fun BarChart(grafik: Grafik, selected: Int?, onSelect: (Int) -> Unit) {
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(296f / 172f)
+            .aspectRatio(296f / 160f)
             .semantics { contentDescription = "Grafik omzet per ${grafik.per}" }
             .pointerInput(days) {
                 detectTapGestures { tap ->
@@ -94,8 +94,8 @@ private fun BarChart(grafik: Grafik, selected: Int?, onSelect: (Int) -> Unit) {
         val innerWidth = size.width - left - 2.dp.toPx()
         val innerHeight = size.height - top - bottom
 
-        // Garis bantu putus-putus di 0, 25, 50, 75, 100%. Label hanya di 0, 50, dan 100%.
-        listOf(0f, 0.25f, 0.5f, 0.75f, 1f).forEach { fraction ->
+        // Garis bantu putus-putus di 0, 50, dan 100%, masing-masing berlabel.
+        listOf(0f, 0.5f, 1f).forEach { fraction ->
             val y = top + innerHeight * (1 - fraction)
             drawLine(
                 color = colors.line,

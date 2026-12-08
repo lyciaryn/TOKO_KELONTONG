@@ -17,6 +17,7 @@ data class AuthUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val namaError: String? = null,
+    val namaTokoError: String? = null,
     val emailError: String? = null,
     val passwordError: String? = null,
     val konfirmasiError: String? = null,
@@ -46,6 +47,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 
     fun register(
         nama: String,
+        namaToko: String,
         email: String,
         password: String,
         konfirmasi: String,
@@ -53,20 +55,21 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
     ) {
         val errorBaru = AuthUiState(
             namaError = Validators.nama(nama),
+            namaTokoError = Validators.namaToko(namaToko),
             emailError = Validators.email(email),
             passwordError = Validators.passwordBaru(password),
             konfirmasiError = Validators.konfirmasiPassword(password, konfirmasi),
             setujuError = if (setuju) null else "Centang persetujuan untuk melanjutkan",
         )
         val adaError = listOf(
-            errorBaru.namaError, errorBaru.emailError,
+            errorBaru.namaError, errorBaru.namaTokoError, errorBaru.emailError,
             errorBaru.passwordError, errorBaru.konfirmasiError, errorBaru.setujuError,
         ).any { it != null }
         if (adaError) {
             _state.value = errorBaru
             return
         }
-        submit { repository.register(nama.trim(), email.trim(), "", password, konfirmasi) }
+        submit { repository.register(nama.trim(), email.trim(), "", password, konfirmasi, namaToko.trim()) }
     }
 
     private fun submit(call: suspend () -> ApiResult<AuthData>) {
@@ -78,6 +81,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
                 is ApiResult.Error -> AuthUiState(
                     errorMessage = result.message,
                     namaError = result.fieldErrors["nama"],
+                    namaTokoError = result.fieldErrors["nama_toko"],
                     emailError = result.fieldErrors["email"],
                     passwordError = result.fieldErrors["password"],
                 )

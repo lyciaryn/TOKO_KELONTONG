@@ -18,13 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +53,7 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.theme.softShadow
@@ -91,7 +86,7 @@ fun LoginScreen(
             LogoLaris(Modifier.weight(1f))
             // Tombol tema seperti prototype: matahari di tema gelap, bulan di tema terang.
             SquareIconButton(
-                icon = if (LocalDarkTheme.current) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                icon = if (LocalDarkTheme.current) LarisIcons.Sun else LarisIcons.Moon,
                 contentDescription = "Ganti tema",
                 onClick = onGantiTema,
             )
@@ -135,7 +130,7 @@ fun LoginScreen(
             text = if (state.isLoading) "Memproses..." else "Masuk",
             onClick = { viewModel.login(email, password) },
             enabled = !state.isLoading,
-            trailingIcon = if (state.isLoading) null else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            trailingIcon = if (state.isLoading) null else LarisIcons.ChevR,
         )
 
         // Tombol isi cepat hanya untuk build debug (demo/presentasi), tidak ikut ke aplikasi rilis.
@@ -155,6 +150,7 @@ fun RegisterScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var nama by rememberSaveable { mutableStateOf("") }
+    var namaToko by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var konfirmasi by rememberSaveable { mutableStateOf("") }
@@ -178,6 +174,7 @@ fun RegisterScreen(
             )
             state.errorMessage?.let { Banner(it, isError = true) }
             LarisTextField("Nama lengkap", nama, { nama = it }, placeholder = "mis. Fathin", error = state.namaError)
+            LarisTextField("Nama toko", namaToko, { namaToko = it }, placeholder = "mis. Toko Berkah Sari", error = state.namaTokoError)
             LarisTextField(
                 "Email", email, { email = it }, placeholder = "nama@toko.id",
                 error = state.emailError, keyboardType = KeyboardType.Email,
@@ -201,7 +198,7 @@ fun RegisterScreen(
         ) {
             PrimaryButton(
                 text = if (state.isLoading) "Memproses..." else "Buat akun",
-                onClick = { viewModel.register(nama, email, password, konfirmasi, setuju) },
+                onClick = { viewModel.register(nama, namaToko, email, password, konfirmasi, setuju) },
                 enabled = !state.isLoading,
             )
             TautanBawah("Sudah punya akun? ", "Masuk", onBackToLogin)
@@ -222,7 +219,7 @@ private fun LogoLaris(modifier: Modifier = Modifier) {
             contentColor = colors.paper,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Storefront, contentDescription = null)
+                Icon(LarisIcons.Store, contentDescription = null)
             }
         }
         Text("laris", style = MaterialTheme.typography.titleLarge, color = colors.ink)
@@ -343,7 +340,7 @@ private fun Persetujuan(setuju: Boolean, onUbah: (Boolean) -> Unit, error: Strin
             ) {
                 if (setuju) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Icon(LarisIcons.Check, contentDescription = null, modifier = Modifier.size(15.dp))
                     }
                 }
             }
@@ -355,7 +352,7 @@ private fun Persetujuan(setuju: Boolean, onUbah: (Boolean) -> Unit, error: Strin
         }
         error?.let {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
+                Icon(LarisIcons.Alert, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
                 Text(it, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold), color = colors.danger)
             }
         }

@@ -48,6 +48,8 @@ data class ProfilTokoUiState(
     val logoError: String? = null,
     /** Untuk pil "Buka · tutup pukul 21.00" di bawah nama toko. Null kalau gagal dimuat. */
     val status: StatusToko? = null,
+    /** "Sen–Jum 06.00–21.00 · Sab 07.00–22.00" untuk baris "Atur jadwal mingguan". */
+    val ringkasanJam: String? = null,
     val menyimpan: Boolean = false,
 )
 
@@ -76,6 +78,10 @@ class ProfilTokoViewModel(private val repository: TokoRepository) : ViewModel() 
         viewModelScope.launch {
             val status = repository.status()
             if (status is ApiResult.Success) _state.update { it.copy(status = status.data) }
+        }
+        viewModelScope.launch {
+            val jam = repository.jamOperasional()
+            if (jam is ApiResult.Success) _state.update { it.copy(ringkasanJam = jam.data?.jadwal?.let(JadwalToko::ringkasan)) }
         }
     }
 

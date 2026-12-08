@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +28,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -76,7 +75,7 @@ fun SearchField(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Outlined.Search, null, Modifier.size(20.dp), tint = colors.ink3)
+                    Icon(LarisIcons.Search, null, Modifier.size(20.dp), tint = colors.ink3)
                     Box(modifier = Modifier.weight(1f)) {
                         if (value.isEmpty()) {
                             Text(placeholder, color = colors.ink3, maxLines = 1)
@@ -85,7 +84,7 @@ fun SearchField(
                     }
                     if (value.isNotEmpty()) {
                         IconButton(onClick = { onValueChange("") }) {
-                            Icon(Icons.Outlined.Close, "Hapus pencarian", Modifier.size(18.dp))
+                            Icon(LarisIcons.X, "Hapus pencarian", Modifier.size(18.dp))
                         }
                     }
                 }

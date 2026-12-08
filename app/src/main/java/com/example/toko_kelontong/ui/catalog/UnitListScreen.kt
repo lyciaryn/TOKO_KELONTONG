@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -22,6 +19,7 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -39,7 +37,7 @@ fun UnitListScreen(viewModel: UnitViewModel, canManage: Boolean, onBack: () -> U
         when (val current = state) {
             UiState.Loading -> SkeletonList()
             UiState.Empty -> EmptyState(
-                icon = Icons.Outlined.Straighten,
+                icon = LarisIcons.Box,
                 title = "Belum ada satuan",
                 message = "Satuan yang ditambahkan akan tampil di sini.",
             )
@@ -80,7 +78,7 @@ private fun UnitLazyList(
             EntityRow(
                 title = "${unit.nama} (${unit.singkatan})",
                 subtitle = unitSummary(unit),
-                icon = Icons.Outlined.Inventory2,
+                icon = LarisIcons.Box,
                 tone = colors.mist,
                 onEdit = { onEdit(unit) }.takeIf { canManage },
                 onDelete = { onDelete(unit) }.takeIf { canManage },

@@ -6,9 +6,11 @@ import com.example.toko_kelontong.data.model.Category
 import com.example.toko_kelontong.data.model.PickedImage
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.model.Satuan
+import com.example.toko_kelontong.data.model.StokMasuk
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.ProductRepository
+import com.example.toko_kelontong.data.repository.StokMasukRepository
 import com.example.toko_kelontong.data.repository.TokoRepository
 import com.example.toko_kelontong.ui.common.FormEvent
 import com.example.toko_kelontong.ui.common.UiState
@@ -44,6 +46,8 @@ data class ProductFormState(
     val original: Product? = null,
     val errors: Map<ProductField, String> = emptyMap(),
     val saving: Boolean = false,
+    /** "Riwayat isi stok" (3 terakhir) di bawah kolom stok, khusus produk yang sudah ada. */
+    val riwayatStok: List<StokMasuk> = emptyList(),
 )
 
 class ProductFormViewModel(
@@ -53,6 +57,7 @@ class ProductFormViewModel(
     private val productId: Int?,
     /** Produk baru dari pencarian kosong: nama langsung terisi kata kuncinya. */
     namaAwal: String = "",
+    private val stokMasuk: StokMasukRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProductFormState(form = ProductForm(name = namaAwal.trim())))
@@ -65,11 +70,22 @@ class ProductFormViewModel(
 
     init {
         load()
+        muatRiwayatStok()
         viewModelScope.launch {
             products.version.drop(1).collect {
                 refreshOptions()
                 refreshStock()
+                muatRiwayatStok()
             }
+        }
+    }
+
+    private fun muatRiwayatStok() {
+        val id = productId ?: return
+        val repo = stokMasuk ?: return
+        viewModelScope.launch {
+            val hasil = repo.riwayat(id, jumlah = 3)
+            if (hasil is ApiResult.Success) _state.update { it.copy(riwayatStok = hasil.data.orEmpty()) }
         }
     }
 

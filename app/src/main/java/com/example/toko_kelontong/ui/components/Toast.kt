@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.theme.Elevation
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import kotlinx.coroutines.delay
@@ -115,9 +114,9 @@ private fun KartuToast(pesan: PesanToast, onTutup: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 val (ikon, latar, warnaIkon) = when (pesan.jenis) {
-                    JenisToast.Sukses -> Triple(Icons.Outlined.Check, colors.sage, colors.onAccent)
-                    JenisToast.Error -> Triple(Icons.Outlined.ErrorOutline, colors.dangerSoft, colors.danger)
-                    JenisToast.Info -> Triple(Icons.Outlined.Info, colors.accent, colors.onAccent)
+                    JenisToast.Sukses -> Triple(LarisIcons.Check, colors.sage, colors.onAccent)
+                    JenisToast.Error -> Triple(LarisIcons.Alert, colors.dangerSoft, colors.danger)
+                    JenisToast.Info -> Triple(LarisIcons.Info, colors.accent, colors.onAccent)
                 }
                 Surface(Modifier.size(28.dp), shape = MaterialTheme.shapes.small, color = latar, contentColor = warnaIkon) {
                     Box(contentAlignment = Alignment.Center) {

@@ -32,6 +32,8 @@ data class HistorySummary(
     @SerializedName("jumlah_transaksi") val jumlahTransaksi: Int = 0,
     @SerializedName("total_penjualan") val totalPenjualan: Double = 0.0,
     @SerializedName("jumlah_item") val jumlahItem: Double = 0.0,
+    /** Total per tanggal ("yyyy-MM-dd" -> total), untuk judul grup "Hari ini · Rp137.000". */
+    @SerializedName("per_hari") val perHari: Map<String, Double> = emptyMap(),
 )
 
 /** Nilai query `rentang`, sama dengan segmented control "Hari ini / 7 hari / 30 hari". */

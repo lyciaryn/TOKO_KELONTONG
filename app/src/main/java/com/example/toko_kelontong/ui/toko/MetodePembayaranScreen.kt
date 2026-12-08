@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,25 +20,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Crop
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.outlined.Upload
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,11 +47,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.toko_kelontong.data.model.AkunQris
 import com.example.toko_kelontong.ui.account.Bagian
+import com.example.toko_kelontong.ui.cashier.KartuQris
 import com.example.toko_kelontong.ui.common.CollectFormEvents
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.components.DangerButton
@@ -77,10 +73,13 @@ import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetTitle
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.SmallButton
+import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.SwitchGroup
 import com.example.toko_kelontong.ui.components.SwitchRow
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
+import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import kotlinx.coroutines.launch
@@ -106,12 +105,12 @@ fun MetodePembayaranScreen(viewModel: MetodePembayaranViewModel, onBack: () -> U
     state.konfirmasiCopot?.let { LembarCopot(it, state, viewModel) }
     state.lihat?.let { akun ->
         LarisSheet(onDismiss = { viewModel.lihat(null) }) {
-            SheetTitle(akun.namaQris)
-            GambarQr(akun.gambarUrl)
-            Text(
-                "${akun.namaMerchant}, ${akun.kotaMerchant} · NMID ${akun.nmid}",
-                style = MaterialTheme.typography.bodySmall,
-                color = LarisTheme.colors.ink2,
+            KartuQris(
+                namaQris = akun.namaQris,
+                namaToko = akun.namaMerchant.ifBlank { akun.namaQris },
+                nmid = akun.nmid,
+                gambarUrl = akun.gambarUrl,
+                ukuranQr = 236.dp,
             )
             PrimaryButton("Tutup", { viewModel.lihat(null) }, Modifier.fillMaxWidth())
         }
@@ -129,17 +128,17 @@ private fun ColumnScope.Isi(state: MetodePembayaranUiState, viewModel: MetodePem
             SwitchGroup {
                 SwitchRow(
                     "Tunai", "Kembalian dihitung otomatis di kasir", data.tunaiAktif,
-                    { viewModel.ubahSaklar(Metode.Tunai, it) }, enabled = !state.sibuk,
+                    { viewModel.ubahSaklar(Metode.Tunai, it) }, enabled = !state.sibuk, icon = LarisIcons.Wallet,
                 )
                 SwitchRow(
                     "Transfer bank", "Kasir konfirmasi setelah dana masuk", data.transferAktif,
-                    { viewModel.ubahSaklar(Metode.Transfer, it) }, showDivider = true, enabled = !state.sibuk,
+                    { viewModel.ubahSaklar(Metode.Transfer, it) }, showDivider = true, enabled = !state.sibuk, icon = LarisIcons.Card,
                 )
                 SwitchRow(
                     "QRIS",
                     qrisDipakai?.let { "Memakai ${it.namaQris}" } ?: "Pasang QRIS di bawah supaya bisa dipakai",
                     data.qrisAktif,
-                    { viewModel.ubahSaklar(Metode.Qris, it) }, showDivider = true, enabled = !state.sibuk,
+                    { viewModel.ubahSaklar(Metode.Qris, it) }, showDivider = true, enabled = !state.sibuk, icon = LarisIcons.Qr,
                 )
             }
         }
@@ -151,32 +150,26 @@ private fun ColumnScope.Isi(state: MetodePembayaranUiState, viewModel: MetodePem
                 color = colors.ink3,
                 modifier = Modifier.weight(1f),
             )
-            SmallButton("Pasang QRIS", viewModel::bukaPasang, icon = Icons.Outlined.Add)
+            SmallButton("Pasang QRIS", viewModel::bukaPasang, icon = LarisIcons.Plus)
         }
 
         if (data.akunQris.isEmpty()) {
             EmptyState(
-                icon = Icons.Outlined.QrCode,
+                icon = LarisIcons.Qr,
                 title = "Belum ada QRIS",
                 message = "Pasang gambar QRIS dari bank atau e-wallet toko supaya pembeli bisa bayar dengan scan.",
             )
         } else {
-            Surface(
-                modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
-                shape = MaterialTheme.shapes.large,
-                color = colors.card,
-            ) {
-                Column {
-                    data.akunQris.forEachIndexed { i, akun ->
-                        if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = colors.line)
-                        BarisQris(
-                            akun = akun,
-                            enabled = !state.sibuk,
-                            onPakai = { viewModel.pakai(akun) },
-                            onLihat = { viewModel.lihat(akun) },
-                            onCopot = { viewModel.mintaCopot(akun) },
-                        )
-                    }
+            // ".qitem": tiap QRIS kartu sendiri; yang dipakai di kasir diberi bingkai hitam.
+            Column(verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
+                data.akunQris.forEach { akun ->
+                    BarisQris(
+                        akun = akun,
+                        enabled = !state.sibuk,
+                        onPakai = { viewModel.pakai(akun) },
+                        onLihat = { viewModel.lihat(akun) },
+                        onCopot = { viewModel.mintaCopot(akun) },
+                    )
                 }
             }
         }
@@ -188,22 +181,34 @@ private fun ColumnScope.Isi(state: MetodePembayaranUiState, viewModel: MetodePem
 @Composable
 private fun BarisQris(akun: AkunQris, enabled: Boolean, onPakai: () -> Unit, onLihat: () -> Unit, onCopot: () -> Unit) {
     val colors = LarisTheme.colors
+    val bentuk = RoundedCornerShape(20.dp)
     Row(
-        Modifier.fillMaxWidth().padding(start = 4.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+        Modifier
+            .fillMaxWidth()
+            .softShadow(bentuk)
+            .background(colors.card, bentuk)
+            .then(if (akun.dipakaiDiKasir) Modifier.border(2.dp, colors.ink, bentuk) else Modifier)
+            .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        RadioButton(
-            selected = akun.dipakaiDiKasir,
-            onClick = onPakai,
-            enabled = enabled,
-            colors = RadioButtonDefaults.colors(selectedColor = colors.ink),
-        )
+        // ".radio": bulatan 26; yang aktif hitam dengan titik lime.
         Box(
-            Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(Color.White).border(1.dp, colors.line, MaterialTheme.shapes.small),
+            Modifier
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(if (akun.dipakaiDiKasir) colors.primary else Color.Transparent)
+                .then(if (akun.dipakaiDiKasir) Modifier else Modifier.border(2.dp, colors.line, CircleShape))
+                .clickable(enabled = enabled && !akun.dipakaiDiKasir, onClickLabel = "Gunakan ${akun.namaQris}", onClick = onPakai),
             contentAlignment = Alignment.Center,
         ) {
-            AsyncImage(model = akun.gambarUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.padding(3.dp))
+            if (akun.dipakaiDiKasir) Box(Modifier.size(10.dp).background(colors.primaryIcon, CircleShape))
+        }
+        Box(
+            Modifier.size(60.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).border(1.dp, colors.line, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            AsyncImage(model = akun.gambarUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.padding(5.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(akun.namaQris, style = MaterialTheme.typography.titleMedium, color = colors.ink)
@@ -211,11 +216,15 @@ private fun BarisQris(akun: AkunQris, enabled: Boolean, onPakai: () -> Unit, onL
                 "NMID ${akun.nmid}" + if (akun.terverifikasi) " · terverifikasi" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.ink3,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (akun.dipakaiDiKasir) StatusPill("Dipakai di kasir", PillTone.Strong, Modifier.padding(top = 3.dp))
         }
-        IconButton(onClick = onLihat) { Icon(Icons.Outlined.Visibility, "Lihat ${akun.namaQris}", tint = colors.ink2) }
-        IconButton(onClick = onCopot, enabled = enabled) { Icon(Icons.Outlined.Delete, "Copot ${akun.namaQris}", tint = colors.ink2) }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SquareIconButton(LarisIcons.Eye, "Lihat ${akun.namaQris}", onLihat, size = 36.dp)
+            SquareIconButton(LarisIcons.Trash, "Copot ${akun.namaQris}", onCopot, size = 36.dp)
+        }
     }
 }
 
@@ -261,7 +270,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                             scope.launch { viewModel.hasilBaca(bacaQrisDariPotongan(foto, kotak)) }
                         },
                         modifier = Modifier.weight(1f),
-                        leadingIcon = Icons.Outlined.Check,
+                        leadingIcon = LarisIcons.Check,
                     )
                 }
             }
@@ -269,7 +278,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                 // Gambar terbuka tapi kodenya tidak terdeteksi: tawarkan potong manual.
                 Image(p.foto.asImageBitmap(), "Gambar asli QRIS", Modifier.fillMaxWidth(0.6f).align(Alignment.CenterHorizontally).clip(MaterialTheme.shapes.large))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = Icons.Outlined.Image)
+                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = LarisIcons.Image)
                     PrimaryButton("Atur potongan", viewModel::mulaiPotong, Modifier.weight(1f), leadingIcon = Icons.Outlined.Crop)
                 }
             }
@@ -281,7 +290,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                 border = BorderStroke(1.dp, if (p.masalah != null) colors.danger else colors.line),
             ) {
                 Column(Modifier.padding(vertical = 28.dp, horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Outlined.Upload, null, tint = colors.ink, modifier = Modifier.size(28.dp))
+                    Icon(LarisIcons.Upload, null, tint = colors.ink, modifier = Modifier.size(28.dp))
                     Text("Unggah foto atau poster QRIS", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
                     Text(
                         "Boleh poster lengkap dengan logo dan tulisan. Kode QR-nya dipotong otomatis.",
@@ -308,7 +317,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = Icons.Outlined.Image)
+                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = LarisIcons.Image)
                     if (p.foto != null) GhostButton("Atur potongan", viewModel::mulaiPotong, Modifier.weight(1f), leadingIcon = Icons.Outlined.Crop)
                 }
             }
@@ -340,7 +349,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
             onClick = viewModel::pasang,
             modifier = Modifier.fillMaxWidth(),
             enabled = !p.menyimpan && !p.membaca,
-            leadingIcon = if (p.menyimpan) null else Icons.Outlined.Check,
+            leadingIcon = if (p.menyimpan) null else LarisIcons.Check,
         )
     }
 }
@@ -353,7 +362,7 @@ private fun LembarCopot(akun: AkunQris, state: MetodePembayaranUiState, viewMode
         else -> "Ini satu-satunya QRIS. Setelah dicopot, pilihan QRIS di kasir nonaktif sampai Anda memasang yang baru."
     }
     LarisSheet(onDismiss = viewModel::tutupKonfirmasi) {
-        SheetIcon(Icons.Outlined.Delete)
+        SheetIcon(LarisIcons.Trash)
         SheetHeading("Copot ${akun.namaQris}?", penjelasan)
         SheetActions {
             GhostButton("Batal", viewModel::tutupKonfirmasi, Modifier.weight(1f), enabled = !state.sibuk)
@@ -380,7 +389,7 @@ private fun PesanMasalah(teks: String) {
         Modifier.fillMaxWidth().background(colors.dangerSoft, MaterialTheme.shapes.medium).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(Icons.Outlined.ErrorOutline, null, tint = colors.danger, modifier = Modifier.size(18.dp))
+        Icon(LarisIcons.Alert, null, tint = colors.danger, modifier = Modifier.size(18.dp))
         Text(teks, style = MaterialTheme.typography.bodySmall, color = colors.danger)
     }
 }

@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +33,7 @@ import com.example.toko_kelontong.data.model.Notifikasi
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.NotifikasiRepository
 import com.example.toko_kelontong.ui.theme.Elevation
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import kotlinx.coroutines.delay
@@ -155,7 +154,7 @@ private fun KartuPopUp(n: Notifikasi, onBuka: () -> Unit, onHilang: () -> Unit) 
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Outlined.Storefront, null, Modifier.size(12.dp), tint = colors.ink3)
+                        Icon(LarisIcons.Store, null, Modifier.size(12.dp), tint = colors.ink3)
                         Text("Laris · ${gaya.label} · sekarang", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
                     }
                     Text(n.judul, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

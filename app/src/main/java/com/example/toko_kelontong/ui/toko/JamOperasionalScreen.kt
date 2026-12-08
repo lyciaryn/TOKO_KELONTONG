@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -57,6 +55,7 @@ import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.util.Calendar
@@ -147,7 +146,7 @@ private fun ColumnScope.IsiJadwal(state: JamOperasionalUiState, viewModel: JamOp
         text = if (state.menyimpan) "Menyimpan..." else "Simpan jam operasional",
         onClick = viewModel::simpan,
         enabled = !state.menyimpan,
-        leadingIcon = if (state.menyimpan) null else Icons.Outlined.Check,
+        leadingIcon = if (state.menyimpan) null else LarisIcons.Check,
         modifier = Modifier
             .navigationBarsPadding()
             .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp),
@@ -251,7 +250,7 @@ private fun KolomJam(jam: String?, label: String, onPilih: (String) -> Unit, mod
 private fun PesanError(pesan: String) {
     val colors = LarisTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
+        Icon(LarisIcons.Alert, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
         Text(pesan, style = MaterialTheme.typography.bodySmall, color = colors.danger)
     }
 }

@@ -1,10 +1,13 @@
 package com.example.toko_kelontong.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -29,17 +32,30 @@ fun PrimaryButton(
     leadingIcon: ImageVector? = null,
     /** Ikon kecil di sebelah kanan teks, mis. panah pada tombol Masuk. */
     trailingIcon: ImageVector? = null,
+    /** Nominal di kotak kecil sebelah kanan (".btn-amt"), mis. "Lanjut bayar  [Rp55.500]". */
+    amount: String? = null,
 ) {
     val colors = LarisTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
+        contentPadding = if (amount != null) PaddingValues(start = 18.dp, end = 10.dp) else ButtonDefaults.ContentPadding,
         modifier = modifier
             .fillMaxWidth()
             .height(54.dp),
     ) {
-        IsiTombol(text, leadingIcon, trailingIcon, colors.primaryIcon)
+        if (amount == null) {
+            IsiTombol(text, leadingIcon, trailingIcon, colors.primaryIcon)
+        } else {
+            Text(text, modifier = Modifier.weight(1f))
+            Text(
+                amount,
+                modifier = Modifier
+                    .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            )
+        }
     }
 }
 

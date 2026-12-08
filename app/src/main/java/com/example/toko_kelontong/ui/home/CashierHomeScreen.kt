@@ -8,15 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,13 +36,13 @@ import com.example.toko_kelontong.data.model.StatusToko
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
-import com.example.toko_kelontong.ui.components.BarcodeScannerIcon
 import com.example.toko_kelontong.ui.components.LimeNote
 import com.example.toko_kelontong.ui.components.SmallButton
 import com.example.toko_kelontong.ui.components.SmallButtonStyle
 import com.example.toko_kelontong.ui.history.TransactionRow
 import com.example.toko_kelontong.ui.kas.KartuTutupKas
 import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -74,7 +71,7 @@ fun CashierHomeScreen(
         onRefresh = { viewModel.load(fromPull = true) },
     ) { data, _ ->
         Column {
-            DateLine(HomeMath.dateLine(withYear = false))
+            DateLine(listOfNotNull(HomeMath.dateLine(withYear = false), data.namaToko?.let { "Shift $it" }).joinToString(" · "))
             data.status?.let { StorePill(it) }
             RentangChips(rentang, data.label.takeIf { rentang.kunci == RentangBeranda.KUSTOM }, viewModel::pilihRentang)
             Spacer(Modifier.height(12.dp))
@@ -105,7 +102,7 @@ fun CashierHomeScreen(
                     }
                     append(" Kabari pemilik toko supaya segera belanja stok.")
                 },
-                icon = Icons.Outlined.WarningAmber,
+                icon = LarisIcons.Alert,
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.medium)
                     .clickable { onOpenTab(Routes.PRODUCTS) },
@@ -160,13 +157,13 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
                         .background(colors.paper, RoundedCornerShape(17.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = colors.ink2, modifier = Modifier.size(22.dp))
+                    Icon(LarisIcons.Lock, contentDescription = null, tint = colors.ink2, modifier = Modifier.size(22.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Toko sedang tutup", style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp))
                     Text(HomeMath.closedCtaSubtitle(tutup.keterangan), style = MaterialTheme.typography.bodySmall, color = colors.ink3)
                 }
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(22.dp), tint = colors.ink3)
+                Icon(LarisIcons.ChevR, contentDescription = null, modifier = Modifier.size(22.dp), tint = colors.ink3)
             }
         }
         return
@@ -191,7 +188,7 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
                     .background(colors.onAccent, RoundedCornerShape(17.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(BarcodeScannerIcon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
+                Icon(LarisIcons.Scan, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text("Mulai transaksi", style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp))
@@ -201,7 +198,7 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
                     color = colors.onLime,
                 )
             }
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(22.dp))
+            Icon(LarisIcons.ChevR, contentDescription = null, modifier = Modifier.size(22.dp))
         }
     }
 }

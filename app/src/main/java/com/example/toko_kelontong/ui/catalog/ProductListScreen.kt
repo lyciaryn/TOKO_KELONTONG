@@ -6,11 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +41,7 @@ import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -73,7 +69,7 @@ fun ProductListScreen(
             subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
             isSubtitleLoading = categoryState is UiState.Loading,
             actions = {
-                if (canManage) SquareIconButton(Icons.Outlined.FileUpload, "Impor produk", onOpenImport)
+                if (canManage) SquareIconButton(LarisIcons.Upload, "Impor produk", onOpenImport)
             },
         ) {
             SearchField(
@@ -109,7 +105,7 @@ fun ProductListScreen(
                 onAddDenganNama = onAddDenganNama.takeIf { canManage },
             )
         }
-        if (canManage) AddFab("Tambah produk", onAdd)
+        if (canManage) AddFab("Tambah produk", onAdd, label = "Produk")
     }
 }
 
@@ -162,23 +158,23 @@ private fun EmptyProducts(filter: ProductFilter, onAdd: (() -> Unit)?, onAddDeng
     val kata = filter.search.trim()
     if (kata.isNotEmpty()) {
         EmptyState(
-            icon = Icons.Outlined.SearchOff,
+            icon = LarisIcons.Search,
             title = "Tidak ada “$kata”",
             message = "Periksa ejaan atau coba kata kunci lain.",
         ) {
             onAddDenganNama?.let { tambah ->
                 // Kata kunci panjang dipotong supaya tombol tetap satu baris, sama seperti prototype.
                 val label = if (kata.length > 18) kata.take(18) + "…" else kata
-                SmallButton("Tambah “$label”", onClick = { tambah(kata) }, icon = Icons.Outlined.Add)
+                SmallButton("Tambah “$label”", onClick = { tambah(kata) }, icon = LarisIcons.Plus)
             }
         }
     } else {
         EmptyState(
-            icon = Icons.Outlined.Inventory2,
+            icon = LarisIcons.Box,
             title = if (filter.categoryId == null) "Belum ada produk" else "Kategori ini masih kosong",
             message = "Produk yang ditambahkan akan tampil di sini.",
         ) {
-            onAdd?.let { SmallButton("Tambah produk", onClick = it, icon = Icons.Outlined.Add) }
+            onAdd?.let { SmallButton("Tambah produk", onClick = it, icon = LarisIcons.Plus) }
         }
     }
 }

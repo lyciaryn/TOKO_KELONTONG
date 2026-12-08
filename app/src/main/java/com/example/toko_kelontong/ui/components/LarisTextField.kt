@@ -3,9 +3,6 @@ package com.example.toko_kelontong.ui.components
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +22,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 /**
@@ -75,7 +73,7 @@ fun LarisTextField(
                     {
                         IconButton(onClick = { tampilkan = !tampilkan }) {
                             Icon(
-                                if (tampilkan) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                if (tampilkan) LarisIcons.EyeOff else LarisIcons.Eye,
                                 contentDescription = if (tampilkan) "Sembunyikan password" else "Tampilkan password",
                                 tint = colors.ink3,
                             )

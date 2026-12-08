@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.toko_kelontong.data.model.AturanToko
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.AuthRepository
+import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.KasirRepository
+import com.example.toko_kelontong.data.repository.ProductRepository
 import com.example.toko_kelontong.data.repository.TokoRepository
 import com.example.toko_kelontong.ui.toko.JadwalToko
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +29,9 @@ data class PengaturanUiState(
     val ringkasanJam: String? = null,
     /** "Aktif: Tunai, QRIS · QRIS BRI" untuk baris "Metode pembayaran & QRIS" (khusus pemilik). */
     val ringkasanPembayaran: String? = null,
+    /** "18 satuan" dan "7 kategori" untuk baris Satuan dan Kategori produk (khusus pemilik). */
+    val jumlahSatuan: Int? = null,
+    val jumlahKategori: Int? = null,
     /** Stok minimum bawaan & batas transaksi besar (khusus pemilik). Null kalau belum dimuat. */
     val aturan: AturanToko? = null,
     /** Pesan error sekali tampil (toast), mis. gagal menyimpan pilihan notifikasi. */
@@ -38,6 +43,8 @@ class PengaturanViewModel(
     private val kasirRepository: KasirRepository,
     private val tokoRepository: TokoRepository,
     private val pemilik: Boolean,
+    private val productRepository: ProductRepository? = null,
+    private val categoryRepository: CategoryRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PengaturanUiState())
@@ -78,6 +85,14 @@ class PengaturanViewModel(
                 if (hasil is ApiResult.Success) {
                     _state.update { it.copy(ringkasanJam = hasil.data?.jadwal?.let(JadwalToko::ringkasan)) }
                 }
+            }
+            viewModelScope.launch {
+                val satuan = productRepository?.units() as? ApiResult.Success
+                if (satuan != null) _state.update { it.copy(jumlahSatuan = satuan.data?.size) }
+            }
+            viewModelScope.launch {
+                val kategori = categoryRepository?.getAll() as? ApiResult.Success
+                if (kategori != null) _state.update { it.copy(jumlahKategori = kategori.data?.data?.size) }
             }
             viewModelScope.launch {
                 val hasil = tokoRepository.aturan()
