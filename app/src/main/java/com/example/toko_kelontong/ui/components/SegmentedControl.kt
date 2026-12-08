@@ -77,7 +77,7 @@ private fun <T> Segment(
             .height(if (compact) 32.dp else 44.dp)
             .then(if (selected) Modifier.softShadow(shape) else Modifier),
         shape = shape,
-        color = if (selected) colors.card else Color.Transparent,
+        color = if (selected) colors.segmentOn else Color.Transparent,
         contentColor = if (selected) colors.ink else colors.ink2,
     ) {
         Row(

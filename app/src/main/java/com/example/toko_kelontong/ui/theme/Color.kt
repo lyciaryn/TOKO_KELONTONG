@@ -35,6 +35,13 @@ data class LarisColors(
     val onMist: Color = Color(0xFF3E4A5E),
     val dropBorder: Color = Color(0xFFCDD0DA),
     val dropFill: Color = Color.White.copy(alpha = 0.55f),
+    /** Pil penanda opsi terpilih di kontrol segmen (".seg::before"). */
+    val segmentOn: Color = Color.White,
+    /** Bulatan saklar saat mati dan saat menyala. */
+    val knobOff: Color = Color.White,
+    val knobOn: Color = Lime,
+    /** Kartu gelap ".hero-card" (omzet, total tutup kas). */
+    val hero: Color = Ink,
     val tones: List<Color> = listOf(
         Sage,
         Mist,
@@ -46,16 +53,17 @@ data class LarisColors(
 )
 
 val LightLarisColors = LarisColors(
+    // Teks redup >= 4.5:1 di atas kartu dan latar, garis tepi kolom isian tetap kelihatan.
     paper = Paper,
     card = Color.White,
     ink = Ink,
-    ink2 = Color(0xFF595B63),
-    ink3 = Color(0xFF9799A3),
-    line = Color(0xFFE6E6EE),
-    track = Color(0xFFEAEBF1),
+    ink2 = Color(0xFF4A4C54),
+    ink3 = Color(0xFF6B6D77),
+    line = Color(0xFFD2D3DC),
+    track = Color(0xFFE4E5EC),
     primary = Ink,
     primaryIcon = Lime,
-    danger = Color(0xFFB3443A),
+    danger = Color(0xFFAA3F35),
     dangerSoft = Color(0xFFF7E3E0),
     skeletonBase = Color(0xFFE3E3EB),
     skeletonHighlight = Color(0xFFEFEFF4),
@@ -63,22 +71,28 @@ val LightLarisColors = LarisColors(
 )
 
 val DarkLarisColors = LarisColors(
-    paper = Color(0xFF18181A),
-    card = Color(0xFF232326),
+    // Mode gelap: latar lebih pekat dan kartu lebih terang supaya lapisan terbaca,
+    // teks redup >= 4.5:1 di atas kartu, garis tepi kolom isian tetap kelihatan.
+    paper = Color(0xFF121214),
+    card = Color(0xFF25252A),
     ink = Paper,
-    ink2 = Color(0xFFB5B7C0),
-    ink3 = Color(0xFF7F818B),
-    line = Color(0xFF323238),
-    track = Color(0xFF2C2C31),
+    ink2 = Color(0xFFC2C4CC),
+    ink3 = Color(0xFF9597A1),
+    line = Color(0xFF45454E),
+    track = Color(0xFF2E2E34),
     primary = Paper,
     primaryIcon = Ink,
     danger = Color(0xFFEE958B),
     dangerSoft = Color(0xFF3A2624),
-    skeletonBase = Color(0xFF242428),
-    skeletonHighlight = Color(0xFF303035),
+    skeletonBase = Color(0xFF222226),
+    skeletonHighlight = Color(0xFF2E2E34),
     shadowStrength = 3f,
-    dropBorder = Color(0xFF3A3A41),
-    dropFill = Color(0xFF232326).copy(alpha = 0.6f),
+    dropBorder = Color(0xFF4A4A53),
+    dropFill = Color(0xFF25252A).copy(alpha = 0.6f),
+    segmentOn = Color(0xFF4A4A53),
+    knobOff = Color(0xFF8D8F99),
+    knobOn = Ink,
+    hero = Color(0xFF2C2C32),
 )
 
 val LocalLarisColors = staticCompositionLocalOf { LightLarisColors }
