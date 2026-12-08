@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,6 +19,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.data.model.TutupKasHariIni
 import com.example.toko_kelontong.ui.common.formatRupiah
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import kotlin.math.abs
 
@@ -51,12 +49,13 @@ fun KartuTutupKas(data: TutupKasHariIni?, onClick: () -> Unit, modifier: Modifie
     }
 
     Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = latar, contentColor = isi) {
+        // ".note": ikon sejajar baris pertama, tanpa panah (sama dengan prototype).
         Row(
             Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.onAccent)
+            Icon(LarisIcons.Wallet, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.onAccent)
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = colors.onAccent)) { append(judul) }
@@ -66,7 +65,6 @@ fun KartuTutupKas(data: TutupKasHariIni?, onClick: () -> Unit, modifier: Modifie
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f),
             )
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
         }
     }
 }

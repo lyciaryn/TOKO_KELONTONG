@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +19,7 @@ import com.example.toko_kelontong.ui.components.InfoBox
 import com.example.toko_kelontong.ui.components.LarisSheet
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.Thumbnail
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 /**
@@ -39,7 +37,7 @@ fun LembarDetailProduk(
     val habis = product.stokHabis || product.stok <= 0
     LarisSheet(onDismiss = onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Thumbnail(Icons.Outlined.Inventory2, toneKey = product.category?.id ?: 0, imageUrl = product.photoUrl(), size = 64.dp)
+            Thumbnail(LarisIcons.Box, toneKey = product.category?.id ?: 0, imageUrl = product.photoUrl(), size = 64.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(product.nama, style = MaterialTheme.typography.titleLarge)
                 Text(
@@ -67,7 +65,7 @@ fun LembarDetailProduk(
             },
             onClick = onTambah,
             enabled = !habis && !menambahkan,
-            leadingIcon = Icons.Rounded.Add.takeIf { !habis },
+            leadingIcon = LarisIcons.Plus.takeIf { !habis },
         )
     }
 }

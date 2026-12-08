@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,10 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -45,7 +42,7 @@ fun ListHeader(countText: String, actionText: String?, onAction: () -> Unit) {
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
             color = LarisTheme.colors.ink3,
         )
-        if (actionText != null) SmallButton(actionText, onAction, icon = Icons.Outlined.Add)
+        if (actionText != null) SmallButton(actionText, onAction, icon = LarisIcons.Plus)
     }
 }
 
@@ -90,8 +87,8 @@ fun EntityRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (onEdit != null) RowAction(Icons.Outlined.Edit, "Ubah $title", onEdit)
-            if (onDelete != null) RowAction(Icons.Outlined.Delete, "Hapus $title", onDelete)
+            if (onEdit != null) RowAction(LarisIcons.Edit, "Ubah $title", onEdit)
+            if (onDelete != null) RowAction(LarisIcons.Trash, "Hapus $title", onDelete)
         }
     }
 }

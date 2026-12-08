@@ -33,6 +33,8 @@ data class RegisterRequest(
     @SerializedName("no_hp") val noHp: String?,
     val password: String,
     @SerializedName("password_confirmation") val passwordConfirmation: String,
+    /** Nama toko baru dari form "Daftar akun pemilik". */
+    @SerializedName("nama_toko") val namaToko: String? = null,
 )
 
 data class UbahProfilRequest(

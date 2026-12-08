@@ -3,8 +3,6 @@ package com.example.toko_kelontong.ui.catalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +22,7 @@ import com.example.toko_kelontong.ui.components.ListCard
 import com.example.toko_kelontong.ui.components.PillTone
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.Thumbnail
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -38,7 +37,7 @@ fun ProductRow(
 
     ListCard(modifier, onClick) {
         Thumbnail(
-            fallbackIcon = Icons.Outlined.Inventory2,
+            fallbackIcon = LarisIcons.Box,
             toneKey = product.category?.id ?: 0,
             imageUrl = product.photoUrl(),
         )

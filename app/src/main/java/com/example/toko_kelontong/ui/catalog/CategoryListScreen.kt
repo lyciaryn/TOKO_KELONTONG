@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -22,6 +19,7 @@ import com.example.toko_kelontong.ui.components.ListHeader
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -34,7 +32,7 @@ fun CategoryListContent(viewModel: CategoryViewModel, canManage: Boolean, onShow
     when (val current = state) {
         UiState.Loading -> SkeletonList()
         UiState.Empty -> EmptyState(
-            icon = Icons.Outlined.Category,
+            icon = LarisIcons.Tag,
             title = "Belum ada kategori",
             message = "Kategori yang ditambahkan akan tampil di sini.",
         )
@@ -80,7 +78,7 @@ private fun CategoryLazyList(
             EntityRow(
                 title = category.nama,
                 subtitle = if (category.jumlahProduk == 0) "Belum ada produk" else "${category.jumlahProduk} produk",
-                icon = Icons.Outlined.Sell,
+                icon = LarisIcons.Tag,
                 tone = parseHexColor(category.warna) ?: tones[category.id.mod(tones.size)],
                 onEdit = { onEdit(category) }.takeIf { canManage },
                 onDelete = { onDelete(category) }.takeIf { canManage },

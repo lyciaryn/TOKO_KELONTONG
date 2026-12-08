@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircleOutline
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
@@ -38,7 +36,7 @@ fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
         contentColor = colors.ink,
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(LarisIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -83,7 +81,7 @@ fun Banner(text: String, isError: Boolean, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                if (isError) Icons.Outlined.ErrorOutline else Icons.Outlined.CheckCircleOutline,
+                if (isError) LarisIcons.Alert else LarisIcons.Check,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )

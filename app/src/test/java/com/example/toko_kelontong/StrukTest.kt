@@ -78,4 +78,13 @@ class StrukTest {
         assertFalse(teks.contains("Catatan"))
         assertTrue(teks.startsWith("Toko Berkah Sari\n\n"))
     }
+
+    @Test
+    fun pola_barcode_sama_dengan_prototype() {
+        // "TRX-261207-003" -> digit 261207003 lalu ditambah 0 sampai 13 digit; 4 lebar per digit.
+        val pola = Struk.polaBarcode("TRX-261207-003")
+        assertEquals(52, pola.size)
+        assertEquals(listOf(3, 2, 1, 2), pola.take(4)) // digit 2
+        assertEquals(listOf(2, 1, 2, 1), pola.drop(8).take(4)) // digit 1
+    }
 }

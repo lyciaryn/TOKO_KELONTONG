@@ -8,7 +8,6 @@ object Routes {
     const val CATEGORIES = "categories?tab={tab}"
     const val UNITS = "units"
     const val PRODUCT_FORM = "products/form?id={id}&nama={nama}"
-    const val ISI_STOK = "products/{id}/isi-stok"
     const val CASHIER = "cashier"
     const val CASHIER_CART = "cashier/keranjang"
     const val CASHIER_PAY = "cashier/bayar"
@@ -34,8 +33,6 @@ object Routes {
 
     /** Form produk baru dengan nama sudah terisi, dari pencarian yang tidak menemukan apa-apa. */
     fun productFormBaru(nama: String) = "products/form?nama=${android.net.Uri.encode(nama)}"
-
-    fun isiStok(id: Int) = "products/$id/isi-stok"
 
     fun detailTransaksi(id: Int) = "history/$id"
 

@@ -15,12 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +50,7 @@ import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
@@ -121,7 +117,7 @@ private fun ColumnScope.IsiForm(
 
         Bagian("Jam operasional") {
             MenuGroup {
-                MenuRow(Icons.Outlined.Schedule, "Atur jadwal mingguan", "Jadwal buka per hari", onOpenJamOperasional)
+                MenuRow(LarisIcons.Clock, "Atur jadwal mingguan", state.ringkasanJam ?: "Jadwal buka per hari", onOpenJamOperasional)
             }
         }
     }
@@ -130,7 +126,7 @@ private fun ColumnScope.IsiForm(
         text = if (state.menyimpan) "Menyimpan..." else "Simpan profil toko",
         onClick = viewModel::simpan,
         enabled = !state.menyimpan,
-        leadingIcon = if (state.menyimpan) null else Icons.Outlined.Check,
+        leadingIcon = if (state.menyimpan) null else LarisIcons.Check,
         modifier = Modifier
             .navigationBarsPadding()
             .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp),
@@ -156,7 +152,7 @@ private fun HeroToko(state: ProfilTokoUiState, onPilihLogo: () -> Unit, onHapusL
                     StatusPill(it.keterangan, if (it.buka) PillTone.Positive else PillTone.Neutral)
                 }
                 if (state.logo.model != null) {
-                    FieldLink("Hapus logo", onHapusLogo, icon = Icons.Outlined.Delete)
+                    FieldLink("Hapus logo", onHapusLogo, icon = LarisIcons.Trash)
                 }
             }
         }
@@ -189,7 +185,7 @@ private fun KotakLogo(model: Any?, onClick: () -> Unit) {
                 modifier = Modifier.matchParentSize(),
             )
         } else {
-            Icon(Icons.Outlined.Storefront, contentDescription = null, tint = colors.accent, modifier = Modifier.size(30.dp))
+            Icon(LarisIcons.Store, contentDescription = null, tint = colors.accent, modifier = Modifier.size(30.dp))
         }
         Box(
             Modifier
@@ -200,7 +196,7 @@ private fun KotakLogo(model: Any?, onClick: () -> Unit) {
                 .background(colors.accent),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(14.dp))
+            Icon(LarisIcons.Camera, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(14.dp))
         }
     }
 }

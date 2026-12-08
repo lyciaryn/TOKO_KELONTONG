@@ -26,6 +26,8 @@ fun Thumbnail(
     imageUrl: String? = null,
     size: Dp = 52.dp,
     containerColor: Color? = null,
+    /** Warna ikon cadangan; bawaan hitam (onAccent). */
+    iconTint: Color? = null,
 ) {
     val tones = LarisTheme.colors.tones
     Box(
@@ -35,7 +37,7 @@ fun Thumbnail(
             .background(containerColor ?: tones[toneKey.mod(tones.size)]),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(fallbackIcon, null, Modifier.size(size / 2), tint = LarisTheme.colors.onAccent)
+        Icon(fallbackIcon, null, Modifier.size(size / 2), tint = iconTint ?: LarisTheme.colors.onAccent)
         if (!imageUrl.isNullOrBlank()) {
             AsyncImage(
                 model = imageUrl,

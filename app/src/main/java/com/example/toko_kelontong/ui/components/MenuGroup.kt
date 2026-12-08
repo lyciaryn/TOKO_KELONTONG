@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -91,7 +90,7 @@ fun MenuRow(
                         )
                     }
                 }
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = colors.ink3)
+                Icon(LarisIcons.ChevR, contentDescription = null, tint = colors.ink3)
             }
         }
     }
@@ -118,6 +117,8 @@ fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     showDivider: Boolean = false,
     enabled: Boolean = true,
+    /** Ikon dalam kotak 40x40 di kiri (".paylist .mi-ic"), mis. di daftar metode pembayaran. */
+    icon: ImageVector? = null,
 ) {
     val colors = LarisTheme.colors
     Column {
@@ -128,8 +129,13 @@ fun SwitchRow(
                 .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
                 .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (icon != null) 12.dp else 10.dp),
         ) {
+            if (icon != null) {
+                Box(Modifier.size(40.dp).background(colors.paper, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(19.dp), tint = colors.ink)
+                }
+            }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.5.sp), color = colors.ink)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = colors.ink3)

@@ -20,10 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -43,13 +39,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.example.toko_kelontong.data.model.QrisAccount
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
@@ -63,13 +60,14 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import kotlinx.coroutines.delay
 
 private val MethodOptions = listOf(
-    SegmentOption(PaymentMethod.Tunai, PaymentMethod.Tunai.label, Icons.Outlined.Payments),
-    SegmentOption(PaymentMethod.Transfer, PaymentMethod.Transfer.label, Icons.Outlined.AccountBalance),
-    SegmentOption(PaymentMethod.Qris, PaymentMethod.Qris.label, Icons.Outlined.QrCode),
+    SegmentOption(PaymentMethod.Tunai, PaymentMethod.Tunai.label, LarisIcons.Wallet),
+    SegmentOption(PaymentMethod.Transfer, PaymentMethod.Transfer.label, LarisIcons.Card),
+    SegmentOption(PaymentMethod.Qris, PaymentMethod.Qris.label, LarisIcons.Qr),
 )
 
 /** Langkah 3 dari 3: pembayaran. [onSaved] dipanggil setelah POST /transaksi berhasil. */
@@ -102,7 +100,7 @@ fun CashierPayScreen(
         ) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("TOTAL TAGIHAN", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
-                Text(formatRupiah(state.total), style = MaterialTheme.typography.headlineLarge)
+                Text(formatRupiah(state.total), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 42.sp, lineHeight = 46.sp))
                 Text(
                     "${formatQuantity(state.cart.jumlahItem)} item dari ${state.cart.jumlahProduk} produk",
                     style = MaterialTheme.typography.bodySmall,
@@ -158,7 +156,7 @@ fun CashierPayScreen(
                 text = if (state.isSaving) "Menyimpan…" else "Simpan transaksi",
                 onClick = viewModel::submit,
                 enabled = state.cart.items.isNotEmpty() && !state.isSaving && state.storeOpen,
-                leadingIcon = Icons.Rounded.Check,
+                leadingIcon = LarisIcons.Check,
             )
         }
     }
@@ -174,6 +172,7 @@ private fun CashSection(state: CashierUiState, viewModel: CashierViewModel) {
         onValueChange = viewModel::onCashReceivedChange,
         placeholder = "0",
         keyboardType = KeyboardType.Number,
+        prefix = "Rp",
         hint = state.cashReceived.takeIf { it.isNotEmpty() }?.let { formatRupiah(state.cashReceivedAmount) },
     )
     FlowRow(
@@ -235,67 +234,49 @@ private fun QrisCard(account: QrisAccount?, total: Double, confirmed: Boolean, o
             },
         )
     }
-    CashierCard {
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+    Column(verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
+        if (account == null) {
+            Text("Akun QRIS belum tersedia.", style = MaterialTheme.typography.bodySmall, color = colors.ink3)
+        } else {
+            KartuQris(
+                namaQris = account.namaQris,
+                namaToko = account.namaMerchant.ifBlank { account.namaQris },
+                nmid = account.nmid,
+                gambarUrl = account.gambarUrl,
+                total = total,
+            )
+            if (!confirmed) MenungguPembayaran()
+            if (!account.gambarUrl.isNullOrBlank()) {
+                GhostButton(
+                    "Tampilkan layar penuh ke pembeli",
+                    onClick = { layarPenuh = true },
+                    leadingIcon = LarisIcons.Qr,
+                )
+            }
+        }
+        // "label.check" di prototype: kotak centang + kalimat konfirmasi lengkap.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .clickable { onConfirmedChange(!confirmed) }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (account == null) {
-                Text("Akun QRIS belum tersedia.", style = MaterialTheme.typography.bodySmall, color = colors.ink3)
-            } else {
-                Text(account.namaMerchant, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    listOf(account.kotaMerchant, "NMID ${account.nmid}").filter { it.isNotBlank() }.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.ink3,
-                )
-                if (!account.gambarUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = account.gambarUrl,
-                        contentDescription = "Kode QRIS ${account.namaQris}",
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .size(200.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(Color.White),
-                    )
-                }
-                Text(
-                    "Minta pembeli scan dan bayar, lalu cek dana sudah masuk.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.ink2,
-                    textAlign = TextAlign.Center,
-                )
-                if (!confirmed) MenungguPembayaran()
-                if (!account.gambarUrl.isNullOrBlank()) {
-                    GhostButton(
-                        "Tampilkan layar penuh ke pembeli",
-                        onClick = { layarPenuh = true },
-                        leadingIcon = Icons.Outlined.QrCode,
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.small)
-                    .background(if (confirmed) colors.sage else colors.track)
-                    .clickable { onConfirmedChange(!confirmed) }
-                    .padding(end = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = confirmed,
-                    onCheckedChange = onConfirmedChange,
-                    colors = CheckboxDefaults.colors(checkedColor = colors.onSage, checkmarkColor = colors.card),
-                )
-                Text(
-                    "Dana sudah masuk",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (confirmed) colors.onSage else colors.ink,
-                )
-            }
+            Checkbox(
+                checked = confirmed,
+                onCheckedChange = onConfirmedChange,
+                colors = CheckboxDefaults.colors(checkedColor = colors.ink, checkmarkColor = colors.accent, uncheckedColor = colors.line),
+            )
+            Text(
+                buildAnnotatedString {
+                    append("Dana ")
+                    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(formatRupiah(total)) }
+                    append(" sudah masuk. Saya sudah cek notifikasi bank atau e-wallet toko.")
+                },
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.5.sp),
+                color = colors.ink,
+            )
         }
     }
 }

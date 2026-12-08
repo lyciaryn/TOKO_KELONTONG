@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,6 +36,7 @@ import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 /** Layar "Transaksi tersimpan"; isinya dari respons POST /transaksi. */
@@ -73,7 +71,7 @@ fun CashierSuccessScreen(
                     .background(colors.sage),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Check, null, Modifier.size(40.dp), tint = colors.onSage)
+                Icon(LarisIcons.Check, null, Modifier.size(40.dp), tint = colors.onSage)
             }
             Text("Transaksi tersimpan", style = MaterialTheme.typography.headlineMedium)
             if (receipt != null) {
@@ -96,7 +94,7 @@ fun CashierSuccessScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
         ) {
-            PrimaryButton("Transaksi baru", onClick = onNewTransaction, leadingIcon = Icons.Rounded.Add)
+            PrimaryButton("Transaksi baru", onClick = onNewTransaction, leadingIcon = LarisIcons.Plus)
             GhostButton(
                 "Lihat struk",
                 onClick = { receipt?.let { onViewReceipt(it.id) } },
@@ -139,7 +137,7 @@ private fun StockWarningCard(warnings: List<StockWarning>) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Outlined.WarningAmber, null, Modifier.size(18.dp))
+                Icon(LarisIcons.Alert, null, Modifier.size(18.dp))
                 Text("Peringatan stok menipis", style = MaterialTheme.typography.titleMedium)
             }
             warnings.forEach { Text(it.pesan, style = MaterialTheme.typography.bodySmall, color = colors.ink) }

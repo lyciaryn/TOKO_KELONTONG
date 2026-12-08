@@ -21,12 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -72,10 +67,11 @@ import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SmallButton
 import com.example.toko_kelontong.ui.components.SmallButtonStyle
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 private val REQUIRED_COLUMNS = listOf("nama", "kategori", "harga_beli", "harga_jual", "stok", "satuan")
-private val OPTIONAL_COLUMNS = listOf("barcode", "stok_minimum", "tgl_kedaluwarsa")
+private val OPTIONAL_COLUMNS = listOf("barcode", "stok_minimum", "harga_beli_kemasan", "isi_kemasan", "tgl_kedaluwarsa")
 private val SPREADSHEET_TYPES = arrayOf(
     "text/csv",
     "text/comma-separated-values",
@@ -157,7 +153,7 @@ private fun TemplateCard(onDownload: (String) -> Unit) {
                     .background(colors.onAccent, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.Description, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+                Icon(LarisIcons.File, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -166,14 +162,14 @@ private fun TemplateCard(onDownload: (String) -> Unit) {
                 onClick = { onDownload("csv") },
                 modifier = Modifier.weight(1f),
                 style = SmallButtonStyle.Translucent,
-                icon = Icons.Outlined.FileDownload,
+                icon = LarisIcons.Download,
             )
             SmallButton(
                 text = "Unduh Excel",
                 onClick = { onDownload("xlsx") },
                 modifier = Modifier.weight(1f),
                 style = SmallButtonStyle.Ink,
-                icon = Icons.Outlined.FileDownload,
+                icon = LarisIcons.Download,
             )
         }
         Text(
@@ -201,7 +197,7 @@ private fun TemplateCard(onDownload: (String) -> Unit) {
 private fun ColumnFormatCard(onOpenGuide: () -> Unit) {
     ReportCard {
         CardHeader("Format kolom", "Baris pertama berisi nama kolom. Kolom hitam wajib diisi.") {
-            SmallButton("Panduan", onOpenGuide, style = SmallButtonStyle.Outline, icon = Icons.Outlined.Info)
+            SmallButton("Panduan", onOpenGuide, style = SmallButtonStyle.Outline, icon = LarisIcons.Info)
         }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -210,6 +206,20 @@ private fun ColumnFormatCard(onOpenGuide: () -> Unit) {
             REQUIRED_COLUMNS.forEach { ColumnToken(it, required = true) }
             OPTIONAL_COLUMNS.forEach { ColumnToken(it, required = false) }
         }
+        Text(
+            buildAnnotatedString {
+                append("Beli per dus atau renteng? Kosongkan ")
+                withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append("harga_beli") }
+                append(" lalu isi ")
+                withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append("harga_beli_kemasan") }
+                append(" dan ")
+                withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append("isi_kemasan") }
+                append(". Harga beli per satuan dihitung otomatis.")
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = LarisTheme.colors.ink3,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 
@@ -261,7 +271,7 @@ private fun DropZone(onClick: () -> Unit) {
                 .background(colors.accent, RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.FileUpload, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(24.dp))
+            Icon(LarisIcons.Upload, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(24.dp))
         }
         Text(
             "Pilih file Excel atau CSV",
@@ -287,7 +297,7 @@ fun MistNote(text: AnnotatedString) {
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(Icons.Outlined.Info, contentDescription = null, tint = colors.onMist, modifier = Modifier.size(18.dp))
+        Icon(LarisIcons.Info, contentDescription = null, tint = colors.onMist, modifier = Modifier.size(18.dp))
         Text(
             text,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.5.sp, lineHeight = 19.sp),
@@ -302,7 +312,7 @@ private fun UploadingContent(stage: ImportStage.Uploading) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.padding(horizontal = LarisDimens.screenPadding)) {
             FileChip(
-                icon = Icons.Outlined.Description,
+                icon = LarisIcons.File,
                 title = stage.fileName,
                 subtitle = "Mengunggah dan memvalidasi ${stage.rows?.let { "$it baris" } ?: "file"}…",
             ) {
@@ -325,7 +335,7 @@ private fun DoneContent(stage: ImportStage.Done, onReset: () -> Unit, onShowProd
     val result = stage.result
     ScreenScrollColumn {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            FileChip(Icons.Outlined.Check, stage.fileName, "${result.berhasil + result.gagal} baris diproses")
+            FileChip(LarisIcons.Check, stage.fileName, "${result.berhasil + result.gagal} baris diproses")
             ResultCounters(result)
             if (result.barisGagal.isNotEmpty()) FailedRowsCard(result)
             if (result.produkBaru.isNotEmpty()) NewProductsCard(result)
@@ -384,7 +394,7 @@ private fun FailedRowsCard(result: ImportResult) {
                     toast.tampilkan("Laporan baris gagal disalin", JenisToast.Info)
                 },
                 style = SmallButtonStyle.Outline,
-                icon = Icons.Outlined.ContentCopy,
+                icon = LarisIcons.Copy,
             )
         }
         result.barisGagal.forEach { row ->
@@ -416,7 +426,14 @@ private fun NewProductsCard(result: ImportResult) {
             result.produkBaru.forEach { product ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        product.nama,
+                        buildAnnotatedString {
+                            append(product.nama)
+                            if (product.dariKemasan) {
+                                withStyle(SpanStyle(color = LarisTheme.colors.ink3, fontSize = 12.sp)) {
+                                    append(" · beli ${formatRupiah(product.hargaBeli)} dari kemasan")
+                                }
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.5.sp),
                         color = LarisTheme.colors.ink2,

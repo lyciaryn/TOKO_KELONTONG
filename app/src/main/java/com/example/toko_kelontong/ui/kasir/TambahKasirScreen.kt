@@ -9,10 +9,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +30,7 @@ import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -79,7 +77,7 @@ fun TambahKasirScreen(
             text = if (state.isSaving) "Menyimpan..." else "Buat akun kasir",
             onClick = viewModel::simpan,
             enabled = !state.isSaving,
-            leadingIcon = if (state.isSaving) null else Icons.Outlined.Check,
+            leadingIcon = if (state.isSaving) null else LarisIcons.Check,
             modifier = Modifier
                 .navigationBarsPadding()
                 .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp),
@@ -103,7 +101,7 @@ private fun TombolAcak(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+            Icon(LarisIcons.Spark, contentDescription = null, modifier = Modifier.size(16.dp))
             Text("Acak", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp))
         }
     }
@@ -146,7 +144,7 @@ private fun BarisHak(teks: String, boleh: Boolean) {
             contentColor = if (boleh) colors.onAccent else colors.ink3,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(if (boleh) Icons.Outlined.Check else Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(14.dp))
+                Icon(if (boleh) LarisIcons.Check else LarisIcons.X, contentDescription = null, modifier = Modifier.size(14.dp))
             }
         }
         Text(

@@ -1,28 +1,20 @@
 package com.example.toko_kelontong.ui.catalog
 
-import com.example.toko_kelontong.ui.components.BarcodeScannerIcon
-import com.example.toko_kelontong.ui.components.LocalToast
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.TrendingDown
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,8 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.toko_kelontong.data.model.Satuan
@@ -48,23 +43,26 @@ import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.common.rememberImagePicker
 import com.example.toko_kelontong.ui.components.DangerButton
 import com.example.toko_kelontong.ui.components.ErrorState
+import com.example.toko_kelontong.ui.components.FieldLink
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.ImageUploader
-import com.example.toko_kelontong.ui.components.FieldLink
 import com.example.toko_kelontong.ui.components.LarisDateField
 import com.example.toko_kelontong.ui.components.LarisSelectField
 import com.example.toko_kelontong.ui.components.LarisSheet
 import com.example.toko_kelontong.ui.components.LarisTextField
-import com.example.toko_kelontong.ui.components.SkeletonBlock
-import com.example.toko_kelontong.ui.components.rememberSkeletonColor
+import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SheetActions
 import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SheetIcon
+import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.SquareIconButton
+import com.example.toko_kelontong.ui.components.rememberSkeletonColor
+import com.example.toko_kelontong.ui.stok.RiwayatIsiStok
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -178,7 +176,7 @@ private fun ColumnScope.ProductFormBody(
             onSelect = { viewModel.onCategoryChange(it.id) },
             placeholder = "Pilih kategori",
             error = errors[ProductField.Category],
-            labelAction = { FieldLink("Kelola kategori", onManageCategories, icon = Icons.Outlined.Edit) },
+            labelAction = { FieldLink("Kelola kategori", onManageCategories, icon = LarisIcons.Edit) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
             LarisTextField(
@@ -212,7 +210,7 @@ private fun ColumnScope.ProductFormBody(
             placeholder = "Pilih satuan",
             error = errors[ProductField.Unit],
             hint = "Harga jual, stok, dan stok minimum dihitung per satuan ini.",
-            labelAction = { FieldLink("Kelola satuan", onManageUnits, icon = Icons.Outlined.Edit) },
+            labelAction = { FieldLink("Kelola satuan", onManageUnits, icon = LarisIcons.Edit) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
             LarisTextField(
@@ -237,7 +235,8 @@ private fun ColumnScope.ProductFormBody(
         }
         // Barang datang lebih enak dicatat lewat Isi stok: ada hitungan per dus dan riwayatnya.
         state.original?.let { produk ->
-            FieldLink("Isi stok (per satuan atau per dus)", { onIsiStok(produk.id) }, icon = Icons.Outlined.Add)
+            FieldLink("Isi stok", { onIsiStok(produk.id) }, icon = LarisIcons.Plus)
+            RiwayatIsiStok(state.riwayatStok, produk.satuan?.singkatan.orEmpty())
         }
         LarisDateField(
             label = "Tanggal kedaluwarsa (opsional)",
@@ -267,7 +266,7 @@ private fun ColumnScope.ProductFormBody(
     ) {
         if (viewModel.isEditing) {
             SquareIconButton(
-                icon = Icons.Outlined.Delete,
+                icon = LarisIcons.Trash,
                 contentDescription = "Hapus produk",
                 onClick = { confirmDelete = true },
                 danger = true,
@@ -277,7 +276,7 @@ private fun ColumnScope.ProductFormBody(
             text = if (state.saving) "Menyimpan..." else if (viewModel.isEditing) "Simpan perubahan" else "Simpan produk",
             onClick = viewModel::save,
             enabled = !state.saving,
-            leadingIcon = if (state.saving) null else Icons.Outlined.Check,
+            leadingIcon = if (state.saving) null else LarisIcons.Check,
             modifier = Modifier.weight(1f),
         )
     }
@@ -295,7 +294,7 @@ private fun ColumnScope.ProductFormBody(
 
     if (confirmDelete) {
         LarisSheet(onDismiss = { confirmDelete = false }) {
-            SheetIcon(Icons.Outlined.Delete)
+            SheetIcon(LarisIcons.Trash)
             SheetHeading(
                 "Hapus ${state.original?.nama.orEmpty()}?",
                 "Produk disembunyikan dari daftar. Riwayat transaksi tetap tersimpan.",
@@ -330,7 +329,7 @@ private fun ScanButton(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Icon(BarcodeScannerIcon, contentDescription = null, modifier = Modifier.size(17.dp))
+            Icon(LarisIcons.Scan, contentDescription = null, modifier = Modifier.size(17.dp))
             Text("Scan", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold))
         }
     }
@@ -374,7 +373,7 @@ private fun MarginNote(margin: Margin?, unitLabel: String?) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                if (margin?.isLoss == true) Icons.AutoMirrored.Outlined.TrendingDown else Icons.AutoMirrored.Outlined.TrendingUp,
+                if (margin?.isLoss == true) Icons.AutoMirrored.Outlined.TrendingDown else LarisIcons.Trend,
                 contentDescription = null,
                 modifier = Modifier.size(17.dp),
             )

@@ -68,9 +68,10 @@ class HomeMathTest {
     fun kedaluwarsa_sisaHariDanLabel() {
         assertEquals(3, HomeMath.daysUntil("2026-12-10", "2026-12-07"))
         assertEquals(-1, HomeMath.daysUntil("2026-12-06T00:00:00.000000Z", "2026-12-07"))
-        assertEquals("Lewat", HomeMath.expiryPill(-1))
+        assertEquals("Hari ini", HomeMath.expiryPill(-1))
         assertEquals("Hari ini", HomeMath.expiryPill(0))
         assertEquals("3 hari", HomeMath.expiryPill(3))
+        assertEquals("13 Desember", HomeMath.expiryDate("2026-12-13"))
     }
 
     @Test

@@ -2,21 +2,14 @@ package com.example.toko_kelontong.ui.stok
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -51,34 +44,33 @@ import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.InfoBox
 import com.example.toko_kelontong.ui.components.LarisSelectField
+import com.example.toko_kelontong.ui.components.LarisSheet
 import com.example.toko_kelontong.ui.components.LarisTextField
 import com.example.toko_kelontong.ui.components.PrimaryButton
-import com.example.toko_kelontong.ui.components.ScreenLayout
-import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
+import com.example.toko_kelontong.ui.components.SheetTitle
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-/** Layar "Isi stok": per satuan atau per kemasan (dus, renteng), lalu riwayat isi stok produk ini. */
+/**
+ * Lembar bawah "Isi stok" (".sheet" di prototype): per satuan atau per kemasan (dus, renteng).
+ * Dibuka dari kartu Stok menipis di Beranda dan dari form produk. Riwayat isi stok tampil di form produk.
+ */
 @Composable
-fun IsiStokScreen(viewModel: IsiStokViewModel, onBack: () -> Unit, onSelesai: () -> Unit) {
+fun LembarIsiStok(viewModel: IsiStokViewModel, onDismiss: () -> Unit, onSelesai: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     CollectFormEvents(viewModel.events, onSuccess = onSelesai)
 
-    ScreenLayout(
-        title = "Isi stok",
-        subtitle = state.produk.nama.ifEmpty { null },
-        isSubtitleLoading = state.muat is UiState.Loading,
-        onBack = onBack,
-        modifier = Modifier.imePadding(),
-    ) {
+    LarisSheet(onDismiss = onDismiss) {
+        SheetTitle("Isi stok")
         when (val muat = state.muat) {
             UiState.Loading, UiState.Empty -> Kerangka()
             is UiState.Error -> ErrorState(muat.message, viewModel::muat)
@@ -88,26 +80,23 @@ fun IsiStokScreen(viewModel: IsiStokViewModel, onBack: () -> Unit, onSelesai: ()
 }
 
 @Composable
-private fun ColumnScope.Kerangka() {
+private fun Kerangka() {
     val color = rememberSkeletonColor()
-    ScreenScrollColumn(Modifier.weight(1f)) {
-        SkeletonBlock(color, Modifier.fillMaxWidth().height(72.dp))
-        SkeletonBlock(color, Modifier.fillMaxWidth().height(52.dp))
-        SkeletonBlock(color, Modifier.fillMaxWidth().height(54.dp))
-        SkeletonBlock(color, Modifier.fillMaxWidth().height(54.dp))
-        SkeletonBlock(color, Modifier.fillMaxWidth().height(110.dp))
-    }
+    SkeletonBlock(color, Modifier.fillMaxWidth().height(72.dp))
+    SkeletonBlock(color, Modifier.fillMaxWidth().height(52.dp))
+    SkeletonBlock(color, Modifier.fillMaxWidth().height(54.dp))
+    SkeletonBlock(color, Modifier.fillMaxWidth().height(110.dp))
 }
 
 @Composable
-private fun ColumnScope.Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
+private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
     val form = state.form
     val errors = state.errors
     val singkatan = state.satuan?.singkatan ?: "satuan"
     val namaKemasan = state.kemasan?.nama?.lowercase() ?: "kemasan"
     val keyboard = if (state.satuan?.bolehDesimal == true) KeyboardType.Decimal else KeyboardType.Number
 
-    ScreenScrollColumn(Modifier.weight(1f)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         KartuProduk(state.produk)
         SegmentedControl(
             options = listOf(
@@ -174,8 +163,8 @@ private fun ColumnScope.Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) 
                 keyboardType = keyboard,
                 trailing = {
                     Row {
-                        IconButton(onClick = { viewModel.geserQty(-1) }) { Icon(Icons.Outlined.Remove, "Kurangi") }
-                        IconButton(onClick = { viewModel.geserQty(1) }) { Icon(Icons.Outlined.Add, "Tambah") }
+                        IconButton(onClick = { viewModel.geserQty(-1) }) { Icon(LarisIcons.Minus, "Kurangi") }
+                        IconButton(onClick = { viewModel.geserQty(1) }) { Icon(LarisIcons.Plus, "Tambah") }
                     }
                 },
             )
@@ -191,27 +180,22 @@ private fun ColumnScope.Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) 
 
         Ringkasan(state)
         CatatanHarga(state, viewModel::ubahPerbaruiHarga)
-        Riwayat(state.riwayat, singkatan)
+        PrimaryButton(
+            text = if (state.menyimpan) "Menyimpan..." else "Tambahkan ke stok",
+            onClick = viewModel::simpan,
+            enabled = !state.menyimpan,
+            leadingIcon = if (state.menyimpan) null else LarisIcons.Check,
+        )
     }
-
-    PrimaryButton(
-        text = if (state.menyimpan) "Menyimpan..." else "Tambahkan ke stok",
-        onClick = viewModel::simpan,
-        enabled = !state.menyimpan,
-        leadingIcon = if (state.menyimpan) null else Icons.Outlined.Check,
-        modifier = Modifier
-            .navigationBarsPadding()
-            .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp)
-            .fillMaxWidth(),
-    )
 }
+
 
 @Composable
 private fun KartuProduk(produk: Product) {
     val singkatan = produk.satuan?.singkatan.orEmpty()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Thumbnail(
-            fallbackIcon = Icons.Outlined.Inventory2,
+            fallbackIcon = LarisIcons.Box,
             toneKey = produk.category?.id ?: 0,
             imageUrl = produk.photoUrl(),
             size = 48.dp,
@@ -344,7 +328,7 @@ private fun Catatan(text: AnnotatedString, latar: Color, isi: Color) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(17.dp))
+            Icon(LarisIcons.Check, contentDescription = null, modifier = Modifier.size(17.dp))
             Text(text, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
         }
     }
@@ -352,7 +336,7 @@ private fun Catatan(text: AnnotatedString, latar: Color, isi: Color) {
 
 /** "7 Des · 2 dus × 24 · Tri Wijaya        +48 · Rp2.625/pcs" */
 @Composable
-private fun Riwayat(riwayat: List<StokMasuk>, singkatan: String) {
+fun RiwayatIsiStok(riwayat: List<StokMasuk>, singkatan: String) {
     if (riwayat.isEmpty()) return
     val colors = LarisTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

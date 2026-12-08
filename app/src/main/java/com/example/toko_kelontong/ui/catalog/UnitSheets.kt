@@ -2,10 +2,7 @@ package com.example.toko_kelontong.ui.catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,6 +18,7 @@ import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SheetTitle
 import com.example.toko_kelontong.ui.components.SwitchRow
+import com.example.toko_kelontong.ui.theme.LarisIcons
 
 @Composable
 fun UnitSheetHost(
@@ -44,7 +42,7 @@ fun UnitSheetHost(
                 onSave = onSave,
             )
             is UnitSheet.ConfirmDelete -> {
-                SheetIcon(Icons.Outlined.Delete)
+                SheetIcon(LarisIcons.Trash)
                 SheetHeading("Hapus ${sheet.unit.nama}?", "Satuan ini tidak dipakai produk mana pun dan akan dihapus permanen.")
                 SheetActions {
                     GhostButton("Batal", onDismiss, Modifier.weight(1f), enabled = !state.busy)
@@ -57,7 +55,7 @@ fun UnitSheetHost(
                 }
             }
             is UnitSheet.InUse -> {
-                SheetIcon(Icons.Outlined.ReportProblem, SheetIconTone.Lime)
+                SheetIcon(LarisIcons.Alert, SheetIconTone.Lime)
                 SheetHeading(
                     "${sheet.unit.nama} masih dipakai",
                     "Ada ${sheet.unit.jumlahProduk} produk yang memakai satuan ini. " +
@@ -111,6 +109,6 @@ private fun UnitEditorContent(
         text = if (busy) "Menyimpan..." else "Simpan satuan",
         onClick = onSave,
         enabled = !busy,
-        leadingIcon = if (busy) null else Icons.Outlined.Check,
+        leadingIcon = if (busy) null else LarisIcons.Check,
     )
 }

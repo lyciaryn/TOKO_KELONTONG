@@ -1,6 +1,7 @@
 package com.example.toko_kelontong.ui.kas
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -9,19 +10,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +56,7 @@ import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.home.HeroCard
 import com.example.toko_kelontong.ui.home.HeroPaper
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.text.SimpleDateFormat
@@ -125,6 +125,7 @@ private fun ColumnScope.Isi(state: TutupKasUiState, viewModel: TutupKasViewModel
                 "QRIS" to formatRupiah(penjualan.qris),
                 "Transfer" to formatRupiah(penjualan.transfer),
             ),
+            statsBerkotak = true,
         )
 
         if (!state.mengisi && tutupKas != null) {
@@ -141,7 +142,7 @@ private fun ColumnScope.Isi(state: TutupKasUiState, viewModel: TutupKasViewModel
             text = if (state.menyimpan) "Menyimpan..." else "Simpan tutup kas",
             onClick = viewModel::simpan,
             enabled = !state.menyimpan,
-            leadingIcon = if (state.menyimpan) null else Icons.Outlined.Check,
+            leadingIcon = if (state.menyimpan) null else LarisIcons.Check,
             modifier = Modifier
                 .navigationBarsPadding()
                 .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp)
@@ -212,9 +213,10 @@ private fun BarisPecahan(pecahan: Int, lembar: Int, onGeser: (Int) -> Unit, onKe
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
             modifier = Modifier.width(92.dp),
         )
-        Surface(shape = MaterialTheme.shapes.medium, color = colors.track) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onGeser(-1) }) { Icon(Icons.Outlined.Remove, "Kurangi ${formatRupiah(pecahan.toDouble())}") }
+        // ".qty": latar abu muda, tombol kotak putih kecil di kiri-kanan angka.
+        Surface(shape = RoundedCornerShape(13.dp), color = colors.paper) {
+            Row(Modifier.padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                TombolPecahan(LarisIcons.Minus, "Kurangi ${formatRupiah(pecahan.toDouble())}") { onGeser(-1) }
                 BasicTextField(
                     value = if (lembar == 0) "" else lembar.toString(),
                     onValueChange = onKetik,
@@ -234,7 +236,7 @@ private fun BarisPecahan(pecahan: Int, lembar: Int, onGeser: (Int) -> Unit, onKe
                         isi()
                     },
                 )
-                IconButton(onClick = { onGeser(1) }) { Icon(Icons.Outlined.Add, "Tambah ${formatRupiah(pecahan.toDouble())}") }
+                TombolPecahan(LarisIcons.Plus, "Tambah ${formatRupiah(pecahan.toDouble())}") { onGeser(1) }
             }
         }
         Text(
@@ -298,7 +300,7 @@ private fun SudahDitutup(tutupKas: TutupKas, onHitungUlang: () -> Unit) {
         Baris("Seharusnya", formatRupiah(tutupKas.kasSeharusnya))
         Baris("Omzet", formatRupiah(tutupKas.omzet))
         tutupKas.catatan?.let { Baris("Catatan", it) }
-        GhostButton("Hitung ulang", onClick = onHitungUlang, leadingIcon = Icons.Outlined.Refresh)
+        GhostButton("Hitung ulang", onClick = onHitungUlang, leadingIcon = LarisIcons.Refresh)
     }
 }
 
@@ -320,7 +322,7 @@ private fun Riwayat(riwayat: List<TutupKas>, pemilik: Boolean) {
         riwayat.forEachIndexed { i, kas ->
             if (i > 0) HorizontalDivider(color = colors.line)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Thumbnail(Icons.Outlined.AccountBalanceWallet, toneKey = 0, size = 38.dp, containerColor = colors.mist)
+                Thumbnail(LarisIcons.Wallet, toneKey = 0, size = 38.dp, containerColor = colors.mist)
                 Column(Modifier.weight(1f)) {
                     Text(tanggalSingkat(kas.tanggal), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold))
                     Text(
@@ -395,3 +397,18 @@ private fun jam(iso: String): String? = runCatching {
     val waktu = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(iso)!!
     SimpleDateFormat("HH.mm", indonesia).format(waktu)
 }.getOrNull()
+
+@Composable
+private fun TombolPecahan(ikon: ImageVector, keterangan: String, onClick: () -> Unit) {
+    val colors = LarisTheme.colors
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(32.dp),
+        shape = RoundedCornerShape(10.dp),
+        color = colors.card,
+        contentColor = colors.ink,
+        shadowElevation = 1.dp,
+    ) {
+        Box(contentAlignment = Alignment.Center) { Icon(ikon, keterangan, Modifier.size(16.dp)) }
+    }
+}

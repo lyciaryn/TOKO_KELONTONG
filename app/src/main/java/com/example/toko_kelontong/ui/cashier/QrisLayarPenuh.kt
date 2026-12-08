@@ -1,18 +1,14 @@
 package com.example.toko_kelontong.ui.cashier
 
 import android.view.WindowManager
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,20 +17,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import coil3.compose.AsyncImage
 import com.example.toko_kelontong.data.model.QrisAccount
-import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 /**
@@ -65,21 +58,14 @@ fun QrisLayarPenuh(
             ) {
                 Text("TUNJUKKAN KE PEMBELI", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
                 Spacer(Modifier.weight(1f))
-                Text(account.namaMerchant.ifBlank { account.namaQris }, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                if (account.nmid.isNotBlank()) {
-                    Text("NMID ${account.nmid}", style = MaterialTheme.typography.bodySmall, color = colors.ink3)
-                }
-                AsyncImage(
-                    model = account.gambarUrl,
-                    contentDescription = "Kode QRIS ${account.namaQris}",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .background(Color.White, MaterialTheme.shapes.medium)
-                        .padding(12.dp),
+                KartuQris(
+                    namaQris = account.namaQris,
+                    namaToko = account.namaMerchant.ifBlank { account.namaQris },
+                    nmid = account.nmid,
+                    gambarUrl = account.gambarUrl,
+                    total = total,
+                    ukuranQr = 236.dp,
                 )
-                Text(formatRupiah(total), style = MaterialTheme.typography.headlineLarge)
                 Text(
                     "Pembeli scan dengan aplikasi bank atau e-wallet apa pun yang mendukung QRIS.",
                     style = MaterialTheme.typography.bodySmall,
@@ -92,7 +78,7 @@ fun QrisLayarPenuh(
                     PrimaryButton(
                         "Sudah dibayar",
                         onClick = onSudahDibayar,
-                        leadingIcon = Icons.Rounded.Check,
+                        leadingIcon = LarisIcons.Check,
                         modifier = Modifier.weight(1f),
                     )
                 }

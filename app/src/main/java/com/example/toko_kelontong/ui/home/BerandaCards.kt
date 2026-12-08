@@ -11,14 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,7 +45,6 @@ import com.example.toko_kelontong.data.model.RentangBeranda
 import com.example.toko_kelontong.ui.catalog.photoUrl
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
-import com.example.toko_kelontong.ui.common.isoToDisplay
 import com.example.toko_kelontong.ui.common.isoToMillis
 import com.example.toko_kelontong.ui.common.millisToIso
 import com.example.toko_kelontong.ui.common.todayIso
@@ -62,6 +56,7 @@ import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.report.CardHeader
 import com.example.toko_kelontong.ui.report.ReportCard
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 /** Rentang kustom paling panjang, sama dengan aturan di API. */
@@ -107,20 +102,22 @@ fun RentangChips(terpilih: RentangBeranda, labelKustom: String?, onPilih: (Renta
 @Composable
 private fun Chip(label: String, aktif: Boolean, ikonKalender: Boolean, onClick: () -> Unit) {
     val colors = LarisTheme.colors
+    // ".chip": tinggi 36, sudut 12, garis 1,5; yang aktif hitam.
     Surface(
         onClick = onClick,
+        modifier = Modifier.height(36.dp),
         shape = RoundedCornerShape(12.dp),
         color = if (aktif) colors.ink else colors.card,
-        contentColor = if (aktif) colors.card else colors.ink,
-        border = if (aktif) null else BorderStroke(1.dp, colors.line),
+        contentColor = if (aktif) colors.paper else colors.ink2,
+        border = if (aktif) null else BorderStroke(1.5.dp, colors.line),
     ) {
         Row(
-            Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            if (ikonKalender) Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(14.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp))
+            if (ikonKalender) Icon(LarisIcons.Calendar, null, Modifier.size(14.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold))
         }
     }
 }
@@ -226,7 +223,7 @@ fun KartuPerKasir(perKasir: List<PenjualanKasir>, subtitle: String, onOpenKasir:
     val teratas = perKasir.firstOrNull()?.total?.takeIf { it > 0 } ?: 1.0
     ReportCard {
         CardHeader("Penjualan per kasir", subtitle) {
-            SmallButton("Kasir", onClick = onOpenKasir, style = SmallButtonStyle.Outline, icon = Icons.Outlined.Group)
+            SmallButton("Kasir", onClick = onOpenKasir, style = SmallButtonStyle.Outline, icon = LarisIcons.Users)
         }
         if (perKasir.isEmpty()) {
             Text("Belum ada transaksi di rentang ini.", style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
@@ -311,11 +308,11 @@ fun KartuKedaluwarsa(products: List<Product>) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Thumbnail(Icons.Outlined.Inventory2, toneKey = p.category?.id ?: 0, imageUrl = p.photoUrl(), size = 42.dp)
+                Thumbnail(LarisIcons.Box, toneKey = p.category?.id ?: 0, imageUrl = p.photoUrl(), size = 42.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(p.nama, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
-                        "${isoToDisplay(p.kedaluwarsa.orEmpty().take(10))} · sisa ${formatQuantity(p.stok)} ${p.satuan?.nama.orEmpty().lowercase()}",
+                        "${HomeMath.expiryDate(p.kedaluwarsa)} · sisa ${formatQuantity(p.stok)} ${p.satuan?.nama.orEmpty().lowercase()}",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.ink3,
                     )

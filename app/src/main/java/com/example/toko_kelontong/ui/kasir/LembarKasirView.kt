@@ -8,14 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,6 +48,7 @@ import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SheetTitle
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import kotlinx.coroutines.launch
 
@@ -77,7 +73,7 @@ fun LembarKasirView(
             is LembarKasir.Ubah -> IsiUbah(lembar, memproses, errorUmum, onIsiUbah, onSimpanUbah)
             is LembarKasir.PasswordBaru -> IsiPasswordBaru(lembar, onTutup)
             is LembarKasir.Hapus -> {
-                SheetIcon(Icons.Outlined.Delete)
+                SheetIcon(LarisIcons.Trash)
                 SheetHeading(
                     "Hapus akun ${namaDepan(lembar.kasir)}?",
                     "Akun belum punya transaksi dan akan dihapus permanen.",
@@ -92,7 +88,7 @@ fun LembarKasirView(
             }
             is LembarKasir.TidakBisaDihapus -> {
                 val kasir = lembar.kasir
-                SheetIcon(Icons.Outlined.ReportProblem, SheetIconTone.Lime)
+                SheetIcon(LarisIcons.Alert, SheetIconTone.Lime)
                 SheetHeading(
                     "Akun tidak bisa dihapus",
                     "${namaDepan(kasir)} sudah mencatat ${kasir.totalTransaksi.takeIf { it > 0 } ?: "beberapa"} transaksi. " +
@@ -144,7 +140,7 @@ private fun IsiDetail(
                 }
                 append(" Reset password untuk membukanya sekarang.")
             },
-            icon = Icons.Outlined.Lock,
+            icon = LarisIcons.Lock,
         )
         kasir.gagalLogin > 0 -> Text(
             "${kasir.gagalLogin} kali salah password sejak terakhir berhasil masuk.",
@@ -154,18 +150,18 @@ private fun IsiDetail(
     }
     MenuGroup {
         MenuRow(
-            icon = if (kasir.isAktif) Icons.Outlined.Lock else Icons.Outlined.LockOpen,
+            icon = if (kasir.isAktif) LarisIcons.Lock else LarisIcons.Check,
             title = if (kasir.isAktif) "Nonaktifkan akun" else "Aktifkan akun",
             subtitle = if (kasir.isAktif) "Kasir tidak bisa masuk sampai diaktifkan lagi" else "Kasir bisa masuk kembali",
             onClick = { if (!memproses) onUbahStatus(kasir) },
         )
         MenuRow(
-            Icons.Outlined.Key, if (memproses) "Membuat password..." else "Reset password",
+            LarisIcons.Key, if (memproses) "Membuat password..." else "Reset password",
             "Buat password sementara baru", { if (!memproses) onResetPassword(kasir) }, showDivider = true,
         )
-        MenuRow(Icons.Outlined.Edit, "Ubah data", "Nama dan nomor HP", { onUbah(kasir) }, showDivider = true)
+        MenuRow(LarisIcons.Edit, "Ubah data", "Nama dan nomor HP", { onUbah(kasir) }, showDivider = true)
         MenuRow(
-            Icons.Outlined.Delete, "Hapus akun",
+            LarisIcons.Trash, "Hapus akun",
             if (kasir.totalTransaksi > 0) "Hanya untuk kasir tanpa transaksi" else "Hapus permanen",
             { onHapus(kasir) }, showDivider = true,
         )
@@ -197,7 +193,7 @@ private fun IsiPasswordBaru(lembar: LembarKasir.PasswordBaru, onSelesai: () -> U
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val toast = LocalToast.current
-    SheetIcon(Icons.Outlined.Key, SheetIconTone.Lime)
+    SheetIcon(LarisIcons.Key, SheetIconTone.Lime)
     SheetHeading(
         "Password baru ${namaDepan(lembar.kasir)}",
         "Berikan password ini ke kasir. Password lama tidak berlaku lagi.",
@@ -226,7 +222,7 @@ private fun IsiPasswordBaru(lembar: LembarKasir.PasswordBaru, onSelesai: () -> U
                     toast.tampilkan("Password disalin")
                 }
             }) {
-                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = colors.ink)
+                Icon(LarisIcons.Copy, contentDescription = null, modifier = Modifier.size(15.dp), tint = colors.ink)
                 Text(" Salin", style = MaterialTheme.typography.labelMedium, color = colors.ink)
             }
         }

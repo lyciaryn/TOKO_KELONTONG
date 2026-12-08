@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,10 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,6 +38,7 @@ import com.example.toko_kelontong.ui.components.JenisToast
 import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.theme.Elevation
 import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -112,13 +110,14 @@ fun ProductImage(
     modifier: Modifier = Modifier,
 ) {
     val colors = LarisTheme.colors
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .background(colors.tones[toneKey.mod(colors.tones.size)]),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Outlined.Inventory2, null, Modifier.size(28.dp), tint = colors.onAccent)
+        // Ikon mengikuti besar kotak, seperti ".thumb.sq" (38) dan ".thumb" (24) di prototype.
+        Icon(LarisIcons.Box, null, Modifier.size((maxWidth * 0.4f).coerceIn(22.dp, 38.dp)), tint = colors.onAccent)
         val url = realPhotoUrl(imageUrl)
         if (url != null) {
             AsyncImage(
@@ -216,7 +215,7 @@ fun ProductCard(
                         .background(colors.accent),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Add, "Tambah ${product.nama}", Modifier.size(20.dp), tint = colors.onAccent)
+                    Icon(LarisIcons.Plus, "Tambah ${product.nama}", Modifier.size(20.dp), tint = colors.onAccent)
                 }
             }
         }
@@ -270,7 +269,7 @@ fun CartBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Lanjut", style = MaterialTheme.typography.labelLarge, color = colors.ink)
-            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = colors.ink)
+            Icon(LarisIcons.ChevR, null, Modifier.size(18.dp), tint = colors.ink)
         }
     }
 }

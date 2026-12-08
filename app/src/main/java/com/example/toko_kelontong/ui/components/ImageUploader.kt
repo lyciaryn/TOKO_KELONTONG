@@ -1,10 +1,5 @@
 package com.example.toko_kelontong.ui.components
 
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,10 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,12 +21,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 @Composable
@@ -72,8 +70,8 @@ fun ImageUploader(
                             .padding(10.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        UploaderAction("Ganti foto", Icons.Outlined.Image, onPick)
-                        UploaderAction(null, Icons.Outlined.Delete, onRemove)
+                        UploaderAction("Ganti foto", LarisIcons.Image, onPick)
+                        UploaderAction(null, LarisIcons.Trash, onRemove)
                     }
                 }
             }
@@ -99,7 +97,7 @@ private fun EmptyUploader(title: String, hint: String, onPick: () -> Unit) {
                     .background(colors.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = colors.primaryIcon)
+                Icon(LarisIcons.Camera, contentDescription = null, tint = colors.primaryIcon)
             }
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.ink)
             Text(hint, style = MaterialTheme.typography.bodySmall, color = colors.ink3, textAlign = TextAlign.Center)

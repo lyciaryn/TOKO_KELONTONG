@@ -2,10 +2,6 @@ package com.example.toko_kelontong.ui.account
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DesktopWindows
-import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,12 +11,13 @@ import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.data.local.ThemeMode
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
+import com.example.toko_kelontong.ui.theme.LarisIcons
 import com.example.toko_kelontong.ui.theme.LarisTheme
 
 private val ThemeOptions = listOf(
-    SegmentOption(ThemeMode.Light, "Terang", Icons.Outlined.LightMode),
-    SegmentOption(ThemeMode.Dark, "Gelap", Icons.Outlined.DarkMode),
-    SegmentOption(ThemeMode.System, "Sistem", Icons.Outlined.DesktopWindows),
+    SegmentOption(ThemeMode.Light, "Terang", LarisIcons.Sun),
+    SegmentOption(ThemeMode.Dark, "Gelap", LarisIcons.Moon),
+    SegmentOption(ThemeMode.System, "Sistem", LarisIcons.Monitor),
 )
 
 @Composable
