@@ -38,7 +38,10 @@ fun Tenda(
     terisi: Float = JUMLAH_GARIS.toFloat(),
 ) {
     val colors = LarisTheme.colors
-    val putih = if (LocalDarkTheme.current) Color(0xFFF6F5FA) else Color.White
+    val gelap = LocalDarkTheme.current
+    val putih = if (gelap) Color(0xFFF6F5FA) else Color.White
+    // Garis yang belum terisi: di tema gelap cukup terang supaya ikon status bar (gelap) tetap terbaca.
+    val kosong = if (gelap) Color(0xFF8D8F99) else colors.track
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val lengkung = maxWidth / JUMLAH_GARIS / 2
         Canvas(Modifier.fillMaxWidth().height(tinggiGaris + lengkung + 2.dp)) {
@@ -47,7 +50,7 @@ fun Tenda(
             val tebal = 2.dp.toPx()
             repeat(JUMLAH_GARIS) { i ->
                 val warna = when {
-                    i >= terisi -> colors.track
+                    i >= terisi -> kosong
                     i % 2 == 0 -> colors.accent
                     else -> putih
                 }
