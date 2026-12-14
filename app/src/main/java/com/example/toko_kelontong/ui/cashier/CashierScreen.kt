@@ -23,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -56,12 +55,12 @@ import com.example.toko_kelontong.ui.theme.LarisTheme
 fun CashierScreen(
     viewModel: CashierViewModel,
     onNext: () -> Unit,
+    onOpenScanner: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val products = viewModel.products.collectAsLazyPagingItems()
     val bottomInset = LocalScreenBottomInset.current
     val hasCart = state.cart.items.isNotEmpty()
-    val context = LocalContext.current
 
     LaunchedEffect(Unit) { viewModel.onPickScreenShown() }
     // Setelah transaksi tersimpan, stok di server berubah -> muat ulang grid.
@@ -77,11 +76,7 @@ fun CashierScreen(
                     SquareIconButton(
                         LarisIcons.Scan,
                         "Scan barcode",
-                        onClick = {
-                            if (viewModel.canScan()) {
-                                scanBarcode(context, viewModel::onBarcodeScanned, viewModel::onScanFailed)
-                            }
-                        },
+                        onClick = { if (viewModel.canScan()) onOpenScanner() },
                         primary = true,
                     )
                 },

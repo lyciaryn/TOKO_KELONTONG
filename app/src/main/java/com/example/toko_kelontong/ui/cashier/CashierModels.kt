@@ -43,6 +43,8 @@ data class CashierUiState(
     val receipt: Transaction? = null,
     /** Naik setiap stok berubah di server (setelah transaksi) agar grid produk dimuat ulang. */
     val productsVersion: Int = 0,
+    /** Hasil scan terakhir di layar pemindai ("Gula Pasir ditambahkan…" atau pesan error). */
+    val scanFeedback: ScanFeedback? = null,
 ) {
     /** Status belum diketahui dianggap buka; server tetap menolak (423) bila tutup. */
     val storeOpen: Boolean get() = storeStatus?.buka != false
@@ -59,6 +61,9 @@ data class CashierUiState(
     fun isMethodActive(method: PaymentMethod): Boolean =
         paymentMethods?.infoOf(method)?.aktif ?: true
 }
+
+/** Umpan balik singkat di layar pemindai. [id] unik agar scan berulang tetap memicu bunyi/getar. */
+data class ScanFeedback(val id: Long, val text: String, val isError: Boolean)
 
 sealed interface CashierEvent {
     data class Message(val text: String, val isError: Boolean = true) : CashierEvent

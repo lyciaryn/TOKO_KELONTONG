@@ -23,6 +23,19 @@ fun NavGraphBuilder.cashierGraph(container: AppContainer, navController: NavHost
         CashierScreen(
             viewModel = cashierViewModel(container),
             onNext = { navController.navigate(Routes.CASHIER_CART) },
+            onOpenScanner = { navController.navigate(Routes.CASHIER_SCAN) },
+        )
+    }
+    detailScreen(Routes.CASHIER_SCAN) {
+        CashierScanScreen(
+            viewModel = cashierViewModel(container),
+            onBack = { navController.popBackStack() },
+            // Selesai memindai -> langsung ke keranjang; tombol kembali di sana kembali ke layar kasir.
+            onNext = {
+                navController.navigate(Routes.CASHIER_CART) {
+                    popUpTo(Routes.CASHIER_SCAN) { inclusive = true }
+                }
+            },
         )
     }
     detailScreen(Routes.CASHIER_CART) {
