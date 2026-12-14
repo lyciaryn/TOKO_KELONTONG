@@ -70,6 +70,8 @@ class CashierViewModel(
     /** Panggilan keranjang dijalankan berurutan agar hasilnya tidak saling menimpa. */
     private val cartMutex = Mutex()
 
+    private var scanFeedbackSeq = 0L
+
     /** UUID id_permintaan transaksi yang sedang dibayar; dipakai ulang saat kirim ulang. */
     private var pendingRequestId: String? = null
 
@@ -173,6 +175,39 @@ class CashierViewModel(
         message(reason)
     }
 
+    // ---------- Pemindai terus-menerus (kamera tetap terbuka) ----------
+
+    fun onScannerOpened() {
+        _state.update { it.copy(scanFeedback = null) }
+    }
+
+    /**
+     * Kasir menekan tombol scan setelah barcode terbaca di kamera: tepat satu kali masuk keranjang
+     * per tekanan. Hasilnya ditampilkan sebagai [ScanFeedback], bukan toast, karena layar pemindai
+     * tetap terbuka.
+     */
+    fun onScanConfirmed(raw: String) {
+        val code = raw.trim()
+        val s = _state.value
+        if (s.cartBusy) return // tekanan beruntun saat permintaan sebelumnya belum selesai
+        when {
+            !CashierMath.looksLikeBarcode(code) -> showScanFeedback("Kode ini bukan barcode produk.", isError = true)
+            !s.storeOpen -> showScanFeedback(s.closedMessage, isError = true)
+            else -> cartCall(
+                onSuccess = { showScanFeedback(it ?: "Produk ditambahkan ke keranjang.", isError = false) },
+                onError = { showScanFeedback(it, isError = true) },
+            ) { cashierRepository.addBarcode(code) }
+        }
+    }
+
+    fun clearScanFeedback(id: Long) {
+        _state.update { if (it.scanFeedback?.id == id) it.copy(scanFeedback = null) else it }
+    }
+
+    private fun showScanFeedback(text: String, isError: Boolean) {
+        _state.update { it.copy(scanFeedback = ScanFeedback(++scanFeedbackSeq, text, isError)) }
+    }
+
     fun addByBarcode(barcode: String, clearSearch: Boolean = false) {
         if (!guardStoreOpen()) return
         cartCall(onSuccess = { serverMessage ->
@@ -226,6 +261,7 @@ class CashierViewModel(
 
     private fun cartCall(
         onSuccess: (serverMessage: String?) -> Unit = {},
+        onError: (String) -> Unit = { message(it) },
         call: suspend () -> ApiResult<Cart>,
     ) {
         viewModelScope.launch {
@@ -238,7 +274,7 @@ class CashierViewModel(
                     }
                     is ApiResult.Error -> {
                         _state.update { it.copy(cartBusy = false) }
-                        message(result.message)
+                        onError(result.message)
                         if (result.code == HTTP_LOCKED) refreshStoreStatus()
                     }
                 }

@@ -9,6 +9,7 @@ object Routes {
     const val UNITS = "units"
     const val PRODUCT_FORM = "products/form?id={id}&nama={nama}"
     const val CASHIER = "cashier"
+    const val CASHIER_SCAN = "cashier/scan"
     const val CASHIER_CART = "cashier/keranjang"
     const val CASHIER_PAY = "cashier/bayar"
     const val CASHIER_SUCCESS = "cashier/sukses"
