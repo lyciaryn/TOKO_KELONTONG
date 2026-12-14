@@ -60,6 +60,8 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    // Splash sistem (Android 12+ dan versi lama) yang menyambung ke animasi splash Compose
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
 
     implementation(platform(libs.androidx.compose.bom))
