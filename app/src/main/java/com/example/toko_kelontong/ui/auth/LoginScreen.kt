@@ -15,12 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,7 +49,6 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.toko_kelontong.BuildConfig
 import com.example.toko_kelontong.data.model.Pengguna
 import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.SquareIconButton
@@ -59,7 +56,6 @@ import com.example.toko_kelontong.ui.splash.LocalLogoLogin
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
-import com.example.toko_kelontong.ui.theme.softShadow
 import com.example.toko_kelontong.ui.warung.TandaFavr
 import com.example.toko_kelontong.ui.warung.TulisanFavr
 
@@ -148,10 +144,6 @@ fun LoginScreen(
                     deskripsi = "Masuk",
                     sibuk = state.isLoading,
                 )
-                // Tombol isi cepat hanya untuk build debug (demo/presentasi), tidak ikut ke aplikasi rilis.
-                if (BuildConfig.DEBUG) {
-                    AkunDemo(onPilih = { e, p -> email = e; password = p })
-                }
                 Spacer(Modifier.weight(1f))
                 TautanBawah("Belum punya toko? ", "Daftar sekarang", onGoToRegister)
             }
@@ -221,37 +213,5 @@ private fun KartuForm(modifier: Modifier = Modifier, content: @Composable () -> 
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         content()
-    }
-}
-
-/** Isi cepat akun seeder supaya demo tidak perlu mengetik. Hanya tampil di build debug. */
-@Composable
-private fun AkunDemo(onPilih: (email: String, password: String) -> Unit) {
-    val colors = FavrTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("ISI CEPAT AKUN DEMO", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            KartuDemo("Pemilik", "pemilik@toko.test", Modifier.weight(1f)) { onPilih("pemilik@toko.test", "password") }
-            KartuDemo("Kasir", "kasir@toko.test", Modifier.weight(1f)) { onPilih("kasir@toko.test", "password") }
-        }
-    }
-}
-
-@Composable
-private fun KartuDemo(peran: String, email: String, modifier: Modifier, onClick: () -> Unit) {
-    val colors = FavrTheme.colors
-    Surface(
-        onClick = onClick,
-        modifier = modifier.softShadow(MaterialTheme.shapes.medium),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.paper,
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Surface(Modifier.size(7.dp), shape = MaterialTheme.shapes.extraSmall, color = colors.accent) {}
-                Text(peran, style = MaterialTheme.typography.titleMedium, color = colors.ink)
-            }
-            Text(email, style = MaterialTheme.typography.bodySmall, color = colors.ink3)
-        }
     }
 }
