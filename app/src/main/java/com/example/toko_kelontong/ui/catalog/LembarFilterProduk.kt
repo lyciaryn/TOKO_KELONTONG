@@ -200,6 +200,8 @@ internal fun KartuKategori(
     terpilih: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** true = gaya form produk (".pfk"): latar kertas tanpa bayangan saat tidak dipilih. */
+    datar: Boolean = false,
 ) {
     val colors = LarisTheme.colors
     val bentuk = RoundedCornerShape(17.dp)
@@ -207,9 +209,9 @@ internal fun KartuKategori(
     val centang by animateFloatAsState(if (terpilih) 1f else 0f, if (kurangiGerak) snap() else tween(300, easing = LarisPegas), label = "centang")
     Box(
         modifier
-            .softShadow(bentuk)
+            .then(if (datar && !terpilih) Modifier else Modifier.softShadow(bentuk))
             .clip(bentuk)
-            .background(colors.card)
+            .background(if (datar && !terpilih) colors.paper else colors.card)
             .then(if (terpilih) Modifier.border(2.dp, colors.ink, bentuk) else Modifier)
             .selectable(terpilih, role = Role.RadioButton, onClick = onClick),
     ) {
