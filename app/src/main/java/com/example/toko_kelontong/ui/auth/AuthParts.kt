@@ -78,13 +78,17 @@ fun TendaAtas(
     }
 }
 
-/** Judul super besar; kata terakhirnya diberi stabilo lime di bagian bawah huruf. */
+/**
+ * Judul super besar; kata terakhirnya (atau bagian [sorot] bila diisi) diberi stabilo lime di
+ * bagian bawah huruf.
+ */
 @Composable
-fun JudulJumbo(teks: String, modifier: Modifier = Modifier, ukuran: TextUnit = 54.sp) {
+fun JudulJumbo(teks: String, modifier: Modifier = Modifier, ukuran: TextUnit = 54.sp, sorot: String? = null) {
     val colors = LarisTheme.colors
     val stabilo = if (LocalDarkTheme.current) colors.onLime else colors.accent
     var tata by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val awalKataTerakhir = teks.trimEnd().lastIndexOfAny(charArrayOf(' ', '\n')) + 1
+    val awalKataTerakhir = sorot?.let { teks.lastIndexOf(it).takeIf { i -> i >= 0 } }
+        ?: (teks.trimEnd().lastIndexOfAny(charArrayOf(' ', '\n')) + 1)
     Text(
         teks,
         style = MaterialTheme.typography.headlineLarge.copy(

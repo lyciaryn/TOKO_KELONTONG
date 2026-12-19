@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -79,6 +80,14 @@ fun ProductFormScreen(
     val subtitle = if (viewModel.isEditing) state.original?.nama else "Lengkapi data produk baru"
 
     CollectFormEvents(viewModel.events, onSuccess = onFinished)
+    // Sementara (sebelum tampilan 6 langkah selesai): tersimpan -> tutup form seperti dulu.
+    val toast = LocalToast.current
+    LaunchedEffect(state.selesai) {
+        state.selesai?.let {
+            toast.tampilkan(if (it.baru) "${it.nama} ditambahkan" else "Perubahan ${it.nama} disimpan")
+            onFinished()
+        }
+    }
 
     ScreenLayout(
         title = title,
