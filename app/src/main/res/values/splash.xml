@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warna splash sistem. Harus sama dengan frame pertama LarisSplash (ui/splash) supaya sambungannya mulus. -->
+    <color name="splash_pintu">#D8DFE9</color>
+    <color name="splash_tanda">#212121</color>
+    <color name="splash_ikon">#EFF0A3</color>
+
+    <style name="Theme.Laris.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_pintu</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_tanda</item>
+        <item name="postSplashScreenTheme">@style/Theme.TOKO_KELONTONG</item>
+    </style>
+</resources>
