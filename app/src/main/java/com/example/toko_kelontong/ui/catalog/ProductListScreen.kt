@@ -2,6 +2,8 @@ package com.example.toko_kelontong.ui.catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,7 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -25,14 +29,14 @@ import androidx.paging.compose.itemKey
 import com.example.toko_kelontong.data.model.CategoryList
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.repository.ProductFilter
+import com.example.toko_kelontong.data.repository.ProductSort
+import com.example.toko_kelontong.data.repository.StatusStok
+import com.example.toko_kelontong.ui.components.FieldLink
+import com.example.toko_kelontong.ui.components.warnaKategori
 import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.components.AddFab
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
-import com.example.toko_kelontong.ui.components.FilterChipRow
-import com.example.toko_kelontong.ui.components.FilterOption
-import com.example.toko_kelontong.ui.components.ScreenLayout
-import com.example.toko_kelontong.ui.components.SearchField
 import com.example.toko_kelontong.ui.components.SkeletonChipRow
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SkeletonRow
@@ -56,43 +60,43 @@ fun ProductListScreen(
     /** Kasir: buka lembar detail produk (pemilik langsung ke form ubah). */
     onLihat: (Product) -> Unit,
     onOpenImport: () -> Unit,
+    onKelolaKategori: () -> Unit,
 ) {
     val filter by productViewModel.filter.collectAsStateWithLifecycle()
+    val sort by productViewModel.sort.collectAsStateWithLifecycle()
+    val draft by productViewModel.draft.collectAsStateWithLifecycle()
     val categoryState by categoryViewModel.categories.collectAsStateWithLifecycle()
     val products = productViewModel.products.collectAsLazyPagingItems()
     val summary by productViewModel.summary.collectAsStateWithLifecycle()
     val overview = (categoryState as? UiState.Success)?.data
+    val jumlahFilter = (if (filter.status != StatusStok.Semua) 1 else 0) + (if (sort != ProductSort.Name) 1 else 0)
 
     Box(Modifier.fillMaxSize()) {
-        ScreenLayout(
-            title = "Produk",
-            subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
-            isSubtitleLoading = categoryState is UiState.Loading,
-            actions = {
-                if (canManage) SquareIconButton(LarisIcons.Upload, "Impor produk", onOpenImport)
-            },
-        ) {
-            SearchField(
-                value = filter.search,
-                onValueChange = productViewModel::onSearchChange,
-                placeholder = "Cari nama produk atau barcode",
-                modifier = Modifier.padding(horizontal = LarisDimens.screenPadding),
+        Column(Modifier.fillMaxSize()) {
+            ProductHeader(
+                subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
+                search = filter.search,
+                onSearchChange = productViewModel::onSearchChange,
+                actions = if (canManage) ({ SquareIconButton(LarisIcons.Upload, "Impor produk", onOpenImport) }) else null,
             )
             if (categoryState is UiState.Loading) {
-                SkeletonChipRow(Modifier.padding(top = LarisDimens.sectionSpacing))
+                SkeletonChipRow()
             }
             if (overview != null) {
-                FilterChipRow(
-                    options = overview.toFilterOptions(),
-                    selectedId = filter.categoryId,
-                    onSelect = productViewModel::onCategoryChange,
-                    modifier = Modifier.padding(top = LarisDimens.sectionSpacing),
+                BarisKategori(
+                    chips = overview.toChips(),
+                    terpilih = filter.categoryId,
+                    onPilih = productViewModel::onCategoryChange,
+                    jumlahFilter = jumlahFilter,
+                    onFilter = productViewModel::bukaFilter,
                 )
             }
             ProductResults(
                 products = products,
                 filter = filter,
                 summaryText = summary?.toText(overview).orEmpty(),
+                adaFilter = jumlahFilter > 0,
+                onHapusFilter = productViewModel::hapusFilter,
                 onEdit = if (canManage) onEdit else onLihat,
                 onRefresh = {
                     products.refresh()
@@ -100,18 +104,35 @@ fun ProductListScreen(
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .padding(top = LarisDimens.itemSpacing),
+                    .padding(top = 4.dp),
                 onAdd = onAdd.takeIf { canManage },
                 onAddDenganNama = onAddDenganNama.takeIf { canManage },
             )
         }
         if (canManage) AddFab("Tambah produk", onAdd, label = "Produk")
     }
+
+    draft?.let { d ->
+        LembarFilterProduk(
+            draft = d,
+            categories = overview,
+            canManage = canManage,
+            onChange = productViewModel::ubahDraft,
+            onReset = productViewModel::aturUlangDraft,
+            onApply = productViewModel::terapkanDraft,
+            onKelolaKategori = {
+                productViewModel.tutupFilter()
+                onKelolaKategori()
+            },
+            onDismiss = productViewModel::tutupFilter,
+        )
+    }
 }
 
-private fun CategoryList.toFilterOptions(): List<FilterOption> =
-    listOf(FilterOption(null, "Semua", totalProduk)) +
-        data.map { FilterOption(it.id, it.nama, it.jumlahProduk) }
+@Composable
+private fun CategoryList.toChips(): List<KategoriChip> =
+    listOf(KategoriChip(null, "Semua", totalProduk, null)) +
+        data.map { KategoriChip(it.id, it.nama, it.jumlahProduk, warnaKategori(it.id)) }
 
 private fun ProductSummary.toText(categories: CategoryList?): String {
     val search = filter.search.trim()
@@ -120,6 +141,8 @@ private fun ProductSummary.toText(categories: CategoryList?): String {
         append("$total produk")
         if (search.isNotEmpty()) append(" cocok dengan “$search”")
         if (category != null) append(" di $category")
+        if (filter.status != StatusStok.Semua) append(" · ${filter.status.label}")
+        if (sort != ProductSort.Name) append(" · urut ${sort.label.lowercase()}")
     }
 }
 
@@ -129,6 +152,8 @@ private fun ProductResults(
     products: LazyPagingItems<Product>,
     filter: ProductFilter,
     summaryText: String,
+    adaFilter: Boolean,
+    onHapusFilter: () -> Unit,
     onEdit: ((Product) -> Unit)?,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -145,18 +170,31 @@ private fun ProductResults(
     ) {
         when {
             refresh is LoadState.Error -> ErrorState(refresh.error.message.orEmpty(), onRefresh)
-            !isEmpty -> ProductLazyList(products, filter.search, summaryText, onEdit)
+            !isEmpty -> ProductLazyList(products, filter.search, summaryText, adaFilter, onHapusFilter, onEdit)
             refresh is LoadState.NotLoading && products.loadState.append.endOfPaginationReached ->
-                EmptyProducts(filter, onAdd, onAddDenganNama)
+                EmptyProducts(filter, onAdd, onAddDenganNama, onHapusFilter)
             else -> SkeletonList()
         }
     }
 }
 
 @Composable
-private fun EmptyProducts(filter: ProductFilter, onAdd: (() -> Unit)?, onAddDenganNama: ((String) -> Unit)?) {
+private fun EmptyProducts(
+    filter: ProductFilter,
+    onAdd: (() -> Unit)?,
+    onAddDenganNama: ((String) -> Unit)?,
+    onHapusFilter: () -> Unit,
+) {
     val kata = filter.search.trim()
-    if (kata.isNotEmpty()) {
+    if (filter.status != StatusStok.Semua) {
+        EmptyState(
+            icon = LarisIcons.Box,
+            title = "Tidak ada produk dengan status ini",
+            message = "Tidak ada produk ${filter.status.label.lowercase()} di sini.",
+        ) {
+            SmallButton("Hapus filter", onClick = onHapusFilter)
+        }
+    } else if (kata.isNotEmpty()) {
         EmptyState(
             icon = LarisIcons.Search,
             title = "Tidak ada “$kata”",
@@ -184,20 +222,34 @@ private fun ProductLazyList(
     products: LazyPagingItems<Product>,
     searchTerm: String,
     summaryText: String,
+    adaFilter: Boolean,
+    onHapusFilter: () -> Unit,
     onEdit: ((Product) -> Unit)?,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        contentPadding = screenContentPadding(top = 2.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "summary", contentType = "summary") {
-            Text(
-                summaryText,
-                style = MaterialTheme.typography.labelMedium,
-                color = LarisTheme.colors.ink3,
-                modifier = Modifier.padding(horizontal = 2.dp),
-            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 2.dp)
+                    .padding(bottom = 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    summaryText,
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
+                    color = LarisTheme.colors.ink3,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (adaFilter) FieldLink("Hapus filter", onHapusFilter)
+            }
         }
         val prepend = products.loadState.prepend
         if (prepend is LoadState.Loading || prepend is LoadState.Error) {

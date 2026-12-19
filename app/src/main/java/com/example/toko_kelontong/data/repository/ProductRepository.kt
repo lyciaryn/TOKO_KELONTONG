@@ -4,6 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.example.toko_kelontong.data.api.CatalogApi
+import com.example.toko_kelontong.data.model.PageMeta
 import com.example.toko_kelontong.data.model.PickedImage
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.data.model.ProductInput
@@ -24,7 +25,7 @@ class ProductRepository(
     fun products(
         filter: ProductFilter,
         sort: ProductSort = ProductSort.Name,
-        onTotal: (Int) -> Unit = {},
+        onTotal: (PageMeta) -> Unit = {},
     ): Flow<PagingData<Product>> = Pager(
         config = PagingConfig(
             pageSize = ProductPagingSource.PAGE_SIZE,
@@ -35,6 +36,26 @@ class ProductRepository(
         ),
         pagingSourceFactory = { ProductPagingSource(api, filter, sort, onTotal) },
     ).flow
+
+    /** Jumlah produk untuk filter tertentu (tombol "Tampilkan N produk" di sheet filter). */
+    /** Jumlah produk untuk filter tertentu (tombol "Tampilkan N produk" di sheet filter). */
+    suspend fun count(filter: ProductFilter): ApiResult<PageMeta> {
+        val result = safeRequest {
+            api.getProducts(
+                search = filter.search.trim().ifEmpty { null },
+                categoryId = filter.categoryId,
+                page = 1,
+                perPage = 1,
+                sort = null,
+                status = filter.status.query,
+                ketersediaan = filter.ketersediaan.query,
+            )
+        }
+        return when (result) {
+            is ApiResult.Success -> ApiResult.Success(result.data?.meta ?: PageMeta(), result.message)
+            is ApiResult.Error -> result
+        }
+    }
 
     suspend fun get(id: Int): ApiResult<Product> = safeApiCall { api.getProduct(id) }
 
