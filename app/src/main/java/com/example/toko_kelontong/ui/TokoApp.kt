@@ -1,5 +1,7 @@
 package com.example.toko_kelontong.ui
 
+import com.example.toko_kelontong.ui.cashier.cashierViewModel
+import com.example.toko_kelontong.ui.components.LocalJumlahKeranjang
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
@@ -96,7 +98,16 @@ fun TokoApp(
     val toast = remember { ToastState() }
     val scope = rememberCoroutineScope()
 
-    CompositionLocalProvider(LocalToast provides toast, LocalLogoLogin provides logoLogin) {
+    // Lencana jumlah keranjang di tab Kasir (keranjang dipegang CashierViewModel milik Activity).
+    val jumlahKeranjang = if (session.isLoggedIn) {
+        cashierViewModel(container).state.collectAsStateWithLifecycle().value.cart.jumlahItem
+    } else 0.0
+
+    CompositionLocalProvider(
+        LocalToast provides toast,
+        LocalLogoLogin provides logoLogin,
+        LocalJumlahKeranjang provides jumlahKeranjang,
+    ) {
         Box(Modifier.fillMaxSize()) {
             Surface(Modifier.fillMaxSize()) {
                 NavHost(

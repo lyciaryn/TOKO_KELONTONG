@@ -129,6 +129,12 @@ class CashierViewModel(
     private var pendingRequestId: String? = null
 
     init {
+        // Masuk akun -> muat keranjang supaya lencana di tab Kasir langsung benar.
+        viewModelScope.launch {
+            session.map { it.isLoggedIn }
+                .distinctUntilChanged()
+                .collect { loggedIn -> if (loggedIn) loadCart() }
+        }
         // Keluar akun -> bersihkan keranjang dan data kasir lama dari layar.
         viewModelScope.launch {
             session.map { it.isLoggedIn }
