@@ -1,6 +1,5 @@
 package com.example.toko_kelontong.ui.splash
 
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInCubic
 import androidx.compose.animation.core.EaseInOutCubic
@@ -35,6 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.toko_kelontong.ui.common.rememberKurangiGerak
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -43,7 +43,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,7 +96,7 @@ fun LarisSplash(
     val waktu = remember { Animatable(0f) }
     val tampak = remember { Animatable(1f) }
     var lewati by remember { mutableStateOf(false) }
-    val animasiMati = animasiSistemMati()
+    val animasiMati = rememberKurangiGerak()
 
     LaunchedEffect(lewati) {
         // Mulai setelah splash sistem hilang, supaya awal animasi tidak tertutup (jaga-jaga maks. 2 detik).
@@ -316,10 +315,3 @@ private fun goyang(p: Float): Float = when {
     else -> lerp(4f, 0f, (p - 0.65f) / 0.35f)
 }
 
-@Composable
-private fun animasiSistemMati(): Boolean {
-    val context = LocalContext.current
-    return remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-}

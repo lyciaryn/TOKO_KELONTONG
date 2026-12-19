@@ -42,6 +42,16 @@ data class LarisColors(
     val knobOn: Color = Lime,
     /** Kartu gelap ".hero-card" (omzet, total tutup kas). */
     val hero: Color = Ink,
+    /** Kartu 3D (".p3d"): gradasi atas-bawah, kilau tepi atas, pijakan, bayangan, dan pantulan cahaya. */
+    val kartuAtas: Color = Color.White,
+    val kartuBawah: Color = Color(0xFFF7F7FB),
+    val kartuPijakan: Color = Color(0xFFE2E3EB),
+    val kartuKilau: Color = Color.White.copy(alpha = 0.95f),
+    val kartuBayangan: Color = Ink.copy(alpha = 0.24f),
+    val kartuPantulan: Color = Color.White.copy(alpha = 0.55f),
+    /** Lapisan kaca navigation bar (".tabbar"). */
+    val kaca: Color = Color.White.copy(alpha = 0.9f),
+    val kaca2: Color = Color.White.copy(alpha = 0.95f),
     val tones: List<Color> = listOf(
         Sage,
         Mist,
@@ -93,6 +103,14 @@ val DarkLarisColors = LarisColors(
     knobOff = Color(0xFF8D8F99),
     knobOn = Ink,
     hero = Color(0xFF2C2C32),
+    kartuAtas = Color(0xFF2C2C32),
+    kartuBawah = Color(0xFF232328),
+    kartuPijakan = Color(0xFF0B0B0D),
+    kartuKilau = Color.White.copy(alpha = 0.07f),
+    kartuBayangan = Color.Black.copy(alpha = 0.75f),
+    kartuPantulan = Color.White.copy(alpha = 0.07f),
+    kaca = Color(0xFF25252A).copy(alpha = 0.9f),
+    kaca2 = Color(0xFF2C2C32).copy(alpha = 0.96f),
 )
 
 val LocalLarisColors = staticCompositionLocalOf { LightLarisColors }
