@@ -1,5 +1,7 @@
 package com.example.toko_kelontong.ui.cashier
 
+import com.example.toko_kelontong.ui.components.rememberStatusCari
+import com.example.toko_kelontong.ui.components.BarisCari
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -100,6 +102,8 @@ fun CashierScreen(
     LaunchedEffect(state.productsVersion) { if (state.productsVersion > 0) products.refresh() }
     CashierEventEffect(viewModel)
 
+    val cari = rememberStatusCari(state.search)
+
     Box(
         Modifier
             .fillMaxSize()
@@ -124,15 +128,23 @@ fun CashierScreen(
                 onLangkah = { if (it == 2) onNext() },
             )
             KasirTool(
-                search = state.search,
-                onSearchChange = viewModel::onSearchChange,
-                onSearchSubmit = viewModel::onSearchSubmit,
-                jumlahHasil = state.jumlahProduk,
+                cari = cari,
+                onHapusCari = { viewModel.onSearchChange("") },
                 chips = state.categories?.toChips().orEmpty(),
                 terpilih = state.categoryId,
                 onPilih = viewModel::onCategoryChange,
                 jumlahFilter = state.jumlahFilter,
                 onFilter = viewModel::bukaAturLayar,
+            )
+            // Kolom cari di baris sendiri, di bawah chip; chip dan filter tetap bisa dipakai.
+            BarisCari(
+                status = cari,
+                value = state.search,
+                onValueChange = viewModel::onSearchChange,
+                placeholder = "Cari nama atau ketik barcode",
+                jumlahHasil = state.jumlahProduk,
+                onSearch = viewModel::onSearchSubmit,
+                jarak = PaddingValues(start = FavrDimens.screenPadding, end = FavrDimens.screenPadding, top = 2.dp),
             )
             if (!state.storeOpen) {
                 LimeNote(

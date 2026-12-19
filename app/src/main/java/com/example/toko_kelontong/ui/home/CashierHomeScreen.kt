@@ -1,6 +1,9 @@
 package com.example.toko_kelontong.ui.home
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.tepiCahaya
+import com.example.toko_kelontong.ui.theme.kaca
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,11 +143,11 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp),
-            shape = RoundedCornerShape(22.dp),
-            color = colors.card,
+                .padding(top = FavrDimens.sectionSpacing)
+                .kaca(RoundedCornerShape(20.dp)),
+            shape = RoundedCornerShape(20.dp),
+            color = Color.Transparent,
             contentColor = colors.ink,
-            border = BorderStroke(1.dp, colors.line),
         ) {
             Row(
                 Modifier.padding(16.dp),
@@ -172,8 +175,9 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 10.dp),
-        shape = RoundedCornerShape(22.dp),
+            .padding(top = FavrDimens.sectionSpacing)
+            .tepiCahaya(RoundedCornerShape(20.dp)),
+        shape = RoundedCornerShape(20.dp),
         color = colors.accent,
         contentColor = colors.onAccent,
     ) {

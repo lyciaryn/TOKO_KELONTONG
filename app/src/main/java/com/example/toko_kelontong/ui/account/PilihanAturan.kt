@@ -12,10 +12,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Pilihan cepat di Pengaturan, sama dengan chip di prototype. */
@@ -48,7 +50,7 @@ internal fun KartuPilihanAturan(
 ) {
     val colors = FavrTheme.colors
     val shape = MaterialTheme.shapes.large
-    Surface(Modifier.fillMaxWidth().softShadow(shape), shape = shape, color = colors.card) {
+    Surface(Modifier.fillMaxWidth().kaca(shape), shape = shape, color = Color.Transparent) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(judul, style = MaterialTheme.typography.labelLarge, color = colors.ink2)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

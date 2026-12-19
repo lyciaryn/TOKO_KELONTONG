@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -60,9 +61,9 @@ fun EntityRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(shape),
+            .kaca(shape),
         shape = shape,
-        color = colors.card,
+        color = Color.Transparent,
     ) {
         Row(
             Modifier.padding(start = 10.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),

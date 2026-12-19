@@ -1,5 +1,10 @@
 package com.example.toko_kelontong.ui.kasir
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.toko_kelontong.ui.components.rememberStatusCari
+import com.example.toko_kelontong.ui.components.TombolCari
+import com.example.toko_kelontong.ui.components.BarisCari
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +34,6 @@ import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.components.PillTone
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
-import com.example.toko_kelontong.ui.components.SearchField
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.StatusPill
@@ -56,19 +60,30 @@ fun KelolaKasirScreen(
         }
     }
 
+    val cari = rememberStatusCari(state.cari)
+
     ScreenLayout(
         title = "Kelola kasir",
         subtitle = daftar?.let { "${it.size} akun · ${it.count { k -> k.isAktif }} aktif" },
         onBack = onBack,
-        actions = { SquareIconButton(FavrIcons.Plus, "Tambah kasir", onTambah, primary = true) },
+        actions = {
+            Row(horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing)) {
+                TombolCari(cari, onHapus = { viewModel.ubahCari("") }, label = "Cari kasir")
+                SquareIconButton(FavrIcons.Plus, "Tambah kasir", onTambah, primary = true)
+            }
+        },
     ) {
-        Column(
+        InfoBox(
+            "Akun kasir hanya dibuat oleh pemilik. Kasir tidak bisa mendaftar sendiri dan tidak bisa membuka menu ini.",
             Modifier.padding(horizontal = FavrDimens.screenPadding),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            InfoBox("Akun kasir hanya dibuat oleh pemilik. Kasir tidak bisa mendaftar sendiri dan tidak bisa membuka menu ini.")
-            SearchField(value = state.cari, onValueChange = viewModel::ubahCari, placeholder = "Cari nama atau email")
-        }
+        )
+        BarisCari(
+            status = cari,
+            value = state.cari,
+            onValueChange = viewModel::ubahCari,
+            placeholder = "Cari nama atau email",
+            jarak = PaddingValues(start = FavrDimens.screenPadding, end = FavrDimens.screenPadding, top = 2.dp),
+        )
         when (val isi = state.daftar) {
             UiState.Loading -> SkeletonList()
             UiState.Empty -> EmptyState(

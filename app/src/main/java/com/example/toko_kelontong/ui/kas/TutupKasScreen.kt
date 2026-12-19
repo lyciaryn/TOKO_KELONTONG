@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +59,7 @@ import com.example.toko_kelontong.ui.home.HeroPaper
 import com.example.toko_kelontong.ui.theme.FavrDimens
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -373,9 +375,9 @@ private fun Baris(label: String, nilai: String) {
 @Composable
 private fun Kartu(content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        modifier = Modifier.fillMaxWidth().kaca(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        color = FavrTheme.colors.card,
+        color = Color.Transparent,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }

@@ -51,7 +51,7 @@ private fun CountChip(option: FilterOption, selected: Boolean, onClick: () -> Un
         onClick = onClick,
         modifier = Modifier.height(36.dp),
         shape = MaterialTheme.shapes.small,
-        color = if (selected) colors.ink else colors.card,
+        color = if (selected) colors.ink else colors.kacaAtas,
         contentColor = if (selected) colors.paper else colors.ink2,
         border = if (selected) null else BorderStroke(1.5.dp, colors.line),
     ) {

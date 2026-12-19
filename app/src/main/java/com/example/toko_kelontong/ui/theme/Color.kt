@@ -42,13 +42,31 @@ data class FavrColors(
     val knobOn: Color = Lime,
     /** Kartu gelap ".hero-card" (omzet, total tutup kas). */
     val hero: Color = Ink,
-    /** Kartu 3D (".p3d"): gradasi atas-bawah, kilau tepi atas, pijakan, bayangan, dan pantulan cahaya. */
-    val kartuAtas: Color = Color.White,
-    val kartuBawah: Color = Color(0xFFF7F7FB),
-    val kartuPijakan: Color = Color(0xFFE2E3EB),
+    /**
+     * Kartu 3D (".p3d"): gradasi atas-bawah, kilau tepi atas, pijakan, bayangan, dan pantulan cahaya.
+     * Badannya kaca (tembus pandang), jadi cahaya latar terlihat samar di baliknya.
+     */
+    val kartuAtas: Color = Color.White.copy(alpha = 0.72f),
+    val kartuBawah: Color = Color.White.copy(alpha = 0.46f),
+    val kartuPijakan: Color = Color(0xFFD0D3DE).copy(alpha = 0.9f),
     val kartuKilau: Color = Color.White.copy(alpha = 0.95f),
     val kartuBayangan: Color = Ink.copy(alpha = 0.24f),
     val kartuPantulan: Color = Color.White.copy(alpha = 0.55f),
+    /**
+     * Permukaan kaca untuk kartu, baris, dan tombol ikon: gradasi putih tembus dari atas ke bawah,
+     * garis cahaya 1dp di tepi atas, dan garis tepi tipis. Tanpa blur, karena yang ada di baliknya
+     * hanya latar bercahaya yang sudah halus.
+     */
+    val kacaAtas: Color = Color.White.copy(alpha = 0.62f),
+    val kacaBawah: Color = Color.White.copy(alpha = 0.34f),
+    val kacaKilau: Color = Color.White,
+    val kacaTepi: Color = Color.White.copy(alpha = 0.55f),
+    /** Tepi cahaya untuk permukaan berwarna padat (ubin, catatan, tombol lime). */
+    val kacaKilauWarna: Color = Color.White.copy(alpha = 0.55f),
+    /** Tiga cahaya lembut di latar layar: lime kanan atas, sage kiri tengah, mist kanan bawah. */
+    val cahaya1: Color = Color(0xFFE8EA8C).copy(alpha = 0.95f),
+    val cahaya2: Color = Color(0xFFBED4B8).copy(alpha = 0.9f),
+    val cahaya3: Color = Color(0xFFC8D2E4),
     /** Lapisan kaca navigation bar (".tabbar"). */
     val kaca: Color = Color.White.copy(alpha = 0.9f),
     val kaca2: Color = Color.White.copy(alpha = 0.95f),
@@ -103,12 +121,20 @@ val DarkFavrColors = FavrColors(
     knobOff = Color(0xFF8D8F99),
     knobOn = Ink,
     hero = Color(0xFF2C2C32),
-    kartuAtas = Color(0xFF2C2C32),
-    kartuBawah = Color(0xFF232328),
+    kartuAtas = Color(0xFF3E3E46).copy(alpha = 0.6f),
+    kartuBawah = Color(0xFF28282E).copy(alpha = 0.48f),
     kartuPijakan = Color(0xFF0B0B0D),
     kartuKilau = Color.White.copy(alpha = 0.07f),
     kartuBayangan = Color.Black.copy(alpha = 0.75f),
     kartuPantulan = Color.White.copy(alpha = 0.07f),
+    kacaAtas = Color(0xFF42424C).copy(alpha = 0.55f),
+    kacaBawah = Color(0xFF28282E).copy(alpha = 0.4f),
+    kacaKilau = Color.White.copy(alpha = 0.14f),
+    kacaTepi = Color.White.copy(alpha = 0.08f),
+    kacaKilauWarna = Color.White.copy(alpha = 0.22f),
+    cahaya1 = Color(0xFFEFF0A3).copy(alpha = 0.15f),
+    cahaya2 = Color(0xFFCFDECA).copy(alpha = 0.13f),
+    cahaya3 = Color(0xFF8CA0C8).copy(alpha = 0.18f),
     kaca = Color(0xFF25252A).copy(alpha = 0.9f),
     kaca2 = Color(0xFF2C2C32).copy(alpha = 0.96f),
 )

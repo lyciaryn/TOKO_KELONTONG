@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.components
 
+import com.example.toko_kelontong.ui.theme.tepiCahaya
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +30,7 @@ fun InfoBox(text: String, modifier: Modifier = Modifier) = InfoBox(AnnotatedStri
 fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
     val colors = FavrTheme.colors
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().tepiCahaya(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         // Di tema gelap, warna kabut terlalu terang, jadi pakai warna "track" yang gelap.
         color = if (LocalDarkTheme.current) colors.track else colors.mist,
@@ -50,7 +51,7 @@ fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
 fun LimeNote(text: AnnotatedString, icon: ImageVector, modifier: Modifier = Modifier) {
     val colors = FavrTheme.colors
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().tepiCahaya(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         color = colors.accent,
         contentColor = colors.onLime,

@@ -47,6 +47,7 @@ import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.FavrDimens
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Label, ikon, dan warna kotak ikon untuk satu tipe notifikasi (seperti daftar NT di prototype). */
@@ -196,9 +197,9 @@ private fun BarisNotifikasi(n: Notifikasi, sekarang: Long, onClick: () -> Unit) 
     val gaya = gayaTipe(n.tipe)
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        modifier = Modifier.fillMaxWidth().kaca(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        color = colors.card,
+        color = Color.Transparent,
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(

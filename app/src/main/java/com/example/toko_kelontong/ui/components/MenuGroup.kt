@@ -34,15 +34,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Kartu putih berisi beberapa [MenuRow] yang dipisah garis tipis, seperti menu di prototype. */
 @Composable
 fun MenuGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        modifier = modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        modifier = modifier.fillMaxWidth().kaca(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        color = FavrTheme.colors.card,
+        color = Color.Transparent,
     ) {
         Column(content = content)
     }
@@ -100,9 +101,9 @@ fun MenuRow(
 @Composable
 fun SwitchGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        modifier = modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+        modifier = modifier.fillMaxWidth().kaca(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        color = FavrTheme.colors.card,
+        color = Color.Transparent,
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), content = content)
     }
