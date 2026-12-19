@@ -13,9 +13,13 @@ import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.CashierRepository
 import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.ProductFilter
+import com.example.toko_kelontong.data.repository.Ketersediaan
 import com.example.toko_kelontong.data.repository.ProductRepository
+import com.example.toko_kelontong.data.repository.ProductSort
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +48,7 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class CashierViewModel(
     private val cashierRepository: CashierRepository,
-    productRepository: ProductRepository,
+    private val productRepository: ProductRepository,
     private val categoryRepository: CategoryRepository,
     session: Flow<Session>,
 ) : ViewModel() {
@@ -55,17 +59,66 @@ class CashierViewModel(
     private val _events = Channel<CashierEvent>(Channel.BUFFERED)
     val events: Flow<CashierEvent> = _events.receiveAsFlow()
 
-    /** Grid produk memakai Paging yang sama dengan tab Produk. */
+    /**
+     * Grid produk memakai Paging yang sama dengan tab Produk, ditambah filter "Atur layar kasir":
+     * ketersediaan dan urutan (bawaan Terlaris 30 hari). Filter ketersediaan bergantung pada isi
+     * keranjang, jadi grid dimuat ulang saat keranjang berubah selama filter itu aktif.
+     */
     val products: Flow<PagingData<Product>> = combine(
         _state.map { it.search.trim() }
             .distinctUntilChanged()
             .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS },
-        _state.map { it.categoryId }.distinctUntilChanged(),
-        ::ProductFilter,
-    )
+        _state.map { Triple(it.categoryId, it.ketersediaan, it.urut) }.distinctUntilChanged(),
+        _state.map { s -> if (s.ketersediaan == Ketersediaan.Semua) null else s.cart.items.map { it.productId to it.qty } }
+            .distinctUntilChanged(),
+    ) { search, (category, ketersediaan, urut), _ ->
+        ProductFilter(search, category, ketersediaan = ketersediaan) to urut
+    }
         .distinctUntilChanged()
-        .flatMapLatest(productRepository::products)
+        .flatMapLatest { (filter, urut) ->
+            productRepository.products(filter, urut) { meta -> _state.update { it.copy(jumlahProduk = meta.total) } }
+        }
         .cachedIn(viewModelScope)
+
+    // ---------- Sheet "Atur layar kasir" ----------
+
+    fun bukaAturLayar() {
+        val s = _state.value
+        ubahDraft(DraftKasir(s.categoryId, s.ketersediaan, s.urut, s.ringkas))
+    }
+
+    fun ubahDraft(baru: DraftKasir) {
+        val lama = _state.value.draft
+        _state.update { it.copy(draft = baru.copy(jumlah = null)) }
+        hitungDraft?.cancel()
+        hitungDraft = viewModelScope.launch {
+            if (lama != null) delay(150)
+            val hasil = productRepository.count(
+                ProductFilter(_state.value.search, baru.categoryId, ketersediaan = baru.ketersediaan),
+            )
+            if (hasil is ApiResult.Success) {
+                _state.update { s -> s.copy(draft = s.draft?.copy(jumlah = hasil.data?.total ?: 0)) }
+            }
+        }
+    }
+
+    fun aturUlangDraft() = ubahDraft(DraftKasir())
+
+    fun terapkanDraft() {
+        val d = _state.value.draft ?: return
+        _state.update { it.copy(categoryId = d.categoryId, ketersediaan = d.ketersediaan, urut = d.urut, ringkas = d.ringkas, draft = null) }
+    }
+
+    fun tutupAturLayar() {
+        hitungDraft?.cancel()
+        _state.update { it.copy(draft = null) }
+    }
+
+    /** Lencana filter di baris ringkasan ditekan: kembalikan filter itu ke bawaan. */
+    fun hapusKetersediaan() = _state.update { it.copy(ketersediaan = Ketersediaan.Semua) }
+    fun hapusUrutan() = _state.update { it.copy(urut = ProductSort.Terlaris) }
+
+    private var hitungDraft: Job? = null
 
     /** Panggilan keranjang dijalankan berurutan agar hasilnya tidak saling menimpa. */
     private val cartMutex = Mutex()

@@ -77,6 +77,7 @@ fun CashierPayScreen(
     viewModel: CashierViewModel,
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    onPilihProduk: () -> Unit = onBack,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = LarisTheme.colors
@@ -90,7 +91,7 @@ fun CashierPayScreen(
         onBack = onBack,
         modifier = Modifier.imePadding(),
     ) {
-        StepIndicator(current = 3)
+        LangkahKasir(current = 3, onLangkah = { if (it == 1) onPilihProduk() else onBack() })
         Column(
             modifier = Modifier
                 .weight(1f)

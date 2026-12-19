@@ -176,7 +176,7 @@ fun LembarFilterProduk(
 }
 
 @Composable
-private fun Bagian(judul: String, aksi: (@Composable () -> Unit)? = null, isi: @Composable () -> Unit) {
+internal fun Bagian(judul: String, aksi: (@Composable () -> Unit)? = null, isi: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -192,7 +192,7 @@ private fun Bagian(judul: String, aksi: (@Composable () -> Unit)? = null, isi: @
 }
 
 @Composable
-private fun KartuKategori(
+internal fun KartuKategori(
     nama: String,
     jumlah: Int,
     warna: Color,
