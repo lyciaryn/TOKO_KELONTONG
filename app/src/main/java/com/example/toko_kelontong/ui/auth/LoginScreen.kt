@@ -32,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.toko_kelontong.ui.components.TombolGeser
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.focus.FocusDirection
@@ -140,11 +141,11 @@ fun LoginScreen(
                     imeAction = ImeAction.Done,
                     onIme = masuk,
                 )
-                TombolJumbo(
-                    teks = if (state.isLoading) "Memproses..." else "Masuk",
-                    onClick = masuk,
-                    enabled = !state.isLoading,
-                    ikon = if (state.isLoading) null else LarisIcons.ChevR,
+                TombolGeser(
+                    label = "Geser untuk masuk",
+                    onKonfirmasi = masuk,
+                    deskripsi = "Masuk",
+                    sibuk = state.isLoading,
                 )
                 // Tombol isi cepat hanya untuk build debug (demo/presentasi), tidak ikut ke aplikasi rilis.
                 if (BuildConfig.DEBUG) {

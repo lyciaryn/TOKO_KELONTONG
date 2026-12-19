@@ -56,6 +56,7 @@ import com.example.toko_kelontong.ui.components.InfoBox
 import com.example.toko_kelontong.ui.components.LarisTextField
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.PrimaryButton
+import com.example.toko_kelontong.ui.components.TombolGeser
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
@@ -153,12 +154,23 @@ fun CashierPayScreen(
         ) {
             val error = state.saveError ?: state.closedMessage.takeIf { !state.storeOpen }
             if (error != null) Banner(error, isError = true)
-            PrimaryButton(
-                text = if (state.isSaving) "Menyimpan…" else "Simpan transaksi",
-                onClick = viewModel::submit,
-                enabled = state.cart.items.isNotEmpty() && !state.isSaving && state.storeOpen,
-                leadingIcon = LarisIcons.Check,
-            )
+            if (state.storeOpen) {
+                TombolGeser(
+                    label = "Geser untuk simpan",
+                    sub = "${formatRupiah(state.total)} · ${state.paymentMethod.label}",
+                    onKonfirmasi = viewModel::submit,
+                    deskripsi = "Simpan transaksi",
+                    sibuk = state.isSaving,
+                    enabled = state.cart.items.isNotEmpty(),
+                )
+            } else {
+                PrimaryButton(
+                    text = "Toko tutup",
+                    onClick = {},
+                    enabled = false,
+                    leadingIcon = LarisIcons.Lock,
+                )
+            }
         }
     }
 }
