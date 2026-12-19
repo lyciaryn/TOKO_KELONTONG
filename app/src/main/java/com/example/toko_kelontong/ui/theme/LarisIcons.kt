@@ -71,6 +71,9 @@ object LarisIcons {
     val Phone: ImageVector by lazy { ikon("phone", "M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z") }
     val Pin: ImageVector by lazy { ikon("pin", "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z") }
 
+    val Sliders: ImageVector by lazy { ikon("sliders", "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4") }
+    val Basket: ImageVector by lazy { ikon("basket", "M4 9.5h16l-1.6 9a1.5 1.5 0 0 1-1.5 1.2H7.1a1.5 1.5 0 0 1-1.5-1.2zM8.5 9.5 11 4M15.5 9.5 13 4M9.5 13.5v3M14.5 13.5v3") }
+
     private fun ikon(nama: String, path: String): ImageVector =
         ImageVector.Builder(nama, 24.dp, 24.dp, 24f, 24f).addPath(
             pathData = PathParser().parsePathString(path).toNodes(),

@@ -17,6 +17,8 @@ import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.decimalOnly
 import com.example.toko_kelontong.ui.common.digitsOnly
 import com.example.toko_kelontong.ui.common.formatHarga
+import com.example.toko_kelontong.ui.common.formatQuantity
+import com.example.toko_kelontong.ui.common.toNumberOrNull
 import com.example.toko_kelontong.ui.common.todayIso
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -48,7 +50,19 @@ data class ProductFormState(
     val saving: Boolean = false,
     /** "Riwayat isi stok" (3 terakhir) di bawah kolom stok, khusus produk yang sudah ada. */
     val riwayatStok: List<StokMasuk> = emptyList(),
-)
+    /** Langkah form 6 langkah yang sedang tampil (1..6) dan langkah terjauh yang sudah dibuka. */
+    val langkah: Int = 1,
+    val maksLangkah: Int = 1,
+    /** Terisi setelah tersimpan: layar sukses "sudah di rak!". */
+    val selesai: HasilSimpan? = null,
+) {
+    /** Bagian yang berubah dari data asli (mode ubah). */
+    val berubah: Set<Int>
+        get() = original?.let { form.bagianBerubah(ProductForm.from(it), photo.picked != null || photo.removed) }.orEmpty()
+}
+
+/** Hasil simpan untuk layar sukses. [pesanFoto] terisi bila foto gagal diunggah. */
+data class HasilSimpan(val baru: Boolean, val nama: String, val pesanFoto: String? = null)
 
 class ProductFormViewModel(
     private val products: ProductRepository,
@@ -60,7 +74,15 @@ class ProductFormViewModel(
     private val stokMasuk: StokMasukRepository? = null,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ProductFormState(form = ProductForm(name = namaAwal.trim())))
+    private val _state = MutableStateFlow(
+        // Mode ubah langsung membuka ringkasan (langkah 6), produk baru mulai dari langkah 1.
+        ProductFormState(
+            form = ProductForm(name = namaAwal.trim()),
+            langkah = if (productId != null) JUMLAH_LANGKAH_PRODUK else 1,
+            maksLangkah = if (productId != null) JUMLAH_LANGKAH_PRODUK else 1,
+        ),
+    )
+    private var stokMinimumBawaan: Double? = null
     val state: StateFlow<ProductFormState> = _state.asStateFlow()
 
     private val _events = Channel<FormEvent>(Channel.BUFFERED)
@@ -149,7 +171,7 @@ class ProductFormViewModel(
                 units = (units as? ApiResult.Success)?.data.orEmpty(),
             )
             val loaded = (product as? ApiResult.Success)?.data
-            val stokMinimumBawaan = (aturanResult?.await() as? ApiResult.Success)?.data?.stokMinimumDefault
+            stokMinimumBawaan = (aturanResult?.await() as? ApiResult.Success)?.data?.stokMinimumDefault
             _state.update { current ->
                 current.copy(
                     options = UiState.Success(options),
@@ -189,6 +211,83 @@ class ProductFormViewModel(
         it.copy(photo = it.photo.copy(picked = null, removed = true), errors = it.errors - ProductField.Photo)
     }
 
+    // ---------- Langkah ----------
+
+    /** Error kolom di langkah [n] saja (langkah lain belum diisi). */
+    private fun errorLangkah(n: Int): Map<ProductField, String> {
+        val current = _state.value
+        val options = (current.options as? UiState.Success)?.data ?: return emptyMap()
+        val kolom = KOLOM_PER_LANGKAH[n] ?: return emptyMap()
+        return current.form.validate(
+            unit = options.units.firstOrNull { it.id == current.form.unitId },
+            originalExpiry = current.original?.kedaluwarsa,
+            today = todayIso(),
+        ).filterKeys { it in kolom }
+    }
+
+    /**
+     * Pindah ke langkah [n]. Maju (atau pindah di mode ubah) hanya bila langkah sekarang sudah
+     * benar; produk baru tidak bisa melompati langkah yang belum pernah dibuka.
+     */
+    fun keLangkah(n: Int) {
+        val s = _state.value
+        if (n == s.langkah || n !in 1..JUMLAH_LANGKAH_PRODUK) return
+        if (!isEditing && n > s.maksLangkah && n > s.langkah + 1) return
+        if (n > s.langkah || isEditing) {
+            val e = errorLangkah(s.langkah)
+            if (e.isNotEmpty()) {
+                _state.update { it.copy(errors = it.errors + e) }
+                return
+            }
+        }
+        _state.update { it.copy(langkah = n, maksLangkah = maxOf(it.maksLangkah, n), errors = emptyMap()) }
+    }
+
+    /** Tombol Lanjut / Lewati / Kembali ke ringkasan. */
+    fun lanjut() = keLangkah(if (isEditing) JUMLAH_LANGKAH_PRODUK else _state.value.langkah + 1)
+
+    /** Tombol kembali di kiri atas. false = tidak ada langkah sebelumnya, layar boleh ditutup. */
+    fun mundur(): Boolean {
+        val s = _state.value
+        return when {
+            isEditing && s.langkah < JUMLAH_LANGKAH_PRODUK -> { keLangkah(JUMLAH_LANGKAH_PRODUK); true }
+            !isEditing && s.langkah > 1 -> {
+                _state.update { it.copy(langkah = it.langkah - 1, errors = emptyMap()) }
+                true
+            }
+            else -> false
+        }
+    }
+
+    /** Chip "Pasang untung cepat": harga jual = harga beli + persen, dibulatkan. */
+    fun pasangUntung(persen: Int) {
+        val beli = _state.value.form.buyPrice.toNumberOrNull()
+        if (beli == null || beli <= 0) {
+            _state.update { it.copy(errors = it.errors + (ProductField.BuyPrice to "Isi harga beli dulu")) }
+            return
+        }
+        onSellPriceChange(hargaDenganUntung(beli, persen).toString())
+    }
+
+    /** Tombol - / + di kolom stok dan stok minimum. */
+    fun ubahStok(minimum: Boolean, selisih: Int) {
+        val form = _state.value.form
+        val sekarang = (if (minimum) form.minStock else form.stock).toNumberOrNull() ?: 0.0
+        val baru = formatQuantity(maxOf(0.0, sekarang + selisih))
+        if (minimum) onMinStockChange(baru) else onStockChange(baru)
+    }
+
+    /** "Tambah produk lain" di layar sukses: form kosong lagi dari langkah 1. */
+    fun ulang() {
+        val units = currentUnits()
+        _state.update {
+            ProductFormState(
+                options = it.options,
+                form = ProductForm().withDefaultUnit(units).withMinStock(stokMinimumBawaan),
+            )
+        }
+    }
+
     fun save() {
         val current = _state.value
         val options = (current.options as? UiState.Success)?.data ?: return
@@ -200,7 +299,8 @@ class ProductFormViewModel(
             today = todayIso(),
         )
         if (errors.isNotEmpty()) {
-            _state.update { it.copy(errors = errors) }
+            // Bawa ke langkah pertama yang bermasalah.
+            _state.update { it.copy(errors = errors, langkah = errors.keys.minOf(::langkahUntuk)) }
             _events.trySend(FormEvent.Failure(INVALID_FORM_MESSAGE))
             return
         }
@@ -231,14 +331,12 @@ class ProductFormViewModel(
 
     private suspend fun finishSave(id: Int?, saved: ProductFormState) {
         val photoFailure = id?.let { syncPhoto(it, saved.photo) }
-        _state.update { it.copy(saving = false) }
-        val name = saved.form.name.trim()
-        val message = when {
-            photoFailure != null -> "Produk tersimpan, tetapi foto gagal diunggah: $photoFailure"
-            isEditing -> "Perubahan $name disimpan"
-            else -> "$name ditambahkan"
+        _state.update {
+            it.copy(saving = false, selesai = HasilSimpan(baru = !isEditing, nama = saved.form.name.trim(), pesanFoto = photoFailure))
         }
-        _events.send(FormEvent.Success(message))
+        if (photoFailure != null) {
+            _events.send(FormEvent.Failure("Produk tersimpan, tetapi foto gagal diunggah: $photoFailure"))
+        }
     }
 
     private suspend fun syncPhoto(id: Int, photo: PhotoState): String? {
@@ -254,7 +352,13 @@ class ProductFormViewModel(
         val fieldErrors = error.fieldErrors.mapNotNull { (key, message) ->
             ProductField.fromApiKey(key)?.let { it to message }
         }.toMap()
-        _state.update { it.copy(saving = false, errors = fieldErrors) }
+        _state.update {
+            it.copy(
+                saving = false,
+                errors = fieldErrors,
+                langkah = fieldErrors.keys.minOfOrNull(::langkahUntuk) ?: it.langkah,
+            )
+        }
         _events.send(
             FormEvent.Failure(if (fieldErrors.isEmpty()) error.message else INVALID_FORM_MESSAGE),
         )

@@ -45,6 +45,21 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         submit { repository.login(email.trim(), password) }
     }
 
+    /**
+     * Cek kolom milik satu langkah Daftar saja (1 nama toko, 2 nama, 3 email) dengan aturan yang sama
+     * seperti [register]. Error langkah lain dibersihkan. Mengembalikan true kalau boleh lanjut.
+     */
+    fun cekLangkah(langkah: Int, namaToko: String, nama: String, email: String): Boolean {
+        val hasil = when (langkah) {
+            1 -> AuthUiState(namaTokoError = Validators.namaToko(namaToko))
+            2 -> AuthUiState(namaError = Validators.nama(nama))
+            3 -> AuthUiState(emailError = Validators.email(email))
+            else -> AuthUiState()
+        }
+        _state.value = hasil
+        return hasil.namaTokoError == null && hasil.namaError == null && hasil.emailError == null
+    }
+
     fun register(
         nama: String,
         namaToko: String,

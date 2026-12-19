@@ -1,5 +1,18 @@
 package com.example.toko_kelontong.ui.cashier
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import com.example.toko_kelontong.ui.common.rememberKurangiGerak
+import com.example.toko_kelontong.ui.components.Kartu3D
+import com.example.toko_kelontong.ui.components.ThumbnailIsometrik
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,7 +78,7 @@ fun CashierCartScreen(
             }
         },
     ) {
-        StepIndicator(current = 2)
+        LangkahKasir(current = 2, onLangkah = { if (it == 1) onBack() })
         if (cart.items.isEmpty()) {
             Column(Modifier.weight(1f)) {
                 EmptyState(LarisIcons.Box, "Keranjang masih kosong", "Pilih produk dulu di layar kasir.")
@@ -79,7 +92,7 @@ fun CashierCartScreen(
                     top = LarisDimens.sectionSpacing,
                     bottom = LarisDimens.sectionSpacing,
                 ),
-                verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing + 2.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(cart.items, key = { it.productId }) { item ->
                     CartLine(
@@ -123,8 +136,9 @@ fun CashierCartScreen(
 }
 
 /**
- * ".cline": foto, nama, harga per satuan dan stok; di bawahnya stepper jumlah (".qty") di kiri
- * dan subtotal di kanan.
+ * ".cline.c3d": kartu 3D berisi thumbnail kotak isometrik, nama, harga per satuan dan stok;
+ * di bawahnya tombol jumlah 3D di kiri dan subtotal di kanan. Subtotal berkedip lime saat
+ * jumlahnya berubah.
  */
 @Composable
 private fun CartLine(
@@ -134,62 +148,64 @@ private fun CartLine(
     onDecrement: () -> Unit,
 ) {
     val colors = LarisTheme.colors
-    ListCard {
-        ProductImage(imageUrl = item.gambar, toneKey = item.productId, modifier = Modifier.size(56.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.namaProduk, style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.5.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                "${formatRupiah(item.hargaJual)} / ${item.satuan} · stok ${formatQuantity(item.stokTersedia)}",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.ink3,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+    val kurangiGerak = rememberKurangiGerak()
+    val kilat = remember { Animatable(0f) }
+    var qtyLama by remember { mutableStateOf(item.qty) }
+    LaunchedEffect(item.qty) {
+        if (item.qty != qtyLama && !kurangiGerak) {
+            kilat.animateTo(1f, tween(180))
+            kilat.animateTo(0f, tween(420))
+        }
+        qtyLama = item.qty
+    }
+    Kartu3D(onClick = null, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ThumbnailIsometrik(
+                warna = colors.tones[item.productId.mod(colors.tones.size)],
+                imageUrl = realPhotoUrl(item.gambar),
+                ukuran = 56.dp,
+                radius = 17.dp,
+                ukuranKotak = 38.dp,
             )
-            Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(item.namaProduk, style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.5.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "${formatRupiah(item.hargaJual)} / ${item.satuan} · stok ${formatQuantity(item.stokTersedia)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.ink3,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Row(
-                    Modifier.background(colors.paper, RoundedCornerShape(13.dp)).padding(3.dp),
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    StepperButton(
-                        icon = if (item.qty <= 1) LarisIcons.Trash else LarisIcons.Minus,
-                        description = if (item.qty <= 1) "Hapus ${item.namaProduk}" else "Kurangi",
+                    TombolJumlah3D(
+                        teks = if (item.bolehDesimal) "${formatQuantity(item.qty)} ${item.satuan}" else formatQuantity(item.qty),
+                        nilai = item.qty,
+                        hapus = item.qty <= 1,
+                        bolehTambah = !item.batasStok,
                         enabled = !busy,
-                        onClick = onDecrement,
+                        onKurang = onDecrement,
+                        onTambah = onIncrement,
+                        namaProduk = item.namaProduk,
                     )
                     Text(
-                        if (item.bolehDesimal) "${formatQuantity(item.qty)} ${item.satuan}" else formatQuantity(item.qty),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.widthIn(min = 34.dp).padding(horizontal = 4.dp),
+                        formatRupiah(item.subtotal),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold),
+                        color = lerp(colors.ink, Color(0xFF212121), kilat.value),
+                        modifier = Modifier
+                            .offset(x = 4.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(colors.accent.copy(alpha = kilat.value))
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
                     )
-                    StepperButton(LarisIcons.Plus, "Tambah", enabled = !busy && !item.batasStok, onClick = onIncrement)
                 }
-                Text(formatRupiah(item.subtotal), style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
-            }
-            if (item.batasStok) {
-                Text("Batas stok tercapai", style = MaterialTheme.typography.labelSmall, color = colors.onLime)
+                if (item.batasStok) {
+                    Text("Batas stok tercapai", style = MaterialTheme.typography.labelSmall, color = colors.onLime)
+                }
             }
         }
-    }
-}
-
-/** Tombol kotak putih kecil di dalam stepper (".qty button"). */
-@Composable
-private fun StepperButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(32.dp).alpha(if (enabled) 1f else 0.4f),
-        shape = RoundedCornerShape(10.dp),
-        color = colors.card,
-        contentColor = colors.ink,
-        shadowElevation = 1.dp,
-    ) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, description, Modifier.size(16.dp)) }
     }
 }

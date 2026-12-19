@@ -54,16 +54,16 @@ fun CashierSuccessScreen(
     BackHandler(onBack = onNewTransaction)
 
     Column(Modifier.fillMaxSize()) {
+        LangkahKasir(current = 4, modifier = Modifier.statusBarsPadding().padding(top = 10.dp))
         Column(
             modifier = Modifier
                 .weight(1f)
-                .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = LarisDimens.screenPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
         ) {
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(6.dp))
             Box(
                 Modifier
                     .size(88.dp)

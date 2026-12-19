@@ -17,7 +17,10 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.example.toko_kelontong.ui.components.KecilkanSaatGulir
 import com.example.toko_kelontong.ui.components.LarisBottomBar
+import androidx.compose.runtime.remember
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.bottomBarInset
 import com.example.toko_kelontong.ui.theme.LarisDimens
@@ -33,7 +36,9 @@ fun NavGraphBuilder.tabScreen(
         popEnterTransition = { if (initialState.isDetail) popEnter() else EnterTransition.None },
     ) {
         Surface(Modifier.fillMaxSize()) {
-            Box {
+            // Bar mengecil saat isi layar digulir ke bawah.
+            val gulir = remember { KecilkanSaatGulir() }
+            Box(Modifier.nestedScroll(gulir)) {
                 CompositionLocalProvider(
                     LocalScreenBottomInset provides bottomBarInset(),
                     content = content,
@@ -41,7 +46,8 @@ fun NavGraphBuilder.tabScreen(
                 LarisBottomBar(
                     items = MainTabs,
                     selectedRoute = route,
-                    onSelect = { navController.navigateToTab(it.route) },
+                    onSelect = { if (it.route != route) navController.navigateToTab(it.route) },
+                    kecil = gulir.kecil,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }

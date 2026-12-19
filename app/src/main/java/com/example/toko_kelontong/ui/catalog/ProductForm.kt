@@ -112,3 +112,48 @@ fun ProductForm.validate(
         put(ProductField.Expiry, "Tanggal sudah lewat. Produk kedaluwarsa tidak boleh dijual.")
     }
 }
+
+// ---------- Form 6 langkah ----------
+
+/** Jumlah langkah form produk: Nama & foto, Rak, Harga, Stok, Ekstra, Cek & simpan. */
+const val JUMLAH_LANGKAH_PRODUK = 6
+
+/** Kolom yang diisi di tiap langkah (langkah 6 hanya ringkasan). */
+val KOLOM_PER_LANGKAH: Map<Int, Set<ProductField>> = mapOf(
+    1 to setOf(ProductField.Name, ProductField.Photo),
+    2 to setOf(ProductField.Category, ProductField.Unit),
+    3 to setOf(ProductField.BuyPrice, ProductField.SellPrice),
+    4 to setOf(ProductField.Stock, ProductField.MinStock),
+    5 to setOf(ProductField.Expiry, ProductField.Barcode),
+)
+
+/** Langkah tempat kolom ini diisi, dipakai untuk melompat ke kolom yang ditolak server. */
+fun langkahUntuk(field: ProductField): Int =
+    KOLOM_PER_LANGKAH.entries.firstOrNull { field in it.value }?.key ?: 1
+
+/** Berapa garis tenda yang berwarna di langkah [n] (10 garis untuk 6 langkah). */
+fun garisTendaTerisi(n: Int): Int = Math.round(n * 10f / JUMLAH_LANGKAH_PRODUK)
+
+/**
+ * Bagian (1..5) yang isinya berbeda dari data asli. Dipakai di mode ubah: baris ringkasan
+ * yang berubah diberi bingkai dan label "diubah".
+ */
+fun ProductForm.bagianBerubah(asli: ProductForm, fotoBerubah: Boolean): Set<Int> = buildSet {
+    fun angka(a: String, b: String) = a.toNumberOrNull() != b.toNumberOrNull()
+    if (name.trim() != asli.name.trim() || fotoBerubah) add(1)
+    if (categoryId != asli.categoryId || unitId != asli.unitId) add(2)
+    if (angka(buyPrice, asli.buyPrice) || angka(sellPrice, asli.sellPrice)) add(3)
+    if (angka(stock, asli.stock) || angka(minStock, asli.minStock)) add(4)
+    if (expiry != asli.expiry || barcode.trim() != asli.barcode.trim()) add(5)
+}
+
+/**
+ * Harga jual dari harga beli + untung [persen], dibulatkan ke atas ke kelipatan Rp100
+ * (harga beli < Rp10.000) atau Rp500. Contoh: beli 11.500 + 20% = 13.800 -> 14.000.
+ */
+fun hargaDenganUntung(hargaBeli: Double, persen: Int): Long {
+    val kelipatan = if (hargaBeli < 10_000) 100 else 500
+    // Dibulatkan 2 desimal dulu supaya 10.000 x 1,2 tidak jadi 12.000,0000001.
+    val mentah = Math.round(hargaBeli * (100 + persen)) / 100.0
+    return (Math.ceil(mentah / kelipatan) * kelipatan).toLong()
+}

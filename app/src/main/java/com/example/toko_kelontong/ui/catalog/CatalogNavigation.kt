@@ -52,6 +52,7 @@ fun NavGraphBuilder.catalogGraph(
             onEdit = { navController.navigate(Routes.productForm(it.id)) },
             onLihat = { dilihat = it },
             onOpenImport = { navController.navigate(Routes.categories(DataTab.Impor.key)) },
+            onKelolaKategori = { navController.navigate(Routes.categories()) },
         )
         if (!pemilik) {
             // Keranjang kasir tersimpan di server dan dipegang CashierViewModel yang sama dengan tab Kasir.

@@ -457,6 +457,7 @@ class CashierViewModelTest {
         override suspend fun getCategories(): Response<CategoryList> = Response.success(CategoryList())
         override suspend fun getProducts(
             search: String?, categoryId: Int?, page: Int, perPage: Int, sort: String?,
+            status: String?, ketersediaan: String?,
         ): Response<ProductPage> = Response.success(ProductPage())
     }
 }

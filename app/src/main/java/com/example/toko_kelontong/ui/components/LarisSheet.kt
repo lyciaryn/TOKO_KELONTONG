@@ -25,6 +25,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,7 +39,12 @@ import com.example.toko_kelontong.ui.theme.softShadow
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LarisSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun LarisSheet(
+    onDismiss: () -> Unit,
+    /** Tombol yang tetap menempel di bawah lembar saat isinya digulir (".pf-acts"). */
+    footer: (@Composable RowScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val colors = LarisTheme.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -55,16 +61,37 @@ fun LarisSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Uni
             )
         },
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            content = content,
-        )
+        if (footer == null) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .navigationBarsPadding()
+                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                content = content,
+            )
+        } else {
+            Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding()) {
+                Column(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    content = content,
+                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Brush.verticalGradient(0f to colors.paper.copy(alpha = 0f), 0.22f to colors.paper))
+                        .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    content = footer,
+                )
+            }
+        }
     }
 }
 

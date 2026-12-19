@@ -7,6 +7,8 @@ import com.example.toko_kelontong.data.model.PaymentMethodInfo
 import com.example.toko_kelontong.data.model.PaymentMethods
 import com.example.toko_kelontong.data.model.StatusToko
 import com.example.toko_kelontong.data.model.Transaction
+import com.example.toko_kelontong.data.repository.Ketersediaan
+import com.example.toko_kelontong.data.repository.ProductSort
 import kotlin.math.ceil
 
 enum class PaymentMethod(val label: String, val apiValue: String) {
@@ -45,7 +47,19 @@ data class CashierUiState(
     val productsVersion: Int = 0,
     /** Hasil scan terakhir di layar pemindai ("Gula Pasir ditambahkan…" atau pesan error). */
     val scanFeedback: ScanFeedback? = null,
+    /** Pengaturan layar kasir: ketersediaan, urutan (bawaan Terlaris), dan kartu ringkas 3 kolom. */
+    val ketersediaan: Ketersediaan = Ketersediaan.Semua,
+    val urut: ProductSort = ProductSort.Terlaris,
+    val ringkas: Boolean = false,
+    /** Isi sheet "Atur layar kasir" yang sedang terbuka. */
+    val draft: DraftKasir? = null,
+    /** Jumlah produk hasil filter grid saat ini (baris "N produk"). */
+    val jumlahProduk: Int? = null,
 ) {
+    /** Banyaknya filter tambahan yang aktif (lencana angka di tombol filter). */
+    val jumlahFilter: Int
+        get() = (if (ketersediaan != Ketersediaan.Semua) 1 else 0) + (if (urut != ProductSort.Terlaris) 1 else 0)
+
     /** Status belum diketahui dianggap buka; server tetap menolak (423) bila tutup. */
     val storeOpen: Boolean get() = storeStatus?.buka != false
     val closedMessage: String
@@ -61,6 +75,16 @@ data class CashierUiState(
     fun isMethodActive(method: PaymentMethod): Boolean =
         paymentMethods?.infoOf(method)?.aktif ?: true
 }
+
+/** Isi sheet "Atur layar kasir" sebelum tombol Tampilkan ditekan. */
+data class DraftKasir(
+    val categoryId: Int? = null,
+    val ketersediaan: Ketersediaan = Ketersediaan.Semua,
+    val urut: ProductSort = ProductSort.Terlaris,
+    val ringkas: Boolean = false,
+    /** Jumlah produk hasil draft; null selama dihitung. */
+    val jumlah: Int? = null,
+)
 
 /** Umpan balik singkat di layar pemindai. [id] unik agar scan berulang tetap memicu bunyi/getar. */
 data class ScanFeedback(val id: Long, val text: String, val isError: Boolean)

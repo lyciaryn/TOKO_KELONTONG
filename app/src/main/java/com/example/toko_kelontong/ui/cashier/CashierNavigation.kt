@@ -49,6 +49,7 @@ fun NavGraphBuilder.cashierGraph(container: AppContainer, navController: NavHost
         CashierPayScreen(
             viewModel = cashierViewModel(container),
             onBack = { navController.popBackStack() },
+            onPilihProduk = { navController.popBackStack(Routes.CASHIER, inclusive = false) },
             onSaved = {
                 // Buang layar keranjang dan bayar dari back stack.
                 navController.navigate(Routes.CASHIER_SUCCESS) { popUpTo(Routes.CASHIER) }
