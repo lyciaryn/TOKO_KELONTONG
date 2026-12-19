@@ -1,5 +1,7 @@
 package com.example.toko_kelontong.ui.components
 
+import androidx.compose.ui.graphics.Color
+import com.example.toko_kelontong.ui.theme.kaca
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,13 +87,20 @@ fun SquareIconButton(
         onClick = onClick,
         modifier = modifier
             .size(size)
-            .then(if (flat) Modifier else Modifier.softShadow(MaterialTheme.shapes.medium)),
+            .then(
+                when {
+                    flat -> Modifier
+                    // Tombol ikon biasa jadi kaca; tombol utama dan tombol bahaya tetap padat.
+                    !primary && !danger -> Modifier.kaca(MaterialTheme.shapes.medium)
+                    else -> Modifier.softShadow(MaterialTheme.shapes.medium)
+                },
+            ),
         shape = MaterialTheme.shapes.medium,
         color = when {
             primary -> colors.primary
             danger -> colors.dangerSoft
             flat -> colors.paper
-            else -> colors.card
+            else -> Color.Transparent
         },
         contentColor = when {
             primary -> colors.primaryIcon

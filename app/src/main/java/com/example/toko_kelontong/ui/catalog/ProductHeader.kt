@@ -76,185 +76,6 @@ import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
-/**
- * Judul halaman Produk dengan pencarian yang tersembunyi di tombol kaca pembesar (".pbar").
- * Diketuk, tombol melebar halus memenuhi baris judul; judul dan tombol lain memudar ke kiri.
- * Menutup lagi lewat tombol X, atau saat fokus pindah dan kolom masih kosong.
- */
-@Composable
-fun ProductHeader(
-    subtitle: String?,
-    search: String,
-    onSearchChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    actions: (@Composable () -> Unit)? = null,
-) {
-    val colors = FavrTheme.colors
-    val kurangiGerak = rememberKurangiGerak()
-    val fokus = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    var difokus by remember { mutableStateOf(false) }
-    var dibuka by remember { mutableStateOf(search.isNotEmpty()) }
-    val terbuka = dibuka || search.isNotEmpty()
-
-    fun <T> gerak(ms: Int, tunda: Int = 0, pegas: Boolean = false): AnimationSpec<T> =
-        if (kurangiGerak) snap() else tween(ms, tunda, if (pegas) FavrPegas else FavrEase)
-
-    LaunchedEffect(dibuka) { if (dibuka) runCatching { fokus.requestFocus() } }
-
-    val p by animateFloatAsState(if (terbuka) 1f else 0f, gerak(550), label = "lebar")
-    val tinggi by animateDpAsState(if (terbuka) 50.dp else 44.dp, gerak(450), label = "tinggi")
-    val radius by animateDpAsState(if (terbuka) 17.dp else 15.dp, gerak(450), label = "radius")
-    val pudar by animateFloatAsState(if (terbuka) 0f else 1f, gerak(250), label = "pudar")
-    val ikon by animateFloatAsState(if (terbuka) 1f else 0f, gerak(500, pegas = true), label = "ikon")
-    val isian by animateFloatAsState(if (terbuka) 1f else 0f, if (terbuka) gerak(300, 180) else gerak(150), label = "isian")
-    val tutup by animateFloatAsState(if (terbuka) 1f else 0f, if (terbuka) gerak(450, 220, pegas = true) else gerak(300), label = "tutup")
-
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(start = FavrDimens.screenPadding, end = FavrDimens.screenPadding, top = 16.dp, bottom = 12.dp),
-    ) {
-        val adaAksi = actions != null
-        // Ruang di kanan tombol cari untuk tombol lain (44dp + jarak 8dp).
-        val sisaKanan = if (adaAksi) 52.dp else 0.dp
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .graphicsLayer {
-                        alpha = pudar
-                        translationX = -18.dp.toPx() * (1 - pudar)
-                        val s = 0.96f + 0.04f * pudar
-                        scaleX = s
-                        scaleY = s
-                    },
-            ) {
-                Text("Produk", style = MaterialTheme.typography.headlineLarge)
-                if (subtitle != null) {
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Normal),
-                        color = colors.ink2,
-                        modifier = Modifier.padding(top = 3.dp),
-                    )
-                } else {
-                    SkeletonBlock(rememberSkeletonColor(), Modifier.padding(top = 6.dp).size(140.dp, 16.dp))
-                }
-            }
-            Spacer(Modifier.size(44.dp))
-            if (adaAksi) {
-                Box(
-                    Modifier.graphicsLayer {
-                        alpha = pudar
-                        val s = 0.6f + 0.4f * pudar
-                        scaleX = s
-                        scaleY = s
-                    },
-                ) { actions?.invoke() }
-            }
-        }
-
-        val lebarTutup = 44.dp
-        val lebar = lebarTutup + (maxWidth - lebarTutup) * p
-        val bentuk = RoundedCornerShape(radius)
-        Row(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = sisaKanan * (1 - p))
-                .width(lebar)
-                .height(tinggi)
-                .then(
-                    if (difokus && terbuka) {
-                        Modifier
-                            .dropShadow(bentuk, Shadow(radius = 0.dp, spread = 6.dp, color = colors.accent))
-                            .dropShadow(bentuk, Shadow(radius = 0.dp, spread = 2.dp, color = colors.ink))
-                    } else Modifier.softShadow(bentuk),
-                )
-                .clip(bentuk)
-                .background(colors.card),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier
-                    .size(44.dp, tinggi)
-                    .clickable(onClickLabel = "Cari produk") {
-                        if (terbuka) fokus.requestFocus() else dibuka = true
-                    }
-                    .semantics { contentDescription = "Cari produk" },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    FavrIcons.Search,
-                    contentDescription = null,
-                    tint = colors.ink,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .graphicsLayer {
-                            rotationZ = 90f * ikon
-                            val s = 1f - 0.08f * ikon
-                            scaleX = s
-                            scaleY = s
-                        },
-                )
-            }
-            run {
-                Box(Modifier.weight(1f).fillMaxHeight().alpha(isian), contentAlignment = Alignment.CenterStart) {
-                    if (search.isEmpty()) {
-                        Text("Cari nama produk atau barcode", style = MaterialTheme.typography.bodyLarge, color = colors.ink3, maxLines = 1)
-                    }
-                    BasicTextField(
-                        value = search,
-                        onValueChange = onSearchChange,
-                        enabled = terbuka,
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, color = colors.ink),
-                        cursorBrush = SolidColor(colors.ink),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(fokus)
-                            .onFocusChanged {
-                                // Tutup hanya saat fokus benar-benar pindah (bukan panggilan awal).
-                                if (difokus && !it.isFocused && search.isEmpty()) dibuka = false
-                                difokus = it.isFocused
-                            },
-                    )
-                }
-                Box(
-                    Modifier
-                        .padding(end = 8.dp)
-                        .size(34.dp)
-                        .graphicsLayer {
-                            alpha = tutup
-                            val s = 0.5f + 0.5f * tutup
-                            scaleX = s
-                            scaleY = s
-                            rotationZ = -90f * (1 - tutup)
-                        }
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(colors.paper)
-                        .clickable(onClickLabel = "Tutup pencarian") {
-                            onSearchChange("")
-                            dibuka = false
-                            keyboard?.hide()
-                            focusManager.clearFocus()
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(FavrIcons.X, contentDescription = "Tutup pencarian", tint = colors.ink2, modifier = Modifier.size(15.dp))
-                }
-            }
-        }
-    }
-}
-
 /** Satu chip kategori: titik warna (kecuali "Semua"), nama, dan jumlah produk. */
 data class KategoriChip(val id: Int?, val label: String, val jumlah: Int, val warna: Color?)
 
@@ -325,7 +146,7 @@ private fun ChipKategori(chip: KategoriChip, terpilih: Boolean, onClick: () -> U
             .height(36.dp)
             .then(if (terpilih) Modifier.dropShadow(bentuk, Shadow(radius = 14.dp, spread = (-8).dp, offset = DpOffset(0.dp, 6.dp), color = Color(0x8C212121))) else Modifier)
             .clip(bentuk)
-            .background(if (terpilih) colors.ink else colors.card)
+            .background(if (terpilih) colors.ink else colors.kacaAtas)
             .then(if (terpilih) Modifier else Modifier.border(1.5.dp, colors.line, bentuk))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
@@ -358,7 +179,7 @@ fun TombolFilter(jumlah: Int, onClick: () -> Unit, modifier: Modifier = Modifier
             Modifier
                 .size(42.dp, 36.dp)
                 .clip(bentuk)
-                .background(if (aktif) colors.primary else colors.card)
+                .background(if (aktif) colors.primary else colors.kacaAtas)
                 .then(if (aktif) Modifier else Modifier.border(1.5.dp, colors.line, bentuk))
                 .clickable(onClickLabel = "Filter dan urutkan", onClick = onClick)
                 .semantics { contentDescription = if (aktif) "Filter dan urutkan, $jumlah aktif" else "Filter dan urutkan" },

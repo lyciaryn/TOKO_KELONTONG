@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.report
 
+import com.example.toko_kelontong.ui.theme.tepiCahaya
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -33,13 +35,21 @@ fun ReportCard(
     elevated: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(24.dp)
+    // Kartu putih bawaan jadi kaca; kartu berwarna (mis. lime) tetap padat dengan tepi cahaya.
+    val jadiKaca = elevated && color == FavrTheme.colors.card
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (elevated) Modifier.softShadow(shape) else Modifier),
+            .then(
+                when {
+                    jadiKaca -> Modifier.kaca(shape)
+                    elevated -> Modifier.softShadow(shape).tepiCahaya(shape)
+                    else -> Modifier.tepiCahaya(shape)
+                },
+            ),
         shape = shape,
-        color = color,
+        color = if (jadiKaca) Color.Transparent else color,
         contentColor = FavrTheme.colors.ink,
     ) {
         Column(Modifier.padding(16.dp), content = content)
@@ -87,9 +97,9 @@ fun FileChip(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(shape),
+            .kaca(shape),
         shape = shape,
-        color = colors.card,
+        color = Color.Transparent,
         contentColor = colors.ink,
     ) {
         Row(

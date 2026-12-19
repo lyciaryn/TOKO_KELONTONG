@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
@@ -24,6 +25,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.bottomBarInset
 import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.latarBercahaya
 
 fun NavGraphBuilder.tabScreen(
     route: String,
@@ -35,7 +37,7 @@ fun NavGraphBuilder.tabScreen(
         exitTransition = { if (targetState.isDetail) pushExit() else ExitTransition.None },
         popEnterTransition = { if (initialState.isDetail) popEnter() else EnterTransition.None },
     ) {
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize().latarBercahaya(), color = Color.Transparent) {
             // Bar mengecil saat isi layar digulir ke bawah.
             val gulir = remember { KecilkanSaatGulir() }
             Box(Modifier.nestedScroll(gulir)) {
@@ -68,7 +70,7 @@ fun NavGraphBuilder.detailScreen(
         popEnterTransition = { popEnter() },
         popExitTransition = { popExit() },
     ) { entry ->
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize().latarBercahaya(), color = Color.Transparent) {
             val systemBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             CompositionLocalProvider(
                 LocalScreenBottomInset provides systemBar + FavrDimens.screenPadding,

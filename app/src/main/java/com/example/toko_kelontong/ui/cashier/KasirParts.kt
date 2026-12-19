@@ -1,5 +1,8 @@
 package com.example.toko_kelontong.ui.cashier
 
+import androidx.compose.foundation.lazy.items
+import com.example.toko_kelontong.ui.components.TombolCari
+import com.example.toko_kelontong.ui.components.StatusCari
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -118,21 +121,18 @@ import com.example.toko_kelontong.ui.theme.softShadow
 private val Tinta = Color(0xFF212121)
 
 // =====================================================================
-// Baris pencarian kasir: orb bulat gelap yang melebar dengan pegas.
+// Baris alat kasir: tombol cari, chip kategori, dan tombol filter.
 // =====================================================================
 
 /**
- * Baris alat kasir (".ktool"). Berbeda dari halaman Produk: pencarian berupa orb bulat gelap
- * di kiri. Diketuk, orb melebar dengan gerak pegas (sedikit melewati lalu kembali) dan berubah
- * jadi kolom putih, ikon cari berganti panah kembali, chip kategori terdorong ke kanan sambil
- * memudar satu per satu, dan tombol filter mengecil sambil berputar.
+ * Baris alat kasir (".ktool"): tombol cari di kiri, chip kategori yang bisa digeser, dan tombol filter.
+ * Tombol cari hanya membuka [BarisCari] di bawah baris ini (lihat CashierScreen), jadi chip dan
+ * filter tetap terlihat dan tetap bisa dipakai sambil mencari.
  */
 @Composable
 fun KasirTool(
-    search: String,
-    onSearchChange: (String) -> Unit,
-    onSearchSubmit: () -> Unit,
-    jumlahHasil: Int?,
+    cari: StatusCari,
+    onHapusCari: () -> Unit,
     chips: List<KategoriChip>,
     terpilih: Int?,
     onPilih: (Int?) -> Unit,
@@ -140,29 +140,8 @@ fun KasirTool(
     onFilter: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = FavrTheme.colors
-    val kurangiGerak = rememberKurangiGerak()
-    val fokus = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-    var dibuka by remember { mutableStateOf(search.isNotEmpty()) }
-    var difokus by remember { mutableStateOf(false) }
-    val terbuka = dibuka || search.isNotEmpty()
-
-    fun <T> gerak(ms: Int, tunda: Int = 0, pegas: Boolean = false): AnimationSpec<T> =
-        if (kurangiGerak) snap() else tween(ms, tunda, if (pegas) FavrPegas else FavrEase)
-
-    LaunchedEffect(dibuka) { if (dibuka) runCatching { fokus.requestFocus() } }
-
-    val p by animateFloatAsState(if (terbuka) 1f else 0f, gerak(620, pegas = true), label = "orb")
-    val warna by animateFloatAsState(if (terbuka) 1f else 0f, gerak(350), label = "warna")
-    val radius by animateDpAsState(if (terbuka) 16.dp else 22.dp, gerak(500), label = "radius")
-    val ikon by animateFloatAsState(if (terbuka) 1f else 0f, gerak(500, pegas = true), label = "ikon")
-    val isian by animateFloatAsState(if (terbuka) 1f else 0f, if (terbuka) gerak(300, 200) else gerak(150), label = "isian")
-    val geserIsian by animateFloatAsState(if (terbuka) 0f else 1f, if (terbuka) gerak(500, 150, pegas = true) else gerak(200), label = "geserIsian")
-    val filter by animateFloatAsState(if (terbuka) 0f else 1f, gerak(400, pegas = true), label = "filter")
-
-    BoxWithConstraints(modifier.fillMaxWidth().height(46.dp)) {
-        // Chip kategori + tombol filter, mulai 46dp di kanan orb.
+    Box(modifier.fillMaxWidth().height(46.dp)) {
+        // Chip kategori + tombol filter, mulai 46dp di kanan tombol cari.
         Row(
             Modifier
                 .fillMaxSize()
@@ -182,168 +161,24 @@ fun KasirTool(
                             blendMode = BlendMode.DstIn,
                         )
                     },
-                userScrollEnabled = !terbuka,
                 contentPadding = PaddingValues(start = 6.dp, end = 10.dp, top = 3.dp, bottom = 7.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                itemsIndexed(chips, key = { _, c -> c.id ?: 0 }) { i, chip ->
-                    // Tiap chip menyusul 28ms setelah chip sebelumnya.
-                    val t by animateFloatAsState(
-                        if (terbuka) 1f else 0f,
-                        gerak(450, tunda = minOf(i, 6) * 28, pegas = true),
-                        label = "chip$i",
-                    )
-                    Box(
-                        Modifier.graphicsLayer {
-                            translationX = 70.dp.toPx() * t
-                            val s = 1f - 0.15f * t
-                            scaleX = s
-                            scaleY = s
-                            alpha = (1f - t).coerceIn(0f, 1f)
-                        },
-                    ) {
-                        ChipKasir(chip, chip.id == terpilih, enabled = !terbuka) { onPilih(chip.id) }
-                    }
+                items(chips, key = { c -> c.id ?: 0 }) { chip ->
+                    ChipKasir(chip, chip.id == terpilih) { onPilih(chip.id) }
                 }
             }
             Spacer(Modifier.width(6.dp))
-            Box(
-                Modifier
-                    .padding(bottom = 4.dp)
-                    .graphicsLayer {
-                        val s = 0.4f + 0.6f * filter
-                        scaleX = s
-                        scaleY = s
-                        rotationZ = 45f * (1 - filter)
-                        alpha = filter.coerceIn(0f, 1f)
-                    },
-            ) {
-                TombolFilter(jumlahFilter, onClick = { if (!terbuka) onFilter() })
+            Box(Modifier.padding(bottom = 4.dp)) {
+                TombolFilter(jumlahFilter, onClick = onFilter)
             }
         }
-
-        // Orb pencarian.
-        val lebarPenuh = maxWidth - FavrDimens.screenPadding * 2
-        val lebar = 44.dp + (lebarPenuh - 44.dp) * p
-        val bentuk = RoundedCornerShape(radius)
-        val latar = lerp(colors.primary, colors.card, warna)
-        val isi = lerp(colors.primaryIcon, colors.ink, warna)
-        Row(
-            Modifier
-                .padding(start = FavrDimens.screenPadding, top = 1.dp)
-                .width(lebar.coerceAtLeast(44.dp))
-                .height(44.dp)
-                .then(
-                    when {
-                        difokus && terbuka -> Modifier
-                            .dropShadow(bentuk, Shadow(radius = 0.dp, spread = 6.dp, color = colors.accent))
-                            .dropShadow(bentuk, Shadow(radius = 0.dp, spread = 2.dp, color = colors.ink))
-                        terbuka -> Modifier.softShadow(bentuk)
-                        else -> Modifier.dropShadow(bentuk, Shadow(radius = 16.dp, spread = (-10).dp, offset = DpOffset(0.dp, 8.dp), color = Tinta.copy(alpha = 0.6f)))
-                    },
-                )
-                .clip(bentuk)
-                .background(latar),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clickable(onClickLabel = if (terbuka) "Tutup pencarian" else "Cari produk") {
-                        if (terbuka) {
-                            onSearchChange("")
-                            dibuka = false
-                            focusManager.clearFocus()
-                        } else dibuka = true
-                    }
-                    .semantics { contentDescription = if (terbuka) "Tutup pencarian" else "Cari produk" },
-                contentAlignment = Alignment.Center,
-            ) {
-                // Ikon cari keluar ke kiri sambil berputar, panah kembali masuk dari kanan.
-                Icon(
-                    FavrIcons.Search, null, tint = isi,
-                    modifier = Modifier.size(19.dp).graphicsLayer {
-                        alpha = (1f - ikon).coerceIn(0f, 1f)
-                        translationX = -14.dp.toPx() * ikon
-                        val s = 1f - 0.4f * ikon
-                        scaleX = s
-                        scaleY = s
-                        rotationZ = -45f * ikon
-                    },
-                )
-                Icon(
-                    FavrIcons.ChevL, null, tint = isi,
-                    modifier = Modifier.size(19.dp).graphicsLayer {
-                        alpha = ikon.coerceIn(0f, 1f)
-                        translationX = 14.dp.toPx() * (1 - ikon)
-                        val s = 0.6f + 0.4f * ikon
-                        scaleX = s
-                        scaleY = s
-                    },
-                )
-            }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .graphicsLayer {
-                        alpha = isian
-                        translationX = -18.dp.toPx() * geserIsian
-                    },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (search.isEmpty()) {
-                    Text("Cari nama atau ketik barcode", style = MaterialTheme.typography.bodyLarge, color = colors.ink3, maxLines = 1)
-                }
-                BasicTextField(
-                    value = search,
-                    onValueChange = onSearchChange,
-                    enabled = terbuka,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, color = colors.ink),
-                    cursorBrush = SolidColor(colors.ink),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { onSearchSubmit() }),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(fokus)
-                        .onFocusChanged {
-                            if (difokus && !it.isFocused && search.isEmpty()) dibuka = false
-                            difokus = it.isFocused
-                        },
-                )
-            }
-            if (terbuka && search.isNotEmpty()) {
-                if (jumlahHasil != null) {
-                    Text(
-                        buildAnnotatedString {
-                            append(jumlahHasil.toString())
-                            withStyle(SpanStyle(color = colors.ink3, fontWeight = FontWeight.Bold)) { append(" hasil") }
-                        },
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
-                        color = colors.ink2,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(colors.paper)
-                            .padding(horizontal = 8.dp, vertical = 5.dp),
-                    )
-                }
-                Muncul(kurangiGerak) {
-                    Box(
-                        Modifier
-                            .padding(end = 7.dp)
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(colors.paper)
-                            .clickable(onClickLabel = "Hapus pencarian") { onSearchChange("") },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(FavrIcons.X, "Hapus pencarian", Modifier.size(15.dp), tint = colors.ink2)
-                    }
-                }
-            }
-        }
+        TombolCari(
+            status = cari,
+            onHapus = onHapusCari,
+            label = "Cari produk",
+            modifier = Modifier.padding(start = FavrDimens.screenPadding, top = 1.dp),
+        )
     }
 }
 
@@ -356,7 +191,7 @@ private fun Muncul(kurangiGerak: Boolean, isi: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ChipKasir(chip: KategoriChip, terpilih: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun ChipKasir(chip: KategoriChip, terpilih: Boolean, onClick: () -> Unit) {
     val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(12.dp)
     Row(
@@ -364,9 +199,9 @@ private fun ChipKasir(chip: KategoriChip, terpilih: Boolean, enabled: Boolean, o
             .height(36.dp)
             .then(if (terpilih) Modifier.dropShadow(bentuk, Shadow(radius = 14.dp, spread = (-8).dp, offset = DpOffset(0.dp, 6.dp), color = Color(0x8C212121))) else Modifier)
             .clip(bentuk)
-            .background(if (terpilih) colors.ink else colors.card)
+            .background(if (terpilih) colors.ink else colors.kacaAtas)
             .then(if (terpilih) Modifier else Modifier.border(1.5.dp, colors.line, bentuk))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),

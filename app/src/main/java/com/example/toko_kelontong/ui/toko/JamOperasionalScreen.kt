@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -57,6 +58,7 @@ import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.theme.FavrDimens
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.util.Calendar
 
@@ -109,9 +111,9 @@ private fun ColumnScope.IsiJadwal(state: JamOperasionalUiState, viewModel: JamOp
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+            modifier = Modifier.fillMaxWidth().kaca(MaterialTheme.shapes.large),
             shape = MaterialTheme.shapes.large,
-            color = colors.card,
+            color = Color.Transparent,
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 2.dp)) {
                 state.jadwal.forEachIndexed { i, h ->

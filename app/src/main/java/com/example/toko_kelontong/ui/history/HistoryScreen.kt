@@ -1,5 +1,11 @@
 package com.example.toko_kelontong.ui.history
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.toko_kelontong.ui.components.rememberStatusCari
+import com.example.toko_kelontong.ui.components.TombolCari
+import com.example.toko_kelontong.ui.components.BarisCari
+import com.example.toko_kelontong.ui.theme.tepiCahaya
+import com.example.toko_kelontong.ui.theme.kaca
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +49,6 @@ import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.ListCard
 import com.example.toko_kelontong.ui.components.ScreenLayout
-import com.example.toko_kelontong.ui.components.SearchField
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
 import com.example.toko_kelontong.ui.components.SkeletonList
@@ -69,6 +74,7 @@ fun HistoryScreen(
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
     val items = viewModel.items.collectAsLazyPagingItems()
+    val cari = rememberStatusCari(filter.search)
 
     ScreenLayout(
         title = "Riwayat",
@@ -81,13 +87,22 @@ fun HistoryScreen(
             modifier = Modifier.padding(horizontal = FavrDimens.screenPadding),
             verticalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
         ) {
-            SegmentedControl(rangeOptions, filter.range, viewModel::onRangeChange)
-            SearchField(
-                value = filter.search,
-                onValueChange = viewModel::onSearchChange,
-                placeholder = "Cari nomor transaksi",
-            )
+            // Tombol cari di samping pilihan rentang; kolomnya muncul di baris sendiri di bawahnya.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(FavrDimens.tileSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SegmentedControl(rangeOptions, filter.range, viewModel::onRangeChange, Modifier.weight(1f))
+                TombolCari(cari, onHapus = { viewModel.onSearchChange("") }, label = "Cari transaksi")
+            }
         }
+        BarisCari(
+            status = cari,
+            value = filter.search,
+            onValueChange = viewModel::onSearchChange,
+            placeholder = "Cari nomor transaksi",
+            jarak = PaddingValues(start = FavrDimens.screenPadding, end = FavrDimens.screenPadding, top = 2.dp),
+        )
         HistoryResults(
             items = items,
             filter = filter,
@@ -188,7 +203,7 @@ private fun HistoryList(
 @Composable
 private fun SummaryStrip(summary: HistorySummary) {
     val colors = FavrTheme.colors
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FavrDimens.tileSpacing)) {
         SummaryCell("Transaksi", summary.jumlahTransaksi.toString(), colors.card, colors.ink2, colors.ink, Modifier.weight(1f))
         SummaryCell(
             "Total penjualan", formatRupiah(summary.totalPenjualan), colors.sage, colors.onSage, colors.onAccent,
@@ -201,8 +216,11 @@ private fun SummaryStrip(summary: HistorySummary) {
 private fun SummaryCell(label: String, value: String, latar: Color, warnaLabel: Color, warnaNilai: Color, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .softShadow(RoundedCornerShape(18.dp))
-            .background(latar, RoundedCornerShape(18.dp))
+            .then(
+                // Sel putih jadi kaca; sel berwarna (total penjualan) tetap padat dengan tepi cahaya.
+                if (latar == FavrTheme.colors.card) Modifier.kaca(RoundedCornerShape(20.dp))
+                else Modifier.background(latar, RoundedCornerShape(20.dp)).tepiCahaya(RoundedCornerShape(20.dp)),
+            )
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

@@ -1,5 +1,10 @@
 package com.example.toko_kelontong.ui.home
 
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.draw.innerShadow
+import com.example.toko_kelontong.ui.theme.Elevation
+import com.example.toko_kelontong.ui.theme.tepiCahaya
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,6 +57,7 @@ import com.example.toko_kelontong.ui.components.screenContentPadding
 import com.example.toko_kelontong.ui.theme.FavrDimens
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.util.Calendar
 
@@ -104,7 +110,7 @@ fun DateLine(text: String) {
         text,
         style = MaterialTheme.typography.bodySmall,
         color = FavrTheme.colors.ink2,
-        modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = 12.dp),
+        modifier = Modifier.padding(bottom = FavrDimens.sectionSpacing),
     )
 }
 
@@ -120,12 +126,12 @@ fun StorePill(status: StatusToko, onClick: (() -> Unit)? = null) {
     val bentuk = RoundedCornerShape(10.dp)
     Surface(
         modifier = Modifier
-            .padding(start = 2.dp, bottom = 12.dp)
-            .then(if (status.buka) Modifier else Modifier.softShadow(bentuk))
+            .padding(bottom = FavrDimens.sectionSpacing)
+            .then(if (status.buka) Modifier.tepiCahaya(bentuk) else Modifier.kaca(bentuk))
             .clip(bentuk)
             .then(if (onClick != null) Modifier.clickable(onClickLabel = "Atur jam operasional", onClick = onClick) else Modifier),
         shape = bentuk,
-        color = latar,
+        color = if (status.buka) latar else Color.Transparent,
         contentColor = isi,
     ) {
         Row(
@@ -163,10 +169,12 @@ fun HeroCard(
     statsBerkotak: Boolean = false,
 ) {
     val lime = FavrTheme.colors.accent
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            // Kartu omzet tetap padat (bukan kaca) supaya angka besar selalu kontras.
+            .softShadow(shape, Elevation.Floating)
             .clip(shape)
             .background(FavrTheme.colors.hero)
             .drawBehind {
@@ -181,7 +189,8 @@ fun HeroCard(
                 drawCircle(lime.copy(alpha = 0.18f), 13.dp.toPx(), dot)
                 drawCircle(lime, 7.dp.toPx(), dot)
             }
-            .padding(20.dp),
+            .innerShadow(shape, Shadow(radius = 0.dp, offset = DpOffset(0.dp, 1.dp), color = Color.White.copy(alpha = 0.08f)))
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Eyebrow(label, color = HeroPaper.copy(alpha = 0.6f))
@@ -274,6 +283,7 @@ fun RowScope.StatTile(value: String, label: String, color: Color, onClick: (() -
             .weight(1f)
             .clip(RoundedCornerShape(20.dp))
             .background(color)
+            .tepiCahaya(RoundedCornerShape(20.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = 13.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -288,14 +298,14 @@ fun RowScope.StatTile(value: String, label: String, color: Color, onClick: (() -
 @Composable
 fun RowScope.QuickAction(icon: ImageVector, label: String, onClick: () -> Unit) {
     val colors = FavrTheme.colors
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Surface(
         onClick = onClick,
         modifier = Modifier
             .weight(1f)
-            .softShadow(shape),
+            .kaca(shape),
         shape = shape,
-        color = colors.card,
+        color = Color.Transparent,
         contentColor = colors.ink,
     ) {
         Column(
@@ -397,7 +407,7 @@ fun <T> HomeLayout(
                             .fillMaxSize()
                             .verticalScroll(scroll)
                             .padding(screenContentPadding(top = 2.dp)),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(FavrDimens.groupSpacing),
                     ) {
                         content(state.data, scroll)
                     }

@@ -1,5 +1,10 @@
 package com.example.toko_kelontong.ui.catalog
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.toko_kelontong.ui.components.rememberStatusCari
+import com.example.toko_kelontong.ui.components.BarisCari
+import com.example.toko_kelontong.ui.components.TombolCari
+import com.example.toko_kelontong.ui.components.ScreenHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,13 +76,20 @@ fun ProductListScreen(
     val overview = (categoryState as? UiState.Success)?.data
     val jumlahFilter = (if (filter.status != StatusStok.Semua) 1 else 0) + (if (sort != ProductSort.Name) 1 else 0)
 
+    val cari = rememberStatusCari(filter.search)
+
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            ProductHeader(
+            ScreenHeader(
+                title = "Produk",
                 subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
-                search = filter.search,
-                onSearchChange = productViewModel::onSearchChange,
-                actions = if (canManage) ({ SquareIconButton(FavrIcons.Upload, "Impor produk", onOpenImport) }) else null,
+                isSubtitleLoading = overview == null,
+                actions = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing)) {
+                        TombolCari(cari, onHapus = { productViewModel.onSearchChange("") }, label = "Cari produk")
+                        if (canManage) SquareIconButton(FavrIcons.Upload, "Impor produk", onOpenImport)
+                    }
+                },
             )
             if (categoryState is UiState.Loading) {
                 SkeletonChipRow()
@@ -91,6 +103,14 @@ fun ProductListScreen(
                     onFilter = productViewModel::bukaFilter,
                 )
             }
+            // Kolom cari muncul di baris sendiri di bawah chip, tidak menutupi judul atau chip.
+            BarisCari(
+                status = cari,
+                value = filter.search,
+                onValueChange = productViewModel::onSearchChange,
+                placeholder = "Cari nama produk atau barcode",
+                jarak = PaddingValues(start = FavrDimens.screenPadding, end = FavrDimens.screenPadding, top = 2.dp, bottom = FavrDimens.sectionSpacing),
+            )
             ProductResults(
                 products = products,
                 filter = filter,

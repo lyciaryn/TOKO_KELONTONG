@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.toko
 
+import com.example.toko_kelontong.ui.theme.kaca
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
@@ -185,8 +186,7 @@ private fun BarisQris(akun: AkunQris, enabled: Boolean, onPakai: () -> Unit, onL
     Row(
         Modifier
             .fillMaxWidth()
-            .softShadow(bentuk)
-            .background(colors.card, bentuk)
+            .kaca(bentuk)
             .then(if (akun.dipakaiDiKasir) Modifier.border(2.dp, colors.ink, bentuk) else Modifier)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,

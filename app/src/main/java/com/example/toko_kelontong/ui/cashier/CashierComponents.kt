@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -53,6 +54,7 @@ import com.example.toko_kelontong.ui.theme.Elevation
 import com.example.toko_kelontong.ui.theme.FavrDimens
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -206,9 +208,9 @@ fun CashierCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .softShadow(shape),
+            .kaca(shape),
         shape = shape,
-        color = FavrTheme.colors.card,
+        color = Color.Transparent,
     ) {
         Box(Modifier.padding(16.dp)) { content() }
     }

@@ -19,15 +19,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -38,6 +42,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.bayanganLuar
 import kotlinx.coroutines.delay
 
 /** Kurva gerak prototype: --ease cubic-bezier(.2,.8,.2,1). */
@@ -105,18 +110,26 @@ fun Kartu3D(
                 rotationY = rotY
                 cameraDistance = 12f * density
             }
+            // Bayangan dan pijakan digambar di belakang kartu.
             // Pijakan: salinan kartu berwarna padat, 1dp lebih sempit, digeser ke bawah.
-            .drawBehind {
+            // Badan kartu tembus pandang (kaca), jadi bagian pijakan yang tertutup kartu dipotong;
+            // yang terlihat hanya "bibir" di bawahnya, sama seperti box-shadow di prototype.
+            .drawWithCache {
                 val r = radius.toPx(size, this)
-                val susut = 1.dp.toPx()
-                drawRoundRect(
-                    color = colors.kartuPijakan,
-                    topLeft = Offset(susut, pijakan.toPx() + susut),
-                    size = Size(size.width - susut * 2, size.height - susut * 2),
-                    cornerRadius = CornerRadius(r),
-                )
+                val badan = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(r))) }
+                onDrawBehind {
+                    clipPath(badan, ClipOp.Difference) {
+                        val susut = 1.dp.toPx()
+                        drawRoundRect(
+                            color = colors.kartuPijakan,
+                            topLeft = Offset(susut, pijakan.toPx() + susut),
+                            size = Size(size.width - susut * 2, size.height - susut * 2),
+                            cornerRadius = CornerRadius(r),
+                        )
+                    }
+                }
             }
-            .dropShadow(shape, Shadow(radius = blur, spread = sebar, offset = DpOffset(0.dp, jatuh), color = colors.kartuBayangan))
+            .bayanganLuar(shape, Shadow(radius = blur, spread = sebar, offset = DpOffset(0.dp, jatuh), color = colors.kartuBayangan))
             .clip(shape)
             .background(Brush.verticalGradient(listOf(colors.kartuAtas, colors.kartuBawah)))
             .innerShadow(shape, Shadow(radius = 0.dp, offset = DpOffset(0.dp, 1.dp), color = colors.kartuKilau))

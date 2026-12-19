@@ -10,10 +10,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.theme.FavrDimens
 import com.example.toko_kelontong.ui.theme.FavrTheme
-import com.example.toko_kelontong.ui.theme.softShadow
+import com.example.toko_kelontong.ui.theme.kaca
 
 @Composable
 fun ListCard(
@@ -23,7 +24,7 @@ fun ListCard(
 ) {
     val cardModifier = modifier
         .fillMaxWidth()
-        .softShadow(MaterialTheme.shapes.large)
+        .kaca(MaterialTheme.shapes.large)
     val body: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(10.dp),
@@ -37,14 +38,14 @@ fun ListCard(
             onClick = onClick,
             modifier = cardModifier,
             shape = MaterialTheme.shapes.large,
-            color = FavrTheme.colors.card,
+            color = Color.Transparent,
             content = body,
         )
     } else {
         Surface(
             modifier = cardModifier,
             shape = MaterialTheme.shapes.large,
-            color = FavrTheme.colors.card,
+            color = Color.Transparent,
             content = body,
         )
     }

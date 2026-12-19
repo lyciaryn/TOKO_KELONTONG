@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.home
 
+import com.example.toko_kelontong.ui.theme.FavrDimens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -94,7 +95,7 @@ fun OwnerHomeScreen(
                     "Rata-rata per transaksi" to formatRupiah(data.rataRataTransaksi),
                 ),
             )
-            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(top = FavrDimens.tileSpacing), horizontalArrangement = Arrangement.spacedBy(FavrDimens.tileSpacing)) {
                 val colors = FavrTheme.colors
                 StatTile(data.jumlahTransaksi.toString(), "Transaksi", colors.mist) { onOpenTab(Routes.HISTORY) }
                 StatTile(formatQuantity(data.itemTerjual), "Item terjual", colors.sage)
@@ -103,7 +104,7 @@ fun OwnerHomeScreen(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(FavrDimens.tileSpacing)) {
             QuickAction(FavrIcons.Plus, "Tambah produk", onAddProduct)
             QuickAction(FavrIcons.Upload, "Impor Excel") { onOpenData(DataTab.Impor) }
             QuickAction(FavrIcons.Download, "Ekspor laporan") { onOpenData(DataTab.Ekspor) }

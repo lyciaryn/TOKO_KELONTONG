@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,6 +43,7 @@ import com.example.toko_kelontong.ui.components.SwitchGroup
 import com.example.toko_kelontong.ui.components.SwitchRow
 import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -285,9 +287,9 @@ fun LembarTentang(onTutup: () -> Unit) {
             }
         }
         Surface(
-            modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.extraLarge),
+            modifier = Modifier.fillMaxWidth().kaca(MaterialTheme.shapes.extraLarge),
             shape = MaterialTheme.shapes.extraLarge,
-            color = colors.card,
+            color = Color.Transparent,
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 BarisInfo("Base URL API", BuildConfig.BASE_URL)
