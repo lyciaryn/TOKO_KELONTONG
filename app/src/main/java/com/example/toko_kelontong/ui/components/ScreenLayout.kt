@@ -13,7 +13,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.FavrDimens
 
 val LocalScreenBottomInset = compositionLocalOf { 0.dp }
 
@@ -41,8 +41,8 @@ fun ScreenLayout(
 
 @Composable
 fun screenContentPadding(top: Dp = 4.dp): PaddingValues = PaddingValues(
-    start = LarisDimens.screenPadding,
-    end = LarisDimens.screenPadding,
+    start = FavrDimens.screenPadding,
+    end = FavrDimens.screenPadding,
     top = top,
     bottom = LocalScreenBottomInset.current,
 )
@@ -57,7 +57,7 @@ fun ScreenScrollColumn(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(screenContentPadding()),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
         content = content,
     )
 }

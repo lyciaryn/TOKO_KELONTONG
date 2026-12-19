@@ -34,9 +34,9 @@ import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.screenContentPadding
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun KelolaKasirScreen(
@@ -60,10 +60,10 @@ fun KelolaKasirScreen(
         title = "Kelola kasir",
         subtitle = daftar?.let { "${it.size} akun · ${it.count { k -> k.isAktif }} aktif" },
         onBack = onBack,
-        actions = { SquareIconButton(LarisIcons.Plus, "Tambah kasir", onTambah, primary = true) },
+        actions = { SquareIconButton(FavrIcons.Plus, "Tambah kasir", onTambah, primary = true) },
     ) {
         Column(
-            Modifier.padding(horizontal = LarisDimens.screenPadding),
+            Modifier.padding(horizontal = FavrDimens.screenPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             InfoBox("Akun kasir hanya dibuat oleh pemilik. Kasir tidak bisa mendaftar sendiri dan tidak bisa membuka menu ini.")
@@ -72,7 +72,7 @@ fun KelolaKasirScreen(
         when (val isi = state.daftar) {
             UiState.Loading -> SkeletonList()
             UiState.Empty -> EmptyState(
-                icon = LarisIcons.Search,
+                icon = FavrIcons.Search,
                 title = if (state.cari.isBlank()) "Belum ada kasir" else "Kasir tidak ditemukan",
                 message = if (state.cari.isBlank()) {
                     "Tambahkan akun untuk penjaga toko Anda."
@@ -84,7 +84,7 @@ fun KelolaKasirScreen(
             is UiState.Success -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = screenContentPadding(top = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+                verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
             ) {
                 items(isi.data, key = { it.idPengguna }) { kasir ->
                     BarisKasir(kasir, onClick = { viewModel.pilihKasir(kasir) })
@@ -93,7 +93,7 @@ fun KelolaKasirScreen(
                     PrimaryButton(
                         text = "Tambah akun kasir",
                         onClick = onTambah,
-                        leadingIcon = LarisIcons.Plus,
+                        leadingIcon = FavrIcons.Plus,
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }
@@ -120,7 +120,7 @@ fun KelolaKasirScreen(
 
 @Composable
 private fun BarisKasir(kasir: Kasir, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(onClick = onClick, color = Color.Transparent) {
         ListCard {
             InitialAvatar(nama = kasir.nama, toneKey = kasir.idPengguna)

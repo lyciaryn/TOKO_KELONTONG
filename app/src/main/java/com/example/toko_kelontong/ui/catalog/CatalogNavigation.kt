@@ -28,7 +28,7 @@ import com.example.toko_kelontong.ui.navigation.tabScreen
 import com.example.toko_kelontong.ui.report.ExportViewModel
 import com.example.toko_kelontong.ui.report.ImportViewModel
 import com.example.toko_kelontong.ui.stok.LembarIsiStokProduk
-import com.example.toko_kelontong.ui.theme.LarisIcons
+import com.example.toko_kelontong.ui.theme.FavrIcons
 
 private const val ARG_ID = "id"
 private const val ARG_NAMA = "nama"
@@ -140,7 +140,7 @@ fun NavGraphBuilder.catalogGraph(
 private fun AksesDitolak(navController: NavHostController) {
     ScreenLayout(title = "Produk", onBack = { navController.popBackStack() }) {
         EmptyState(
-            icon = LarisIcons.Lock,
+            icon = FavrIcons.Lock,
             title = "Akses ditolak",
             message = "Halaman ini hanya untuk pemilik toko.",
         )

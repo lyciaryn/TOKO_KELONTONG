@@ -33,13 +33,13 @@ import com.example.toko_kelontong.data.repository.Ketersediaan
 import com.example.toko_kelontong.data.repository.ProductSort
 import com.example.toko_kelontong.ui.catalog.KartuKategori
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisSheet
+import com.example.toko_kelontong.ui.components.FavrSheet
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
 import com.example.toko_kelontong.ui.components.warnaKategori
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 internal val Ketersediaan.label: String
@@ -80,8 +80,8 @@ fun LembarAturKasir(
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val colors = LarisTheme.colors
-    LarisSheet(
+    val colors = FavrTheme.colors
+    FavrSheet(
         onDismiss = onDismiss,
         footer = {
             GhostButton("Atur ulang", onReset, Modifier.weight(1f))
@@ -158,7 +158,7 @@ fun LembarAturKasir(
 
 @Composable
 private fun BagianBernomor(nomor: Int, judul: String, isi: @Composable () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(20.dp).clip(RoundedCornerShape(7.dp)).background(colors.primary), contentAlignment = Alignment.Center) {
@@ -173,7 +173,7 @@ private fun BagianBernomor(nomor: Int, judul: String, isi: @Composable () -> Uni
 /** Kartu urutan (".kf-so"): kotak simbol + label + keterangan, bingkai gelap saat dipilih. */
 @Composable
 private fun PilihanUrut(urut: ProductSort, terpilih: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(17.dp)
     val (label, ket) = urut.labelKasir
     Row(
@@ -198,12 +198,12 @@ private fun PilihanUrut(urut: ProductSort, terpilih: Boolean, modifier: Modifier
             val isi = if (terpilih) Color(0xFF212121) else colors.ink
             val gaya = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Black)
             when (urut) {
-                ProductSort.Terlaris -> Icon(LarisIcons.Trend, null, Modifier.size(18.dp), tint = isi)
+                ProductSort.Terlaris -> Icon(FavrIcons.Trend, null, Modifier.size(18.dp), tint = isi)
                 ProductSort.Name -> Text("A–Z", style = gaya, color = isi)
                 else -> {
                     Text("Rp", style = gaya, color = isi)
                     Icon(
-                        LarisIcons.ChevD, null,
+                        FavrIcons.ChevD, null,
                         Modifier.size(13.dp).graphicsLayer { if (urut == ProductSort.HargaTurun) rotationZ = 180f },
                         tint = isi,
                     )
@@ -228,7 +228,7 @@ private fun PilihanUkuran(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(17.dp)
     Column(
         modifier

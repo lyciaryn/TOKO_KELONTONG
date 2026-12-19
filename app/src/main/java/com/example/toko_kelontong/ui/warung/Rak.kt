@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
 /** Barang dagangan yang bisa dipajang di rak. */
@@ -82,7 +82,7 @@ fun Rak(
  */
 @Composable
 fun GambarBarang(jenis: Barang, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val warna = WarnaBarang(lime = colors.accent, sage = colors.sage, mist = colors.mist)
     Canvas(modifier) {
         val satuan = size.width / 48f

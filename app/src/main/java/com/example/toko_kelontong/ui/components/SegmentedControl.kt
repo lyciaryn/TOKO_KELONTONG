@@ -19,7 +19,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 data class SegmentOption<T>(
@@ -42,7 +42,7 @@ fun <T> SegmentedControl(
     Row(
         modifier = modifier
             .then(if (compact) Modifier else Modifier.fillMaxWidth())
-            .background(LarisTheme.colors.track, MaterialTheme.shapes.medium)
+            .background(FavrTheme.colors.track, MaterialTheme.shapes.medium)
             .padding(4.dp)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -67,7 +67,7 @@ private fun <T> Segment(
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = MaterialTheme.shapes.small
     Surface(
         selected = selected,

@@ -8,13 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.example.toko_kelontong.ui.components.LarisTabs
+import com.example.toko_kelontong.ui.components.FavrTabs
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.report.ExportContent
 import com.example.toko_kelontong.ui.report.ExportViewModel
 import com.example.toko_kelontong.ui.report.ImportContent
 import com.example.toko_kelontong.ui.report.ImportViewModel
-import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.FavrDimens
 
 enum class DataTab(val key: String, val label: String) {
     Kategori("kategori", "Kategori"),
@@ -45,15 +45,15 @@ fun DataHubScreen(
         onBack = onBack,
     ) {
         if (canManage) {
-            LarisTabs(
+            FavrTabs(
                 options = DataTab.entries,
                 selected = activeTab,
                 label = { it.label },
                 onSelect = { tab = it },
-                modifier = Modifier.padding(horizontal = LarisDimens.screenPadding),
+                modifier = Modifier.padding(horizontal = FavrDimens.screenPadding),
             )
         }
-        Box(Modifier.weight(1f).padding(top = LarisDimens.sectionSpacing)) {
+        Box(Modifier.weight(1f).padding(top = FavrDimens.sectionSpacing)) {
             when (activeTab) {
                 DataTab.Kategori -> CategoryListContent(categoryViewModel, canManage, onShowProducts)
                 DataTab.Impor -> ImportContent(importViewModel, onShowProducts = { onShowProducts(null) })

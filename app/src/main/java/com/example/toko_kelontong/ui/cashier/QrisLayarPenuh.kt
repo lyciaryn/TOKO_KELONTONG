@@ -26,9 +26,9 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.example.toko_kelontong.data.model.QrisAccount
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.PrimaryButton
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /**
  * QRIS memenuhi layar supaya mudah dipindai pembeli. Selama terbuka, layar dibuat paling terang.
@@ -46,15 +46,15 @@ fun QrisLayarPenuh(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         LayarPalingTerang()
-        val colors = LarisTheme.colors
+        val colors = FavrTheme.colors
         Surface(Modifier.fillMaxSize(), color = colors.card) {
             Column(
                 modifier = Modifier
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(LarisDimens.screenPadding),
+                    .padding(FavrDimens.screenPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+                verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
             ) {
                 Text("TUNJUKKAN KE PEMBELI", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
                 Spacer(Modifier.weight(1f))
@@ -73,12 +73,12 @@ fun QrisLayarPenuh(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing)) {
                     GhostButton("Tutup", onClick = onTutup, modifier = Modifier.weight(1f))
                     PrimaryButton(
                         "Sudah dibayar",
                         onClick = onSudahDibayar,
-                        leadingIcon = LarisIcons.Check,
+                        leadingIcon = FavrIcons.Check,
                         modifier = Modifier.weight(1f),
                     )
                 }

@@ -11,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -27,7 +27,7 @@ fun ListCard(
     val body: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+            horizontalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
@@ -37,14 +37,14 @@ fun ListCard(
             onClick = onClick,
             modifier = cardModifier,
             shape = MaterialTheme.shapes.large,
-            color = LarisTheme.colors.card,
+            color = FavrTheme.colors.card,
             content = body,
         )
     } else {
         Surface(
             modifier = cardModifier,
             shape = MaterialTheme.shapes.large,
-            color = LarisTheme.colors.card,
+            color = FavrTheme.colors.card,
             content = body,
         )
     }

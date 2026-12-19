@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /** Tombol utama: latar gelap, teks terang (".btn.primary" di prototype). */
 @Composable
@@ -35,7 +35,7 @@ fun PrimaryButton(
     /** Nominal di kotak kecil sebelah kanan (".btn-amt"), mis. "Lanjut bayar  [Rp55.500]". */
     amount: String? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -68,7 +68,7 @@ fun GhostButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -92,7 +92,7 @@ fun DangerButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Button(
         onClick = onClick,
         enabled = enabled,

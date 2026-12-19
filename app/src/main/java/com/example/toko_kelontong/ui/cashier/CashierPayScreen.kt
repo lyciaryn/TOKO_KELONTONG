@@ -53,22 +53,22 @@ import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.InfoBox
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.TombolGeser
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlinx.coroutines.delay
 
 private val MethodOptions = listOf(
-    SegmentOption(PaymentMethod.Tunai, PaymentMethod.Tunai.label, LarisIcons.Wallet),
-    SegmentOption(PaymentMethod.Transfer, PaymentMethod.Transfer.label, LarisIcons.Card),
-    SegmentOption(PaymentMethod.Qris, PaymentMethod.Qris.label, LarisIcons.Qr),
+    SegmentOption(PaymentMethod.Tunai, PaymentMethod.Tunai.label, FavrIcons.Wallet),
+    SegmentOption(PaymentMethod.Transfer, PaymentMethod.Transfer.label, FavrIcons.Card),
+    SegmentOption(PaymentMethod.Qris, PaymentMethod.Qris.label, FavrIcons.Qr),
 )
 
 /** Langkah 3 dari 3: pembayaran. [onSaved] dipanggil setelah POST /transaksi berhasil. */
@@ -81,7 +81,7 @@ fun CashierPayScreen(
     onPilihProduk: () -> Unit = onBack,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
 
     LaunchedEffect(Unit) { viewModel.onPayScreenShown() }
     CashierEventEffect(viewModel, onSaved = onSaved)
@@ -97,8 +97,8 @@ fun CashierPayScreen(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = LarisDimens.screenPadding, vertical = LarisDimens.sectionSpacing),
-            verticalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+                .padding(horizontal = FavrDimens.screenPadding, vertical = FavrDimens.sectionSpacing),
+            verticalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
         ) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("TOTAL TAGIHAN", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
@@ -132,7 +132,7 @@ fun CashierPayScreen(
                 )
             }
 
-            LarisTextField(
+            FavrTextField(
                 label = "Catatan (opsional)",
                 value = state.note,
                 onValueChange = viewModel::onNoteChange,
@@ -145,12 +145,12 @@ fun CashierPayScreen(
 
         Column(
             Modifier.padding(
-                start = LarisDimens.screenPadding,
-                end = LarisDimens.screenPadding,
-                top = LarisDimens.itemSpacing,
+                start = FavrDimens.screenPadding,
+                end = FavrDimens.screenPadding,
+                top = FavrDimens.itemSpacing,
                 bottom = LocalScreenBottomInset.current,
             ),
-            verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+            verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
         ) {
             val error = state.saveError ?: state.closedMessage.takeIf { !state.storeOpen }
             if (error != null) Banner(error, isError = true)
@@ -168,7 +168,7 @@ fun CashierPayScreen(
                     text = "Toko tutup",
                     onClick = {},
                     enabled = false,
-                    leadingIcon = LarisIcons.Lock,
+                    leadingIcon = FavrIcons.Lock,
                 )
             }
         }
@@ -178,8 +178,8 @@ fun CashierPayScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CashSection(state: CashierUiState, viewModel: CashierViewModel) {
-    val colors = LarisTheme.colors
-    LarisTextField(
+    val colors = FavrTheme.colors
+    FavrTextField(
         label = "Uang diterima",
         value = state.cashReceived,
         onValueChange = viewModel::onCashReceivedChange,
@@ -189,8 +189,8 @@ private fun CashSection(state: CashierUiState, viewModel: CashierViewModel) {
         hint = state.cashReceived.takeIf { it.isNotEmpty() }?.let { formatRupiah(state.cashReceivedAmount) },
     )
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
     ) {
         QuickAmountChip("Uang pas") { viewModel.setCashReceived(Math.round(state.total)) }
         CashierMath.quickCashOptions(state.total).forEach { amount ->
@@ -225,7 +225,7 @@ private fun CashSection(state: CashierUiState, viewModel: CashierViewModel) {
 
 @Composable
 private fun QuickAmountChip(label: String, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(onClick = onClick, shape = MaterialTheme.shapes.small, color = colors.card, contentColor = colors.ink) {
         Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
     }
@@ -234,7 +234,7 @@ private fun QuickAmountChip(label: String, onClick: () -> Unit) {
 /** Kartu QRIS dari GET /pembayaran/metode + centang "Dana sudah masuk" (wajib untuk QRIS). */
 @Composable
 private fun QrisCard(account: QrisAccount?, total: Double, confirmed: Boolean, onConfirmedChange: (Boolean) -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     var layarPenuh by rememberSaveable { mutableStateOf(false) }
     if (layarPenuh && account != null) {
         QrisLayarPenuh(
@@ -247,7 +247,7 @@ private fun QrisCard(account: QrisAccount?, total: Double, confirmed: Boolean, o
             },
         )
     }
-    Column(verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
+    Column(verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing)) {
         if (account == null) {
             Text("Akun QRIS belum tersedia.", style = MaterialTheme.typography.bodySmall, color = colors.ink3)
         } else {
@@ -263,7 +263,7 @@ private fun QrisCard(account: QrisAccount?, total: Double, confirmed: Boolean, o
                 GhostButton(
                     "Tampilkan layar penuh ke pembeli",
                     onClick = { layarPenuh = true },
-                    leadingIcon = LarisIcons.Qr,
+                    leadingIcon = FavrIcons.Qr,
                 )
             }
         }
@@ -297,7 +297,7 @@ private fun QrisCard(account: QrisAccount?, total: Double, confirmed: Boolean, o
 /** ".qris-wait": titik berdenyut + lama menunggu sejak QRIS dipilih, supaya kasir tahu sudah berapa lama. */
 @Composable
 private fun MenungguPembayaran() {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val mulai = rememberSaveable { System.currentTimeMillis() }
     var detik by remember { mutableLongStateOf(0L) }
     LaunchedEffect(mulai) {

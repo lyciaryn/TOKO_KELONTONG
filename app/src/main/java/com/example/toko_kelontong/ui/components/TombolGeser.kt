@@ -68,8 +68,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -107,7 +107,7 @@ fun TombolGeser(
     enabled: Boolean = true,
 ) {
     val gelap = LocalDarkTheme.current
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -125,14 +125,14 @@ fun TombolGeser(
 
     fun kembali() {
         selesai = false
-        scope.launch { geser.animateTo(0f, if (kurangiGerak) tween(150) else tween(600, easing = LarisPegas)) }
+        scope.launch { geser.animateTo(0f, if (kurangiGerak) tween(150) else tween(600, easing = FavrPegas)) }
     }
 
     fun sampai() {
         selesai = true
         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
         scope.launch {
-            geser.animateTo(maks, tween(220, easing = LarisEase))
+            geser.animateTo(maks, tween(220, easing = FavrEase))
             if (!kurangiGerak) delay(240)
             konfirmasi()
             // Tunggu proses mulai lalu selesai. Bila tidak pernah sibuk (mis. gagal validasi),
@@ -151,7 +151,7 @@ fun TombolGeser(
                 0f,
                 keyframes {
                     durationMillis = 700
-                    with(density) { 42.dp.toPx() } at 245 using LarisPegas
+                    with(density) { 42.dp.toPx() } at 245 using FavrPegas
                     with(density) { (-4).dp.toPx() } at 455
                 },
             )
@@ -236,8 +236,8 @@ fun TombolGeser(
 
         // Pegangan lime.
         val skala by animateFloatAsState(if (menyeret) 1.06f else 1f, if (kurangiGerak) snap() else tween(200), label = "skala")
-        val ikonMaju by animateFloatAsState(if (dekat && !selesai) 1f else 0f, tween(300, easing = LarisPegas), label = "maju")
-        val centang by animateFloatAsState(if (selesai) 1f else 0f, if (kurangiGerak) snap() else tween(300, easing = LarisPegas), label = "centang")
+        val ikonMaju by animateFloatAsState(if (dekat && !selesai) 1f else 0f, tween(300, easing = FavrPegas), label = "maju")
+        val centang by animateFloatAsState(if (selesai) 1f else 0f, if (kurangiGerak) snap() else tween(300, easing = FavrPegas), label = "centang")
         Box(
             Modifier
                 .padding(jarakTepi)
@@ -287,7 +287,7 @@ fun TombolGeser(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                LarisIcons.ChevR, null, tint = Tinta,
+                FavrIcons.ChevR, null, tint = Tinta,
                 modifier = Modifier.size(24.dp).graphicsLayer {
                     translationX = 3.dp.toPx() * ikonMaju
                     alpha = 1f - centang
@@ -297,7 +297,7 @@ fun TombolGeser(
                 },
             )
             Icon(
-                LarisIcons.Check, null, tint = Tinta,
+                FavrIcons.Check, null, tint = Tinta,
                 modifier = Modifier.size(24.dp).graphicsLayer {
                     alpha = centang
                     val s = 0.4f + 0.6f * centang
@@ -342,13 +342,13 @@ private fun Panah(kurangiGerak: Boolean, modifier: Modifier = Modifier) {
         repeat(3) { i ->
             val t by kedip.animateFloat(
                 0f, 1f,
-                infiniteRepeatable(tween(1400, delayMillis = 0, easing = LarisEase), RepeatMode.Restart, initialStartOffset = androidx.compose.animation.core.StartOffset(i * 150)),
+                infiniteRepeatable(tween(1400, delayMillis = 0, easing = FavrEase), RepeatMode.Restart, initialStartOffset = androidx.compose.animation.core.StartOffset(i * 150)),
                 label = "p$i",
             )
             // 0 -> 0.5 -> 1: redup, terang + geser 3dp, redup lagi.
             val nyala = if (kurangiGerak) 1f else 1f - kotlin.math.abs(t - 0.5f) * 2f
             Icon(
-                LarisIcons.ChevR, null, tint = Lime,
+                FavrIcons.ChevR, null, tint = Lime,
                 modifier = Modifier
                     .offset(x = (-7 * i).dp)
                     .size(15.dp)

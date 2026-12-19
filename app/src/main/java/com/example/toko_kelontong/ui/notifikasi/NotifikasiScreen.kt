@@ -44,9 +44,9 @@ import com.example.toko_kelontong.ui.components.SmallButtonStyle
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.screenContentPadding
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Label, ikon, dan warna kotak ikon untuk satu tipe notifikasi (seperti daftar NT di prototype). */
@@ -54,21 +54,21 @@ internal data class GayaTipe(val label: String, val ikon: ImageVector, val latar
 
 @Composable
 internal fun gayaTipe(tipe: String): GayaTipe {
-    val c = LarisTheme.colors
+    val c = FavrTheme.colors
     return when (tipe) {
-        "stok_menipis" -> GayaTipe("Stok menipis", LarisIcons.Box, c.accent, c.onLime)
-        "stok_habis" -> GayaTipe("Stok habis", LarisIcons.Box, c.dangerSoft, c.danger)
-        "kedaluwarsa" -> GayaTipe("Kedaluwarsa", LarisIcons.Calendar, c.accent, c.onLime)
-        "transaksi_besar" -> GayaTipe("Transaksi besar", LarisIcons.Trend, c.sage, c.onSage)
-        "tutup_kas" -> GayaTipe("Tutup kas", LarisIcons.Wallet, c.mist, c.onAccent)
-        "jam_operasional" -> GayaTipe("Jam operasional", LarisIcons.Clock, c.mist, c.onAccent)
-        "pembayaran" -> GayaTipe("Pembayaran", LarisIcons.Qr, c.mist, c.onAccent)
-        "keamanan" -> GayaTipe("Keamanan", LarisIcons.Lock, c.dangerSoft, c.danger)
-        "akun_kasir" -> GayaTipe("Akun kasir", LarisIcons.Users, c.sage, c.onSage)
-        "impor" -> GayaTipe("Impor data", LarisIcons.File, c.mist, c.onAccent)
-        "perubahan_harga" -> GayaTipe("Perubahan harga", LarisIcons.Tag, c.accent, c.onLime)
+        "stok_menipis" -> GayaTipe("Stok menipis", FavrIcons.Box, c.accent, c.onLime)
+        "stok_habis" -> GayaTipe("Stok habis", FavrIcons.Box, c.dangerSoft, c.danger)
+        "kedaluwarsa" -> GayaTipe("Kedaluwarsa", FavrIcons.Calendar, c.accent, c.onLime)
+        "transaksi_besar" -> GayaTipe("Transaksi besar", FavrIcons.Trend, c.sage, c.onSage)
+        "tutup_kas" -> GayaTipe("Tutup kas", FavrIcons.Wallet, c.mist, c.onAccent)
+        "jam_operasional" -> GayaTipe("Jam operasional", FavrIcons.Clock, c.mist, c.onAccent)
+        "pembayaran" -> GayaTipe("Pembayaran", FavrIcons.Qr, c.mist, c.onAccent)
+        "keamanan" -> GayaTipe("Keamanan", FavrIcons.Lock, c.dangerSoft, c.danger)
+        "akun_kasir" -> GayaTipe("Akun kasir", FavrIcons.Users, c.sage, c.onSage)
+        "impor" -> GayaTipe("Impor data", FavrIcons.File, c.mist, c.onAccent)
+        "perubahan_harga" -> GayaTipe("Perubahan harga", FavrIcons.Tag, c.accent, c.onLime)
         // Tipe baru dari server yang belum dikenal aplikasi tetap tampil dengan ikon umum.
-        else -> GayaTipe("Notifikasi", LarisIcons.Bell, c.track, c.ink)
+        else -> GayaTipe("Notifikasi", FavrIcons.Bell, c.track, c.ink)
     }
 }
 
@@ -96,9 +96,9 @@ fun NotifikasiScreen(
             else -> "Semua sudah dibaca"
         },
         onBack = onBack,
-        actions = { SquareIconButton(LarisIcons.Gear, "Pengaturan notifikasi", onPengaturan) },
+        actions = { SquareIconButton(FavrIcons.Gear, "Pengaturan notifikasi", onPengaturan) },
     ) {
-        Box(Modifier.padding(horizontal = LarisDimens.screenPadding, vertical = 8.dp)) {
+        Box(Modifier.padding(horizontal = FavrDimens.screenPadding, vertical = 8.dp)) {
             SegmentedControl(
                 options = listOf(
                     SegmentOption(FilterNotifikasi.Semua, "Semua"),
@@ -117,7 +117,7 @@ fun NotifikasiScreen(
             is UiState.Error -> ErrorState(muat.message, viewModel::muat)
             is UiState.Success -> if (state.daftar.isEmpty()) {
                 EmptyState(
-                    icon = LarisIcons.Bell,
+                    icon = FavrIcons.Bell,
                     title = if (state.filter == FilterNotifikasi.BelumDibaca) "Tidak ada yang belum dibaca" else "Belum ada notifikasi",
                     message = "Peristiwa penting seperti stok habis, transaksi besar, atau perubahan jam buka akan muncul di sini.",
                 )
@@ -130,7 +130,7 @@ fun NotifikasiScreen(
 
 @Composable
 private fun Daftar(state: NotifikasiUiState, viewModel: NotifikasiViewModel, onBuka: (Notifikasi) -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val sekarang = System.currentTimeMillis()
     val kelompok = state.daftar.groupBy { WaktuNotifikasi.kelompok(WaktuNotifikasi.keMilidetik(it.dibuatPada), sekarang) }
 
@@ -152,7 +152,7 @@ private fun Daftar(state: NotifikasiUiState, viewModel: NotifikasiViewModel, onB
                         text = if (state.menandaiSemua) "Menandai…" else "Tandai semua dibaca",
                         onClick = viewModel::tandaiSemuaDibaca,
                         style = SmallButtonStyle.Outline,
-                        icon = LarisIcons.Checks,
+                        icon = FavrIcons.Checks,
                         enabled = !state.menandaiSemua,
                     )
                 }
@@ -192,7 +192,7 @@ private fun Daftar(state: NotifikasiUiState, viewModel: NotifikasiViewModel, onB
 
 @Composable
 private fun BarisNotifikasi(n: Notifikasi, sekarang: Long, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val gaya = gayaTipe(n.tipe)
     Surface(
         onClick = onClick,

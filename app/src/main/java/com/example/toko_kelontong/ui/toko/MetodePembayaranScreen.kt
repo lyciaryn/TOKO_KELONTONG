@@ -61,8 +61,8 @@ import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.InfoBox
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.PillTone
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
@@ -78,9 +78,9 @@ import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.SwitchGroup
 import com.example.toko_kelontong.ui.components.SwitchRow
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import kotlinx.coroutines.launch
 
@@ -104,7 +104,7 @@ fun MetodePembayaranScreen(viewModel: MetodePembayaranViewModel, onBack: () -> U
     state.pasang?.let { LembarPasangQris(it, viewModel) }
     state.konfirmasiCopot?.let { LembarCopot(it, state, viewModel) }
     state.lihat?.let { akun ->
-        LarisSheet(onDismiss = { viewModel.lihat(null) }) {
+        FavrSheet(onDismiss = { viewModel.lihat(null) }) {
             KartuQris(
                 namaQris = akun.namaQris,
                 namaToko = akun.namaMerchant.ifBlank { akun.namaQris },
@@ -119,7 +119,7 @@ fun MetodePembayaranScreen(viewModel: MetodePembayaranViewModel, onBack: () -> U
 
 @Composable
 private fun ColumnScope.Isi(state: MetodePembayaranUiState, viewModel: MetodePembayaranViewModel) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val data = state.data
     val qrisDipakai = data.qrisDipakai
 
@@ -128,17 +128,17 @@ private fun ColumnScope.Isi(state: MetodePembayaranUiState, viewModel: MetodePem
             SwitchGroup {
                 SwitchRow(
                     "Tunai", "Kembalian dihitung otomatis di kasir", data.tunaiAktif,
-                    { viewModel.ubahSaklar(Metode.Tunai, it) }, enabled = !state.sibuk, icon = LarisIcons.Wallet,
+                    { viewModel.ubahSaklar(Metode.Tunai, it) }, enabled = !state.sibuk, icon = FavrIcons.Wallet,
                 )
                 SwitchRow(
                     "Transfer bank", "Kasir konfirmasi setelah dana masuk", data.transferAktif,
-                    { viewModel.ubahSaklar(Metode.Transfer, it) }, showDivider = true, enabled = !state.sibuk, icon = LarisIcons.Card,
+                    { viewModel.ubahSaklar(Metode.Transfer, it) }, showDivider = true, enabled = !state.sibuk, icon = FavrIcons.Card,
                 )
                 SwitchRow(
                     "QRIS",
                     qrisDipakai?.let { "Memakai ${it.namaQris}" } ?: "Pasang QRIS di bawah supaya bisa dipakai",
                     data.qrisAktif,
-                    { viewModel.ubahSaklar(Metode.Qris, it) }, showDivider = true, enabled = !state.sibuk, icon = LarisIcons.Qr,
+                    { viewModel.ubahSaklar(Metode.Qris, it) }, showDivider = true, enabled = !state.sibuk, icon = FavrIcons.Qr,
                 )
             }
         }
@@ -150,18 +150,18 @@ private fun ColumnScope.Isi(state: MetodePembayaranUiState, viewModel: MetodePem
                 color = colors.ink3,
                 modifier = Modifier.weight(1f),
             )
-            SmallButton("Pasang QRIS", viewModel::bukaPasang, icon = LarisIcons.Plus)
+            SmallButton("Pasang QRIS", viewModel::bukaPasang, icon = FavrIcons.Plus)
         }
 
         if (data.akunQris.isEmpty()) {
             EmptyState(
-                icon = LarisIcons.Qr,
+                icon = FavrIcons.Qr,
                 title = "Belum ada QRIS",
                 message = "Pasang gambar QRIS dari bank atau e-wallet toko supaya pembeli bisa bayar dengan scan.",
             )
         } else {
             // ".qitem": tiap QRIS kartu sendiri; yang dipakai di kasir diberi bingkai hitam.
-            Column(verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
+            Column(verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing)) {
                 data.akunQris.forEach { akun ->
                     BarisQris(
                         akun = akun,
@@ -180,7 +180,7 @@ private fun ColumnScope.Isi(state: MetodePembayaranUiState, viewModel: MetodePem
 
 @Composable
 private fun BarisQris(akun: AkunQris, enabled: Boolean, onPakai: () -> Unit, onLihat: () -> Unit, onCopot: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(20.dp)
     Row(
         Modifier
@@ -222,15 +222,15 @@ private fun BarisQris(akun: AkunQris, enabled: Boolean, onPakai: () -> Unit, onL
             if (akun.dipakaiDiKasir) StatusPill("Dipakai di kasir", PillTone.Strong, Modifier.padding(top = 3.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SquareIconButton(LarisIcons.Eye, "Lihat ${akun.namaQris}", onLihat, size = 36.dp)
-            SquareIconButton(LarisIcons.Trash, "Copot ${akun.namaQris}", onCopot, size = 36.dp)
+            SquareIconButton(FavrIcons.Eye, "Lihat ${akun.namaQris}", onLihat, size = 36.dp)
+            SquareIconButton(FavrIcons.Trash, "Copot ${akun.namaQris}", onCopot, size = 36.dp)
         }
     }
 }
 
 @Composable
 private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranViewModel) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Galeri bawaan Android (photo picker), tanpa izin penyimpanan.
@@ -242,7 +242,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
     }
     val buka = { pilihGambar.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
 
-    LarisSheet(onDismiss = viewModel::tutupPasang) {
+    FavrSheet(onDismiss = viewModel::tutupPasang) {
         SheetTitle("Pasang QRIS")
 
         when {
@@ -270,7 +270,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                             scope.launch { viewModel.hasilBaca(bacaQrisDariPotongan(foto, kotak)) }
                         },
                         modifier = Modifier.weight(1f),
-                        leadingIcon = LarisIcons.Check,
+                        leadingIcon = FavrIcons.Check,
                     )
                 }
             }
@@ -278,7 +278,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                 // Gambar terbuka tapi kodenya tidak terdeteksi: tawarkan potong manual.
                 Image(p.foto.asImageBitmap(), "Gambar asli QRIS", Modifier.fillMaxWidth(0.6f).align(Alignment.CenterHorizontally).clip(MaterialTheme.shapes.large))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = LarisIcons.Image)
+                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = FavrIcons.Image)
                     PrimaryButton("Atur potongan", viewModel::mulaiPotong, Modifier.weight(1f), leadingIcon = Icons.Outlined.Crop)
                 }
             }
@@ -290,7 +290,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                 border = BorderStroke(1.dp, if (p.masalah != null) colors.danger else colors.line),
             ) {
                 Column(Modifier.padding(vertical = 28.dp, horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(LarisIcons.Upload, null, tint = colors.ink, modifier = Modifier.size(28.dp))
+                    Icon(FavrIcons.Upload, null, tint = colors.ink, modifier = Modifier.size(28.dp))
                     Text("Unggah foto atau poster QRIS", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
                     Text(
                         "Boleh poster lengkap dengan logo dan tulisan. Kode QR-nya dipotong otomatis.",
@@ -317,7 +317,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = LarisIcons.Image)
+                    GhostButton("Ganti gambar", buka, Modifier.weight(1f), leadingIcon = FavrIcons.Image)
                     if (p.foto != null) GhostButton("Atur potongan", viewModel::mulaiPotong, Modifier.weight(1f), leadingIcon = Icons.Outlined.Crop)
                 }
             }
@@ -325,7 +325,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
 
         p.masalah?.let { PesanMasalah(it) }
 
-        LarisTextField(
+        FavrTextField(
             label = "Nama QRIS",
             value = p.nama,
             onValueChange = viewModel::ubahNama,
@@ -349,7 +349,7 @@ private fun LembarPasangQris(p: PasangQrisState, viewModel: MetodePembayaranView
             onClick = viewModel::pasang,
             modifier = Modifier.fillMaxWidth(),
             enabled = !p.menyimpan && !p.membaca,
-            leadingIcon = if (p.menyimpan) null else LarisIcons.Check,
+            leadingIcon = if (p.menyimpan) null else FavrIcons.Check,
         )
     }
 }
@@ -361,8 +361,8 @@ private fun LembarCopot(akun: AkunQris, state: MetodePembayaranUiState, viewMode
         state.data.akunQris.size > 1 -> "QRIS ini sedang dipakai. Setelah dicopot, pilih QRIS lain sebagai aktif supaya kasir tetap bisa menerima QRIS."
         else -> "Ini satu-satunya QRIS. Setelah dicopot, pilihan QRIS di kasir nonaktif sampai Anda memasang yang baru."
     }
-    LarisSheet(onDismiss = viewModel::tutupKonfirmasi) {
-        SheetIcon(LarisIcons.Trash)
+    FavrSheet(onDismiss = viewModel::tutupKonfirmasi) {
+        SheetIcon(FavrIcons.Trash)
         SheetHeading("Copot ${akun.namaQris}?", penjelasan)
         SheetActions {
             GhostButton("Batal", viewModel::tutupKonfirmasi, Modifier.weight(1f), enabled = !state.sibuk)
@@ -384,12 +384,12 @@ private fun GambarQr(model: Any?, modifier: Modifier = Modifier.fillMaxWidth()) 
 
 @Composable
 private fun PesanMasalah(teks: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(
         Modifier.fillMaxWidth().background(colors.dangerSoft, MaterialTheme.shapes.medium).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(LarisIcons.Alert, null, tint = colors.danger, modifier = Modifier.size(18.dp))
+        Icon(FavrIcons.Alert, null, tint = colors.danger, modifier = Modifier.size(18.dp))
         Text(teks, style = MaterialTheme.typography.bodySmall, color = colors.danger)
     }
 }

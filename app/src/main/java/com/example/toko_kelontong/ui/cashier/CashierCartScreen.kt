@@ -53,9 +53,9 @@ import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.SquareIconButton
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /** Langkah 2 dari 3: periksa keranjang (disimpan di server). */
 @Composable
@@ -74,23 +74,23 @@ fun CashierCartScreen(
         onBack = onBack,
         actions = {
             if (cart.items.isNotEmpty()) {
-                SquareIconButton(LarisIcons.Trash, "Kosongkan keranjang", viewModel::clearCart)
+                SquareIconButton(FavrIcons.Trash, "Kosongkan keranjang", viewModel::clearCart)
             }
         },
     ) {
         LangkahKasir(current = 2, onLangkah = { if (it == 1) onBack() })
         if (cart.items.isEmpty()) {
             Column(Modifier.weight(1f)) {
-                EmptyState(LarisIcons.Box, "Keranjang masih kosong", "Pilih produk dulu di layar kasir.")
+                EmptyState(FavrIcons.Box, "Keranjang masih kosong", "Pilih produk dulu di layar kasir.")
             }
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(
-                    start = LarisDimens.screenPadding,
-                    end = LarisDimens.screenPadding,
-                    top = LarisDimens.sectionSpacing,
-                    bottom = LarisDimens.sectionSpacing,
+                    start = FavrDimens.screenPadding,
+                    end = FavrDimens.screenPadding,
+                    top = FavrDimens.sectionSpacing,
+                    bottom = FavrDimens.sectionSpacing,
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -103,14 +103,14 @@ fun CashierCartScreen(
                     )
                 }
                 item {
-                    GhostButton("Tambah produk lain", onClick = onBack, leadingIcon = LarisIcons.Plus)
+                    GhostButton("Tambah produk lain", onClick = onBack, leadingIcon = FavrIcons.Plus)
                 }
                 item {
                     CashierCard {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             SummaryRow("Jumlah item", "${formatQuantity(cart.jumlahItem)} item")
                             SummaryRow("Subtotal", formatRupiah(cart.total))
-                            HorizontalDivider(color = LarisTheme.colors.line)
+                            HorizontalDivider(color = FavrTheme.colors.line)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("Total", style = MaterialTheme.typography.titleMedium)
                                 Text(formatRupiah(cart.total), style = MaterialTheme.typography.headlineMedium)
@@ -126,9 +126,9 @@ fun CashierCartScreen(
             onClick = onNext,
             enabled = cart.items.isNotEmpty() && !state.cartBusy,
             modifier = Modifier.padding(
-                start = LarisDimens.screenPadding,
-                end = LarisDimens.screenPadding,
-                top = LarisDimens.itemSpacing,
+                start = FavrDimens.screenPadding,
+                end = FavrDimens.screenPadding,
+                top = FavrDimens.itemSpacing,
                 bottom = LocalScreenBottomInset.current,
             ),
         )
@@ -147,7 +147,7 @@ private fun CartLine(
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val kilat = remember { Animatable(0f) }
     var qtyLama by remember { mutableStateOf(item.qty) }

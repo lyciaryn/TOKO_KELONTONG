@@ -42,7 +42,7 @@ import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.PillTone
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
@@ -55,9 +55,9 @@ import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.home.HeroCard
 import com.example.toko_kelontong.ui.home.HeroPaper
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -142,10 +142,10 @@ private fun ColumnScope.Isi(state: TutupKasUiState, viewModel: TutupKasViewModel
             text = if (state.menyimpan) "Menyimpan..." else "Simpan tutup kas",
             onClick = viewModel::simpan,
             enabled = !state.menyimpan,
-            leadingIcon = if (state.menyimpan) null else LarisIcons.Check,
+            leadingIcon = if (state.menyimpan) null else FavrIcons.Check,
             modifier = Modifier
                 .navigationBarsPadding()
-                .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp)
+                .padding(horizontal = FavrDimens.screenPadding, vertical = 12.dp)
                 .fillMaxWidth(),
         )
     }
@@ -156,7 +156,7 @@ private fun Form(state: TutupKasUiState, viewModel: TutupKasViewModel, penjualan
     val form = state.form
     val errors = state.errors
 
-    LarisTextField(
+    FavrTextField(
         label = "Modal awal di laci",
         value = form.modalAwal,
         onValueChange = viewModel::ubahModal,
@@ -174,7 +174,7 @@ private fun Form(state: TutupKasUiState, viewModel: TutupKasViewModel, penjualan
                 Text(
                     "Jumlah lembar atau keping per pecahan",
                     style = MaterialTheme.typography.bodySmall,
-                    color = LarisTheme.colors.ink3,
+                    color = FavrTheme.colors.ink3,
                 )
             }
             SmallButton("Kosongkan", onClick = viewModel::kosongkan, style = SmallButtonStyle.Outline)
@@ -188,13 +188,13 @@ private fun Form(state: TutupKasUiState, viewModel: TutupKasViewModel, penjualan
             )
         }
         errors[KolomTutupKas.Pecahan]?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = LarisTheme.colors.danger)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = FavrTheme.colors.danger)
         }
     }
 
     Hitungan(form, penjualan)
 
-    LarisTextField(
+    FavrTextField(
         label = "Catatan",
         value = form.catatan,
         onValueChange = viewModel::ubahCatatan,
@@ -206,7 +206,7 @@ private fun Form(state: TutupKasUiState, viewModel: TutupKasViewModel, penjualan
 /** "Rp100.000   [−] [ 2 ] [+]   Rp200.000" */
 @Composable
 private fun BarisPecahan(pecahan: Int, lembar: Int, onGeser: (Int) -> Unit, onKetik: (String) -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             formatRupiah(pecahan.toDouble()),
@@ -216,7 +216,7 @@ private fun BarisPecahan(pecahan: Int, lembar: Int, onGeser: (Int) -> Unit, onKe
         // ".qty": latar abu muda, tombol kotak putih kecil di kiri-kanan angka.
         Surface(shape = RoundedCornerShape(13.dp), color = colors.paper) {
             Row(Modifier.padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                TombolPecahan(LarisIcons.Minus, "Kurangi ${formatRupiah(pecahan.toDouble())}") { onGeser(-1) }
+                TombolPecahan(FavrIcons.Minus, "Kurangi ${formatRupiah(pecahan.toDouble())}") { onGeser(-1) }
                 BasicTextField(
                     value = if (lembar == 0) "" else lembar.toString(),
                     onValueChange = onKetik,
@@ -236,7 +236,7 @@ private fun BarisPecahan(pecahan: Int, lembar: Int, onGeser: (Int) -> Unit, onKe
                         isi()
                     },
                 )
-                TombolPecahan(LarisIcons.Plus, "Tambah ${formatRupiah(pecahan.toDouble())}") { onGeser(1) }
+                TombolPecahan(FavrIcons.Plus, "Tambah ${formatRupiah(pecahan.toDouble())}") { onGeser(1) }
             }
         }
         Text(
@@ -252,7 +252,7 @@ private fun BarisPecahan(pecahan: Int, lembar: Int, onGeser: (Int) -> Unit, onKe
 /** Angka yang langsung berubah saat mengetik: fisik, seharusnya, selisih, kas bersih, omzet. */
 @Composable
 private fun Hitungan(form: FormTutupKas, penjualan: PenjualanHarian) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val selisih = form.selisih(penjualan)
     Kartu {
         Baris("Uang fisik di laci", formatRupiah(form.kasDihitung()))
@@ -290,7 +290,7 @@ private fun SudahDitutup(tutupKas: TutupKas, onHitungUlang: () -> Unit) {
                 Text(
                     listOf(oleh, jam(tutupKas.ditutupPada)?.let { "pukul $it" }).filterNot { it.isNullOrEmpty() }.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LarisTheme.colors.ink3,
+                    color = FavrTheme.colors.ink3,
                 )
             }
             PilSelisih(tutupKas.selisih)
@@ -300,13 +300,13 @@ private fun SudahDitutup(tutupKas: TutupKas, onHitungUlang: () -> Unit) {
         Baris("Seharusnya", formatRupiah(tutupKas.kasSeharusnya))
         Baris("Omzet", formatRupiah(tutupKas.omzet))
         tutupKas.catatan?.let { Baris("Catatan", it) }
-        GhostButton("Hitung ulang", onClick = onHitungUlang, leadingIcon = LarisIcons.Refresh)
+        GhostButton("Hitung ulang", onClick = onHitungUlang, leadingIcon = FavrIcons.Refresh)
     }
 }
 
 @Composable
 private fun Riwayat(riwayat: List<TutupKas>, pemilik: Boolean) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Kartu {
         Column {
             Text("Riwayat tutup kas", style = MaterialTheme.typography.titleMedium)
@@ -322,7 +322,7 @@ private fun Riwayat(riwayat: List<TutupKas>, pemilik: Boolean) {
         riwayat.forEachIndexed { i, kas ->
             if (i > 0) HorizontalDivider(color = colors.line)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Thumbnail(LarisIcons.Wallet, toneKey = 0, size = 38.dp, containerColor = colors.mist)
+                Thumbnail(FavrIcons.Wallet, toneKey = 0, size = 38.dp, containerColor = colors.mist)
                 Column(Modifier.weight(1f)) {
                     Text(tanggalSingkat(kas.tanggal), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold))
                     Text(
@@ -359,7 +359,7 @@ private fun PilSelisih(selisih: Double) {
 @Composable
 private fun Baris(label: String, nilai: String) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = LarisTheme.colors.ink2, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = FavrTheme.colors.ink2, modifier = Modifier.weight(1f))
         Text(
             nilai,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold),
@@ -375,7 +375,7 @@ private fun Kartu(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        color = LarisTheme.colors.card,
+        color = FavrTheme.colors.card,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
@@ -400,7 +400,7 @@ private fun jam(iso: String): String? = runCatching {
 
 @Composable
 private fun TombolPecahan(ikon: ImageVector, keterangan: String, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         onClick = onClick,
         modifier = Modifier.size(32.dp),

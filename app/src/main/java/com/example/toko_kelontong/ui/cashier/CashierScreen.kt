@@ -71,9 +71,9 @@ import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.ScreenHeader
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SquareIconButton
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /** Langkah 1 dari 3: pilih produk. Layar tab, jadi navbar tampil di bawah. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -111,7 +111,7 @@ fun CashierScreen(
                 subtitle = "Catat penjualan dalam 3 langkah",
                 actions = {
                     SquareIconButton(
-                        LarisIcons.Scan,
+                        FavrIcons.Scan,
                         "Scan barcode",
                         onClick = { if (viewModel.canScan()) onOpenScanner() },
                         primary = true,
@@ -137,11 +137,11 @@ fun CashierScreen(
             if (!state.storeOpen) {
                 LimeNote(
                     text = closedNote(state.closedMessage),
-                    icon = LarisIcons.Lock,
+                    icon = FavrIcons.Lock,
                     modifier = Modifier.padding(
-                        start = LarisDimens.screenPadding,
-                        end = LarisDimens.screenPadding,
-                        top = LarisDimens.sectionSpacing,
+                        start = FavrDimens.screenPadding,
+                        end = FavrDimens.screenPadding,
+                        top = FavrDimens.sectionSpacing,
                     ),
                 )
             }
@@ -150,7 +150,7 @@ fun CashierScreen(
             val refresh = products.loadState.refresh
             when {
                 refresh is LoadState.Loading && products.itemCount == 0 ->
-                    SkeletonList(Modifier.padding(top = LarisDimens.sectionSpacing))
+                    SkeletonList(Modifier.padding(top = FavrDimens.sectionSpacing))
                 refresh is LoadState.Error && products.itemCount == 0 ->
                     ErrorState(refresh.error.message ?: "Gagal memuat produk.", onRetry = products::retry)
                 refresh is LoadState.NotLoading && products.itemCount == 0 -> KasirKosong(state, viewModel)
@@ -158,8 +158,8 @@ fun CashierScreen(
                     columns = GridCells.Fixed(if (state.ringkas) 3 else 2),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
-                        start = LarisDimens.screenPadding,
-                        end = LarisDimens.screenPadding,
+                        start = FavrDimens.screenPadding,
+                        end = FavrDimens.screenPadding,
                         top = 2.dp,
                         bottom = bottomInset + if (hasCart) CART_BAR_SPACE else 0.dp,
                     ),
@@ -206,7 +206,7 @@ fun CashierScreen(
                 pantul = pantul,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(horizontal = LarisDimens.screenPadding)
+                    .padding(horizontal = FavrDimens.screenPadding)
                     .padding(bottom = bottomInset - CART_BAR_OVERLAP),
             )
             else -> {
@@ -215,7 +215,7 @@ fun CashierScreen(
                     teks = if (state.storeOpen) "Ketuk produk untuk menambahkannya ke keranjang" else "Toko tutup · transaksi baru dikunci",
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = LarisDimens.screenPadding)
+                        .padding(horizontal = FavrDimens.screenPadding)
                         .padding(bottom = bottomInset - CART_BAR_OVERLAP),
                 )
             }
@@ -247,14 +247,14 @@ fun CashierScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BarisRingkasan(state: CashierUiState, viewModel: CashierViewModel) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val jumlah = state.jumlahProduk ?: return
     val kategori = state.categories?.data?.firstOrNull { it.id == state.categoryId }?.nama
     val kata = state.search.trim()
     FlowRow(
         Modifier
             .fillMaxWidth()
-            .padding(start = LarisDimens.screenPadding + 2.dp, end = LarisDimens.screenPadding + 2.dp, top = 8.dp, bottom = 12.dp),
+            .padding(start = FavrDimens.screenPadding + 2.dp, end = FavrDimens.screenPadding + 2.dp, top = 8.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
@@ -279,15 +279,15 @@ private fun KasirKosong(state: CashierUiState, viewModel: CashierViewModel) {
     val kata = state.search.trim()
     when {
         state.ketersediaan == Ketersediaan.DiKeranjang && state.cart.items.isEmpty() ->
-            EmptyState(LarisIcons.Basket, "Keranjang masih kosong", "Ganti ketersediaan ke Semua untuk memilih produk.") {
+            EmptyState(FavrIcons.Basket, "Keranjang masih kosong", "Ganti ketersediaan ke Semua untuk memilih produk.") {
                 SmallButton("Tampilkan semua", onClick = viewModel::hapusKetersediaan)
             }
         state.ketersediaan != Ketersediaan.Semua ->
-            EmptyState(LarisIcons.Box, "Tidak ada yang cocok dengan filter", "Tidak ada produk “${state.ketersediaan.label.lowercase()}” di sini.") {
+            EmptyState(FavrIcons.Box, "Tidak ada yang cocok dengan filter", "Tidak ada produk “${state.ketersediaan.label.lowercase()}” di sini.") {
                 SmallButton("Hapus filter", onClick = viewModel::hapusKetersediaan)
             }
-        kata.isNotEmpty() -> EmptyState(LarisIcons.Search, "Tidak ada “$kata”", "Coba kata kunci lain, atau scan barcode produk.")
-        else -> EmptyState(LarisIcons.Box, "Belum ada produk", "Produk yang ditambahkan pemilik akan tampil di sini.")
+        kata.isNotEmpty() -> EmptyState(FavrIcons.Search, "Tidak ada “$kata”", "Coba kata kunci lain, atau scan barcode produk.")
+        else -> EmptyState(FavrIcons.Box, "Belum ada produk", "Produk yang ditambahkan pemilik akan tampil di sini.")
     }
 }
 
@@ -353,7 +353,7 @@ private fun closedNote(message: String): AnnotatedString = buildAnnotatedString 
 /** ".cartbar.empty": pil kaca tipis di atas tab saat keranjang kosong. */
 @Composable
 private fun PetunjukKeranjang(teks: String, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth().height(46.dp),
         shape = RoundedCornerShape(21.dp),

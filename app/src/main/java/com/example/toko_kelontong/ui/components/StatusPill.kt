@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 enum class PillTone { Positive, Warning, Critical, Neutral, Strong }
 
@@ -24,7 +24,7 @@ fun StatusPill(
     /** true = pil sedikit timbul (bayangan dalam atas-bawah), dipakai di kartu 3D. */
     timbul: Boolean = false,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val (container, content) = when (tone) {
         PillTone.Positive -> colors.sage to colors.onSage
         PillTone.Warning -> colors.accent to colors.onLime

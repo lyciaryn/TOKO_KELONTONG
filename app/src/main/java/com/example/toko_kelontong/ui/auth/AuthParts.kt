@@ -50,8 +50,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.components.FieldError
 import com.example.toko_kelontong.ui.components.focusRing
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.warung.Bendera
 import com.example.toko_kelontong.ui.warung.Tenda
@@ -84,7 +84,7 @@ fun TendaAtas(
  */
 @Composable
 fun JudulJumbo(teks: String, modifier: Modifier = Modifier, ukuran: TextUnit = 54.sp, sorot: String? = null) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val stabilo = if (LocalDarkTheme.current) colors.onLime else colors.accent
     var tata by remember { mutableStateOf<TextLayoutResult?>(null) }
     val awalKataTerakhir = sorot?.let { teks.lastIndexOf(it).takeIf { i -> i >= 0 } }
@@ -142,7 +142,7 @@ fun KolomKotak(
     imeAction: ImeAction = ImeAction.Next,
     onIme: () -> Unit = {},
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     var tampilkan by rememberSaveable { mutableStateOf(false) }
     var fokus by remember { mutableStateOf(false) }
     val bentuk = RoundedCornerShape(19.dp)
@@ -192,7 +192,7 @@ fun LabelJumbo(teks: String) {
     Text(
         teks,
         style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
-        color = LarisTheme.colors.ink2,
+        color = FavrTheme.colors.ink2,
     )
 }
 
@@ -200,9 +200,9 @@ fun LabelJumbo(teks: String) {
 fun TombolMata(tampil: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
-            if (tampil) LarisIcons.EyeOff else LarisIcons.Eye,
+            if (tampil) FavrIcons.EyeOff else FavrIcons.Eye,
             contentDescription = if (tampil) "Sembunyikan password" else "Tampilkan password",
-            tint = LarisTheme.colors.ink3,
+            tint = FavrTheme.colors.ink3,
         )
     }
 }
@@ -214,7 +214,7 @@ fun TombolJumbo(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    ikon: ImageVector? = LarisIcons.ChevR,
+    ikon: ImageVector? = FavrIcons.ChevR,
 ) {
     Button(
         onClick = onClick,
@@ -226,7 +226,7 @@ fun TombolJumbo(
     ) {
         Text(teks, style = MaterialTheme.typography.labelLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Black))
         if (ikon != null) {
-            Icon(ikon, contentDescription = null, tint = LarisTheme.colors.primaryIcon, modifier = Modifier.padding(start = 8.dp).size(22.dp))
+            Icon(ikon, contentDescription = null, tint = FavrTheme.colors.primaryIcon, modifier = Modifier.padding(start = 8.dp).size(22.dp))
         }
     }
 }
@@ -234,7 +234,7 @@ fun TombolJumbo(
 /** "Belum punya toko? Daftar sekarang": tautan tebal dengan garis bawah lime. */
 @Composable
 fun TautanBawah(teks: String, tautan: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val gaya = MaterialTheme.typography.bodyLarge
     Row(
         modifier

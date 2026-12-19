@@ -18,12 +18,12 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.example.toko_kelontong.ui.components.KecilkanSaatGulir
-import com.example.toko_kelontong.ui.components.LarisBottomBar
+import com.example.toko_kelontong.ui.components.FavrBottomBar
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.bottomBarInset
-import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.FavrDimens
 
 fun NavGraphBuilder.tabScreen(
     route: String,
@@ -43,7 +43,7 @@ fun NavGraphBuilder.tabScreen(
                     LocalScreenBottomInset provides bottomBarInset(),
                     content = content,
                 )
-                LarisBottomBar(
+                FavrBottomBar(
                     items = MainTabs,
                     selectedRoute = route,
                     onSelect = { if (it.route != route) navController.navigateToTab(it.route) },
@@ -71,7 +71,7 @@ fun NavGraphBuilder.detailScreen(
         Surface(Modifier.fillMaxSize()) {
             val systemBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             CompositionLocalProvider(
-                LocalScreenBottomInset provides systemBar + LarisDimens.screenPadding,
+                LocalScreenBottomInset provides systemBar + FavrDimens.screenPadding,
             ) {
                 content(entry)
             }

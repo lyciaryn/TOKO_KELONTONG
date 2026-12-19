@@ -25,8 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun LoadingView(modifier: Modifier = Modifier) {
@@ -46,8 +46,8 @@ fun EmptyState(
 ) {
     MessageState(
         icon = icon,
-        iconContainer = LarisTheme.colors.mist,
-        iconTint = LarisTheme.colors.onAccent,
+        iconContainer = FavrTheme.colors.mist,
+        iconTint = FavrTheme.colors.onAccent,
         title = title,
         message = message,
         modifier = modifier,
@@ -58,9 +58,9 @@ fun EmptyState(
 @Composable
 fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     MessageState(
-        icon = LarisIcons.WifiOff,
-        iconContainer = LarisTheme.colors.dangerSoft,
-        iconTint = LarisTheme.colors.danger,
+        icon = FavrIcons.WifiOff,
+        iconContainer = FavrTheme.colors.dangerSoft,
+        iconTint = FavrTheme.colors.danger,
         title = "Gagal memuat data",
         message = message,
         modifier = modifier,
@@ -100,7 +100,7 @@ private fun MessageState(
         Text(
             message,
             modifier = Modifier.widthIn(max = 280.dp),
-            color = LarisTheme.colors.ink2,
+            color = FavrTheme.colors.ink2,
             textAlign = TextAlign.Center,
         )
         action()

@@ -16,8 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 data class FilterOption(
     val id: Int?,
@@ -34,8 +34,8 @@ fun FilterChipRow(
 ) {
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = LarisDimens.screenPadding),
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        contentPadding = PaddingValues(horizontal = FavrDimens.screenPadding),
+        horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
     ) {
         items(options, key = { it.id ?: 0 }) { option ->
             CountChip(option, selected = option.id == selectedId, onClick = { onSelect(option.id) })
@@ -45,7 +45,7 @@ fun FilterChipRow(
 
 @Composable
 private fun CountChip(option: FilterOption, selected: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         selected = selected,
         onClick = onClick,

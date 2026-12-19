@@ -28,8 +28,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -41,7 +41,7 @@ fun SearchField(
     /** Dipanggil saat tombol "cari" di keyboard ditekan, mis. kasir menekan cari setelah mengetik barcode. */
     onSearch: (() -> Unit)? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val focusManager = LocalFocusManager.current
@@ -75,7 +75,7 @@ fun SearchField(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(LarisIcons.Search, null, Modifier.size(20.dp), tint = colors.ink3)
+                    Icon(FavrIcons.Search, null, Modifier.size(20.dp), tint = colors.ink3)
                     Box(modifier = Modifier.weight(1f)) {
                         if (value.isEmpty()) {
                             Text(placeholder, color = colors.ink3, maxLines = 1)
@@ -84,7 +84,7 @@ fun SearchField(
                     }
                     if (value.isNotEmpty()) {
                         IconButton(onClick = { onValueChange("") }) {
-                            Icon(LarisIcons.X, "Hapus pencarian", Modifier.size(18.dp))
+                            Icon(FavrIcons.X, "Hapus pencarian", Modifier.size(18.dp))
                         }
                     }
                 }

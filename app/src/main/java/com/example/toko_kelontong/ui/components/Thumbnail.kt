@@ -16,7 +16,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun Thumbnail(
@@ -29,7 +29,7 @@ fun Thumbnail(
     /** Warna ikon cadangan; bawaan hitam (onAccent). */
     iconTint: Color? = null,
 ) {
-    val tones = LarisTheme.colors.tones
+    val tones = FavrTheme.colors.tones
     Box(
         modifier = modifier
             .size(size)
@@ -37,7 +37,7 @@ fun Thumbnail(
             .background(containerColor ?: tones[toneKey.mod(tones.size)]),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(fallbackIcon, null, Modifier.size(size / 2), tint = iconTint ?: LarisTheme.colors.onAccent)
+        Icon(fallbackIcon, null, Modifier.size(size / 2), tint = iconTint ?: FavrTheme.colors.onAccent)
         if (!imageUrl.isNullOrBlank()) {
             AsyncImage(
                 model = imageUrl,

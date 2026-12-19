@@ -56,8 +56,8 @@ import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +80,7 @@ fun DetailTransaksiScreen(viewModel: DetailTransaksiViewModel, onBack: () -> Uni
         onBack = onBack,
         actions = {
             if (trx != null) {
-                SquareIconButton(LarisIcons.Share, "Bagikan struk", {
+                SquareIconButton(FavrIcons.Share, "Bagikan struk", {
                     if (!menyiapkan) {
                         menyiapkan = true
                         scope.launch {
@@ -134,7 +134,7 @@ private suspend fun bagikanStruk(context: Context, trx: Transaction) {
  */
 @Composable
 private fun KartuStruk(trx: Transaction) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column {
         Column(
             Modifier
@@ -186,7 +186,7 @@ private fun KartuStruk(trx: Transaction) {
 /** Garis putus-putus pemisah (".dash"). */
 @Composable
 private fun GarisPutus() {
-    val warna = LarisTheme.colors.line
+    val warna = FavrTheme.colors.line
     Canvas(
         Modifier
             .fillMaxWidth()
@@ -227,7 +227,7 @@ private fun TepiGerigi(warna: Color) {
  */
 @Composable
 private fun Barcode(nomor: String) {
-    val tinta = LarisTheme.colors.ink
+    val tinta = FavrTheme.colors.ink
     val pola = remember(nomor) { Struk.polaBarcode(nomor) }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
@@ -245,7 +245,7 @@ private fun Barcode(nomor: String) {
         Text(
             nomor,
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold),
-            color = LarisTheme.colors.ink3,
+            color = FavrTheme.colors.ink3,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -255,7 +255,7 @@ private fun Barcode(nomor: String) {
 @Composable
 private fun KepalaStruk(trx: Transaction) {
     val toko = trx.toko
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(
         Modifier
             .fillMaxWidth()
@@ -263,7 +263,7 @@ private fun KepalaStruk(trx: Transaction) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Thumbnail(LarisIcons.Store, toneKey = 0, imageUrl = toko.logoUrl, size = 42.dp, containerColor = colors.primary, iconTint = colors.primaryIcon)
+        Thumbnail(FavrIcons.Store, toneKey = 0, imageUrl = toko.logoUrl, size = 42.dp, containerColor = colors.primary, iconTint = colors.primaryIcon)
         Text(toko.namaToko.orEmpty(), style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.padding(top = 4.dp))
         val kontak = listOfNotNull(toko.alamat, toko.noWhatsapp).filter { it.isNotBlank() }.joinToString(" · ")
         if (kontak.isNotEmpty()) {
@@ -274,7 +274,7 @@ private fun KepalaStruk(trx: Transaction) {
 
 @Composable
 private fun BarisItem(item: TransactionItem) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(item.namaProduk.orEmpty(), style = MaterialTheme.typography.titleSmall)
@@ -287,10 +287,10 @@ private fun BarisItem(item: TransactionItem) {
 /** Hanya untuk pemilik: server tidak mengirim laba_kotor ke kasir. */
 @Composable
 private fun CatatanLaba(laba: Double, jumlahItem: Double) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = colors.sage, contentColor = colors.onSage) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(LarisIcons.Trend, null, Modifier.size(18.dp))
+            Icon(FavrIcons.Trend, null, Modifier.size(18.dp))
             Text(
                 "Laba kotor transaksi ini ${formatRupiah(laba)} dari ${formatQuantity(jumlahItem)} item.",
                 style = MaterialTheme.typography.bodySmall,

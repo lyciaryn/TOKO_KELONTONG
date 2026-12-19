@@ -23,9 +23,9 @@ function Copy-KeEmulator([string]$Sumber, [string]$Tujuan) {
     & $adb -s $serial shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$Tujuan" | Out-Null
 }
 
-& $adb -s $serial shell mkdir -p /sdcard/Pictures/Laris
+& $adb -s $serial shell mkdir -p /sdcard/Pictures/FAVR
 Get-ChildItem "$PSScriptRoot\foto" -File | ForEach-Object {
-    Copy-KeEmulator $_.FullName "/sdcard/Pictures/Laris/$($_.Name)"
+    Copy-KeEmulator $_.FullName "/sdcard/Pictures/FAVR/$($_.Name)"
 }
 
 $selisihHari = @{ "Roti Sobek Keju" = 5; "Yogurt Stroberi 80 ml" = 10; "Sosis Sapi 375 g" = 30 }
@@ -41,4 +41,4 @@ Copy-KeEmulator "$PSScriptRoot\produk_baru.xlsx" "/sdcard/Download/produk_baru.x
 Copy-KeEmulator "$PSScriptRoot\produk_salah.csv" "/sdcard/Download/produk_salah.csv"
 Remove-Item $sementara
 
-Write-Host "Foto ada di Pictures/Laris, file impor ada di Download ($serial)."
+Write-Host "Foto ada di Pictures/FAVR, file impor ada di Download ($serial)."

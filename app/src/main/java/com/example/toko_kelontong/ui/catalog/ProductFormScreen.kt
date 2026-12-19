@@ -85,9 +85,9 @@ import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.FieldError
 import com.example.toko_kelontong.ui.components.FieldLink
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisDateField
-import com.example.toko_kelontong.ui.components.LarisEase
-import com.example.toko_kelontong.ui.components.LarisSheet
+import com.example.toko_kelontong.ui.components.FavrDateField
+import com.example.toko_kelontong.ui.components.FavrEase
+import com.example.toko_kelontong.ui.components.FavrSheet
 import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.components.SheetActions
 import com.example.toko_kelontong.ui.components.SheetHeading
@@ -98,8 +98,8 @@ import com.example.toko_kelontong.ui.components.TombolGeser
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.warnaKategori
 import com.example.toko_kelontong.ui.stok.RiwayatIsiStok
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /**
  * Form tambah dan ubah produk bergaya "Jumbo" 6 langkah: Nama & foto, Rak, Harga, Stok,
@@ -130,7 +130,7 @@ fun ProductFormScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(LarisTheme.colors.paper)
+            .background(FavrTheme.colors.paper)
             .imePadding(),
     ) {
         when (val options = state.options) {
@@ -163,7 +163,7 @@ private fun ColumnScope.FormLangkah(
     onManageUnits: () -> Unit,
     onIsiStok: (id: Int) -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val form = state.form
     val n = state.langkah
@@ -175,7 +175,7 @@ private fun ColumnScope.FormLangkah(
 
     val terisi by animateFloatAsState(
         garisTendaTerisi(n).toFloat(),
-        if (kurangiGerak) snap() else tween(550, easing = LarisEase),
+        if (kurangiGerak) snap() else tween(550, easing = FavrEase),
         label = "tenda",
     )
     // Kartu pratinjau meletup kecil setiap ganti langkah atau rak.
@@ -218,7 +218,7 @@ private fun ColumnScope.FormLangkah(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         val tutup = n == 1 || (modeUbah && n == JUMLAH_LANGKAH_PRODUK)
                         SquareIconButton(
-                            if (tutup) LarisIcons.X else LarisIcons.ChevL,
+                            if (tutup) FavrIcons.X else FavrIcons.ChevL,
                             when {
                                 tutup -> "Tutup form"
                                 modeUbah -> "Kembali ke ringkasan"
@@ -228,7 +228,7 @@ private fun ColumnScope.FormLangkah(
                         )
                         PenandaLangkah(n, state.maksLangkah, modeUbah, viewModel::keLangkah, Modifier.weight(1f))
                         if (modeUbah) {
-                            SquareIconButton(LarisIcons.Trash, "Hapus produk", { hapus = true }, danger = true)
+                            SquareIconButton(FavrIcons.Trash, "Hapus produk", { hapus = true }, danger = true)
                         } else {
                             Spacer(Modifier.size(44.dp))
                         }
@@ -317,14 +317,14 @@ private fun ColumnScope.FormLangkah(
                     else -> "Lanjut"
                 },
                 onClick = viewModel::lanjut,
-                ikon = if (modeUbah) LarisIcons.Check else LarisIcons.ChevR,
+                ikon = if (modeUbah) FavrIcons.Check else FavrIcons.ChevR,
             )
         }
     }
 
     if (hapus) {
-        LarisSheet(onDismiss = { hapus = false }) {
-            SheetIcon(LarisIcons.Trash)
+        FavrSheet(onDismiss = { hapus = false }) {
+            SheetIcon(FavrIcons.Trash)
             SheetHeading(
                 "Hapus ${state.original?.nama.orEmpty()}?",
                 "Produk disembunyikan dari daftar. Riwayat transaksi tetap tersimpan.",
@@ -347,7 +347,7 @@ private fun masukLangkah(kurangiGerak: Boolean, maju: Boolean) =
     if (kurangiGerak) {
         fadeIn(snap()) togetherWith fadeOut(snap())
     } else {
-        (slideInHorizontally(tween(450, easing = LarisEase)) { lebar -> if (maju) lebar / 14 else -lebar / 14 } + fadeIn(tween(450))) togetherWith
+        (slideInHorizontally(tween(450, easing = FavrEase)) { lebar -> if (maju) lebar / 14 else -lebar / 14 } + fadeIn(tween(450))) togetherWith
             fadeOut(tween(150))
     }
 
@@ -363,7 +363,7 @@ private fun IsiLangkah(
     onManageUnits: () -> Unit,
     onIsiStok: (id: Int) -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val form = state.form
     val errors = state.errors
     val toast = LocalToast.current
@@ -392,7 +392,7 @@ private fun IsiLangkah(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Kategori", style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.weight(1f))
-                    FieldLink("Kelola kategori", onManageCategories, LarisIcons.Edit)
+                    FieldLink("Kelola kategori", onManageCategories, FavrIcons.Edit)
                 }
                 options.categories.sortedBy { it.nama.lowercase() }.chunked(2).forEach { baris ->
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -416,7 +416,7 @@ private fun IsiLangkah(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Dijual per", style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold), modifier = Modifier.weight(1f))
-                    FieldLink("Kelola satuan", onManageUnits, LarisIcons.Edit)
+                    FieldLink("Kelola satuan", onManageUnits, FavrIcons.Edit)
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     options.units.sortedBy { it.nama.lowercase() }.forEach { u ->
@@ -523,7 +523,7 @@ private fun IsiLangkah(
             if (produk != null) RiwayatIsiStok(state.riwayatStok, produk.satuan?.singkatan.orEmpty())
         }
         5 -> {
-            LarisDateField(
+            FavrDateField(
                 label = "Tanggal kedaluwarsa (opsional)",
                 isoDate = form.expiry,
                 onChange = viewModel::onExpiryChange,
@@ -566,20 +566,20 @@ private fun barisRingkasan(state: ProductFormState, options: FormOptions, satuan
     val kategori = options.categories.firstOrNull { it.id == f.categoryId }?.nama ?: "–"
     return listOf(
         BarisRingkasan(
-            1, LarisIcons.Tag, "Nama & foto", f.name.trim(),
+            1, FavrIcons.Tag, "Nama & foto", f.name.trim(),
             if (state.photo.model != null) "Dengan foto produk" else "Tanpa foto, pakai kotak warna kategori",
         ),
-        BarisRingkasan(2, LarisIcons.Tagc, "Rak", kategori, "Dijual per $satuan"),
+        BarisRingkasan(2, FavrIcons.Tagc, "Rak", kategori, "Dijual per $satuan"),
         BarisRingkasan(
-            3, LarisIcons.Wallet, "Harga", "${formatRupiah(jual)} / $satuan",
+            3, FavrIcons.Wallet, "Harga", "${formatRupiah(jual)} / $satuan",
             "Modal ${formatRupiah(beli)} · untung ${formatRupiah(untung)}" + if (beli > 0) " (${Math.round(untung / beli * 100)}%)" else "",
         ),
         BarisRingkasan(
-            4, LarisIcons.Box, "Stok", "${formatQuantity(f.stock.toNumberOrNull() ?: 0.0)} $satuan",
+            4, FavrIcons.Box, "Stok", "${formatQuantity(f.stock.toNumberOrNull() ?: 0.0)} $satuan",
             "Alert menipis di ${formatQuantity(f.minStock.toNumberOrNull() ?: 0.0)} $satuan",
         ),
         BarisRingkasan(
-            5, LarisIcons.Calendar, "Ekstra",
+            5, FavrIcons.Calendar, "Ekstra",
             if (f.expiry.isNotBlank()) "Kedaluwarsa ${tanggalPendek(f.expiry)}" else "Tanpa tanggal kedaluwarsa",
             if (f.barcode.isNotBlank()) "Barcode ${f.barcode}" else "Tanpa barcode",
         ),
@@ -601,7 +601,7 @@ private fun tanggalPendek(iso: String): String {
  */
 @Composable
 private fun LayarSukses(state: ProductFormState, hasil: HasilSimpan, onLihat: () -> Unit, onLagi: (() -> Unit)?) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     BackHandler(onBack = onLihat)
     val jatuh = remember { Animatable(if (kurangiGerak) 1f else 0f) }
@@ -669,14 +669,14 @@ private fun LayarSukses(state: ProductFormState, hasil: HasilSimpan, onLihat: ()
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TombolJumbo("Lihat daftar produk", onClick = onLihat)
-            if (onLagi != null) GhostButton("Tambah produk lain", onLagi, leadingIcon = LarisIcons.Plus)
+            if (onLagi != null) GhostButton("Tambah produk lain", onLagi, leadingIcon = FavrIcons.Plus)
         }
     }
 }
 
 @Composable
 private fun ScanButton(onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         onClick = onClick,
         modifier = Modifier.height(42.dp),
@@ -689,7 +689,7 @@ private fun ScanButton(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Icon(LarisIcons.Scan, contentDescription = null, modifier = Modifier.size(17.dp))
+            Icon(FavrIcons.Scan, contentDescription = null, modifier = Modifier.size(17.dp))
             Text("Scan", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold))
         }
     }

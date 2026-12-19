@@ -30,7 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /**
@@ -39,13 +39,13 @@ import com.example.toko_kelontong.ui.theme.softShadow
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LarisSheet(
+fun FavrSheet(
     onDismiss: () -> Unit,
     /** Tombol yang tetap menempel di bawah lembar saat isinya digulir (".pf-acts"). */
     footer: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -99,14 +99,14 @@ fun LarisSheet(
 fun SheetTitle(text: String) = Text(
     text,
     style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp),
-    color = LarisTheme.colors.ink,
+    color = FavrTheme.colors.ink,
 )
 
 @Composable
 fun SheetText(text: String, modifier: Modifier = Modifier) = Text(
     text,
     style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
-    color = LarisTheme.colors.ink2,
+    color = FavrTheme.colors.ink2,
     modifier = modifier,
 )
 
@@ -115,7 +115,7 @@ enum class SheetIconTone { Danger, Lime, Sage }
 /** Kotak ikon besar di atas judul lembar konfirmasi (".sheet-ic"). */
 @Composable
 fun SheetIcon(icon: ImageVector, tone: SheetIconTone = SheetIconTone.Danger) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val (latar, isi) = when (tone) {
         SheetIconTone.Danger -> colors.dangerSoft to colors.danger
         SheetIconTone.Lime -> colors.accent to colors.onAccent
@@ -150,7 +150,7 @@ fun SheetActions(content: @Composable RowScope.() -> Unit) {
 /** Dua kotak putih kecil berisi label + angka (".kvbox"), mis. Status dan Total transaksi. */
 @Composable
 fun KeyValueBoxes(vararg isi: Pair<String, String>) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         isi.forEach { (label, nilai) ->
             Surface(

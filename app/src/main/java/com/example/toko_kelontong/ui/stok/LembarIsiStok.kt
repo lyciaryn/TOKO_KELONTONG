@@ -43,9 +43,9 @@ import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.InfoBox
-import com.example.toko_kelontong.ui.components.LarisSelectField
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrSelectField
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.SegmentOption
 import com.example.toko_kelontong.ui.components.SegmentedControl
@@ -53,9 +53,9 @@ import com.example.toko_kelontong.ui.components.SheetTitle
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -69,7 +69,7 @@ fun LembarIsiStok(viewModel: IsiStokViewModel, onDismiss: () -> Unit, onSelesai:
 
     CollectFormEvents(viewModel.events, onSuccess = onSelesai)
 
-    LarisSheet(onDismiss = onDismiss) {
+    FavrSheet(onDismiss = onDismiss) {
         SheetTitle("Isi stok")
         when (val muat = state.muat) {
             UiState.Loading, UiState.Empty -> Kerangka()
@@ -111,8 +111,8 @@ private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
             if (state.pilihanKemasan.isEmpty()) {
                 InfoBox("Belum ada satuan kemasan seperti dus atau renteng. Tambahkan dulu di Kelola satuan.")
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
-                LarisSelectField(
+            Row(horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing)) {
+                FavrSelectField(
                     label = "Kemasan",
                     options = state.pilihanKemasan,
                     selected = state.kemasan,
@@ -121,7 +121,7 @@ private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
                     modifier = Modifier.weight(1f),
                     error = errors[KolomIsiStok.Kemasan],
                 )
-                LarisTextField(
+                FavrTextField(
                     label = "Jumlah $namaKemasan",
                     value = form.jumlahKemasan,
                     onValueChange = viewModel::ubahJumlahKemasan,
@@ -131,8 +131,8 @@ private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
                     keyboardType = KeyboardType.Number,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing)) {
-                LarisTextField(
+            Row(horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing)) {
+                FavrTextField(
                     label = "Isi per $namaKemasan",
                     value = form.isi,
                     onValueChange = viewModel::ubahIsi,
@@ -140,9 +140,9 @@ private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
                     error = errors[KolomIsiStok.Isi],
                     placeholder = "mis. 24",
                     keyboardType = keyboard,
-                    trailing = { Text(singkatan, Modifier.padding(end = 12.dp), color = LarisTheme.colors.ink3) },
+                    trailing = { Text(singkatan, Modifier.padding(end = 12.dp), color = FavrTheme.colors.ink3) },
                 )
-                LarisTextField(
+                FavrTextField(
                     label = "Harga per $namaKemasan",
                     value = form.hargaKemasan,
                     onValueChange = viewModel::ubahHarga,
@@ -154,7 +154,7 @@ private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
                 )
             }
         } else {
-            LarisTextField(
+            FavrTextField(
                 label = "Jumlah $singkatan yang datang",
                 value = form.qty,
                 onValueChange = viewModel::ubahQty,
@@ -163,14 +163,14 @@ private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
                 keyboardType = keyboard,
                 trailing = {
                     Row {
-                        IconButton(onClick = { viewModel.geserQty(-1) }) { Icon(LarisIcons.Minus, "Kurangi") }
-                        IconButton(onClick = { viewModel.geserQty(1) }) { Icon(LarisIcons.Plus, "Tambah") }
+                        IconButton(onClick = { viewModel.geserQty(-1) }) { Icon(FavrIcons.Minus, "Kurangi") }
+                        IconButton(onClick = { viewModel.geserQty(1) }) { Icon(FavrIcons.Plus, "Tambah") }
                     }
                 },
             )
         }
 
-        LarisTextField(
+        FavrTextField(
             label = "Dibeli di (opsional)",
             value = form.supplier,
             onValueChange = viewModel::ubahSupplier,
@@ -184,7 +184,7 @@ private fun Isi(state: IsiStokUiState, viewModel: IsiStokViewModel) {
             text = if (state.menyimpan) "Menyimpan..." else "Tambahkan ke stok",
             onClick = viewModel::simpan,
             enabled = !state.menyimpan,
-            leadingIcon = if (state.menyimpan) null else LarisIcons.Check,
+            leadingIcon = if (state.menyimpan) null else FavrIcons.Check,
         )
     }
 }
@@ -195,7 +195,7 @@ private fun KartuProduk(produk: Product) {
     val singkatan = produk.satuan?.singkatan.orEmpty()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Thumbnail(
-            fallbackIcon = LarisIcons.Box,
+            fallbackIcon = FavrIcons.Box,
             toneKey = produk.category?.id ?: 0,
             imageUrl = produk.photoUrl(),
             size = 48.dp,
@@ -206,7 +206,7 @@ private fun KartuProduk(produk: Product) {
                 "Stok sekarang ${formatQuantity(produk.stok)} $singkatan · min ${formatQuantity(produk.stokMinimum)} $singkatan" +
                     " · beli ${formatRupiah(produk.hargaBeli ?: 0.0)}/$singkatan",
                 style = MaterialTheme.typography.bodySmall,
-                color = LarisTheme.colors.ink3,
+                color = FavrTheme.colors.ink3,
             )
         }
     }
@@ -215,7 +215,7 @@ private fun KartuProduk(produk: Product) {
 /** Tiga angka: tambahan, stok jadi, dan total belanja (atau perkiraan modal kalau harga kemasan kosong). */
 @Composable
 private fun Ringkasan(state: IsiStokUiState) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val form = state.form
     val produk = state.produk
     val singkatan = state.satuan?.singkatan.orEmpty()
@@ -251,10 +251,10 @@ private fun Ringkasan(state: IsiStokUiState) {
 @Composable
 private fun RowScope.Angka(label: String, nilai: String, keterangan: String?) {
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = LarisTheme.colors.ink2)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = FavrTheme.colors.ink2)
         Text(nilai, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
         if (keterangan != null) {
-            Text(keterangan, style = MaterialTheme.typography.labelSmall, color = LarisTheme.colors.ink3)
+            Text(keterangan, style = MaterialTheme.typography.labelSmall, color = FavrTheme.colors.ink3)
         }
     }
 }
@@ -267,7 +267,7 @@ private fun RowScope.Angka(label: String, nilai: String, keterangan: String?) {
 private fun CatatanHarga(state: IsiStokUiState, onUbah: (Boolean) -> Unit) {
     val form = state.form
     if (!form.perKemasan) return
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val produk = state.produk
     val singkatan = state.satuan?.singkatan ?: "satuan"
     val namaKemasan = state.kemasan?.nama?.lowercase() ?: "kemasan"
@@ -328,7 +328,7 @@ private fun Catatan(text: AnnotatedString, latar: Color, isi: Color) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(LarisIcons.Check, contentDescription = null, modifier = Modifier.size(17.dp))
+            Icon(FavrIcons.Check, contentDescription = null, modifier = Modifier.size(17.dp))
             Text(text, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
         }
     }
@@ -338,7 +338,7 @@ private fun Catatan(text: AnnotatedString, latar: Color, isi: Color) {
 @Composable
 fun RiwayatIsiStok(riwayat: List<StokMasuk>, singkatan: String) {
     if (riwayat.isEmpty()) return
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Riwayat isi stok", style = MaterialTheme.typography.labelMedium, color = colors.ink2)
         riwayat.forEachIndexed { i, baris ->

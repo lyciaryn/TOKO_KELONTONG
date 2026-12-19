@@ -41,8 +41,8 @@ import com.example.toko_kelontong.ui.kas.KartuTutupKas
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.report.CardHeader
 import com.example.toko_kelontong.ui.report.ReportCard
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlinx.coroutines.launch
 
 
@@ -95,7 +95,7 @@ fun OwnerHomeScreen(
                 ),
             )
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val colors = LarisTheme.colors
+                val colors = FavrTheme.colors
                 StatTile(data.jumlahTransaksi.toString(), "Transaksi", colors.mist) { onOpenTab(Routes.HISTORY) }
                 StatTile(formatQuantity(data.itemTerjual), "Item terjual", colors.sage)
                 StatTile(data.stokMenipis.size.toString(), "Stok menipis", colors.accent) {
@@ -104,10 +104,10 @@ fun OwnerHomeScreen(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickAction(LarisIcons.Plus, "Tambah produk", onAddProduct)
-            QuickAction(LarisIcons.Upload, "Impor Excel") { onOpenData(DataTab.Impor) }
-            QuickAction(LarisIcons.Download, "Ekspor laporan") { onOpenData(DataTab.Ekspor) }
-            QuickAction(LarisIcons.Wallet, "Tutup kas", onOpenTutupKas)
+            QuickAction(FavrIcons.Plus, "Tambah produk", onAddProduct)
+            QuickAction(FavrIcons.Upload, "Impor Excel") { onOpenData(DataTab.Impor) }
+            QuickAction(FavrIcons.Download, "Ekspor laporan") { onOpenData(DataTab.Ekspor) }
+            QuickAction(FavrIcons.Wallet, "Tutup kas", onOpenTutupKas)
         }
         KartuTutupKas(data.tutupKas, onClick = onOpenTutupKas)
         SalesChartCard("Grafik penjualan", data.grafik, HomeMath.chartSummary(data))
@@ -130,10 +130,10 @@ private fun LowStockCard(products: List<Product>, onRestock: (Int) -> Unit, modi
             StatusPill("${products.size} produk", PillTone.Warning)
         }
         if (products.isEmpty()) {
-            Text("Semua stok aman.", style = MaterialTheme.typography.bodyMedium, color = LarisTheme.colors.ink2)
+            Text("Semua stok aman.", style = MaterialTheme.typography.bodyMedium, color = FavrTheme.colors.ink2)
         }
         products.forEachIndexed { index, product ->
-            if (index > 0) HorizontalDivider(color = LarisTheme.colors.line)
+            if (index > 0) HorizontalDivider(color = FavrTheme.colors.line)
             LowStockRow(product, onRestock = { onRestock(product.id) })
         }
     }
@@ -150,7 +150,7 @@ private fun LowStockRow(product: Product, onRestock: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Thumbnail(
-            fallbackIcon = LarisIcons.Box,
+            fallbackIcon = FavrIcons.Box,
             toneKey = product.category?.id ?: 0,
             imageUrl = product.photoUrl(),
             size = 42.dp,
@@ -161,7 +161,7 @@ private fun LowStockRow(product: Product, onRestock: () -> Unit) {
                 (if (habis) "Stok habis" else "Sisa ${formatQuantity(product.stok)} $satuan") +
                     " · min ${formatQuantity(product.stokMinimum)} $satuan",
                 style = MaterialTheme.typography.bodySmall,
-                color = LarisTheme.colors.ink3,
+                color = FavrTheme.colors.ink3,
             )
         }
         SmallButton(

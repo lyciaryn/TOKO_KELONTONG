@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.common.isoToMillis
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import java.util.concurrent.TimeUnit
 
 private const val EXPIRY_VISIBLE_DAYS = 14
@@ -33,7 +33,7 @@ fun expiryStatus(expiry: String?, today: String): ExpiryStatus? {
 
 @Composable
 fun ExpiryTag(status: ExpiryStatus, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Text(
         status.label,
         modifier = modifier

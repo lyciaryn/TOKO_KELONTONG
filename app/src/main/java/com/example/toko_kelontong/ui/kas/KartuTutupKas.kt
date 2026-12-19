@@ -19,8 +19,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.data.model.TutupKasHariIni
 import com.example.toko_kelontong.ui.common.formatRupiah
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlin.math.abs
 
 /**
@@ -29,7 +29,7 @@ import kotlin.math.abs
  */
 @Composable
 fun KartuTutupKas(data: TutupKasHariIni?, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kas = data?.tutupKas
     val (latar, isi) = when {
         kas == null -> colors.mist to colors.onMist
@@ -55,7 +55,7 @@ fun KartuTutupKas(data: TutupKasHariIni?, onClick: () -> Unit, modifier: Modifie
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(LarisIcons.Wallet, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.onAccent)
+            Icon(FavrIcons.Wallet, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.onAccent)
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = colors.onAccent)) { append(judul) }

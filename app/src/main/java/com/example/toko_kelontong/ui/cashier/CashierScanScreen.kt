@@ -65,8 +65,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.SquareIconButton
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlinx.coroutines.delay
 
 private const val FEEDBACK_VISIBLE_MS = 2500L
@@ -174,9 +174,9 @@ private fun BoxScope.ScannerContent(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = LarisDimens.screenPadding, vertical = LarisDimens.sectionSpacing),
+            .padding(horizontal = FavrDimens.screenPadding, vertical = FavrDimens.sectionSpacing),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+        horizontalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
     ) {
         SquareIconButton(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Tutup pemindai", onBack)
         Column(Modifier.weight(1f)) {
@@ -200,8 +200,8 @@ private fun BoxScope.ScannerContent(
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .navigationBarsPadding()
-            .padding(horizontal = LarisDimens.screenPadding, vertical = LarisDimens.sectionSpacing),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+            .padding(horizontal = FavrDimens.screenPadding, vertical = FavrDimens.sectionSpacing),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
     ) {
         when {
             feedback != null -> FeedbackPill(feedback, Modifier.align(Alignment.CenterHorizontally))
@@ -226,7 +226,7 @@ private fun BoxScope.ScannerContent(
 
 @Composable
 private fun FeedbackPill(feedback: ScanFeedback, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
@@ -254,8 +254,8 @@ private fun DetectedChip(code: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
-        color = LarisTheme.colors.card,
-        contentColor = LarisTheme.colors.ink,
+        color = FavrTheme.colors.card,
+        contentColor = FavrTheme.colors.ink,
     ) {
         Text(
             "Terbaca: $code",
@@ -269,7 +269,7 @@ private fun DetectedChip(code: String, modifier: Modifier = Modifier) {
 @Composable
 private fun ScanFrameOverlay(locked: Boolean) {
     // Bingkai berwarna lime saat barcode terbaca, putih redup saat belum.
-    val frameColor = if (locked) LarisTheme.colors.accent else Color.White.copy(alpha = 0.6f)
+    val frameColor = if (locked) FavrTheme.colors.accent else Color.White.copy(alpha = 0.6f)
     Canvas(
         Modifier
             .fillMaxSize()
@@ -287,15 +287,15 @@ private fun ScanFrameOverlay(locked: Boolean) {
 
 @Composable
 private fun PermissionNeeded(onRequest: () -> Unit, onOpenSettings: () -> Unit, onBack: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.paper)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(LarisDimens.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing, Alignment.CenterVertically),
+            .padding(FavrDimens.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(Icons.Outlined.PhotoCamera, null, Modifier.size(48.dp), tint = colors.ink2)

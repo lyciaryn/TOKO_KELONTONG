@@ -24,16 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun SkeletonList(modifier: Modifier = Modifier, rows: Int = 6) {
     val color = rememberSkeletonColor()
 
     Column(
-        modifier = modifier.padding(horizontal = LarisDimens.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        modifier = modifier.padding(horizontal = FavrDimens.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
     ) {
         repeat(rows) { SkeletonRow(color) }
     }
@@ -57,8 +57,8 @@ fun SkeletonChipRow(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .horizontalScroll(rememberScrollState(), enabled = false)
-            .padding(horizontal = LarisDimens.screenPadding),
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+            .padding(horizontal = FavrDimens.screenPadding),
+        horizontalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
     ) {
         listOf(86.dp, 96.dp, 112.dp, 90.dp).forEach {
             SkeletonBlock(color, Modifier.size(width = it, height = 36.dp))
@@ -70,8 +70,8 @@ fun SkeletonChipRow(modifier: Modifier = Modifier) {
 fun rememberSkeletonColor(): Color {
     val transition = rememberInfiniteTransition(label = "skeleton")
     val color by transition.animateColor(
-        initialValue = LarisTheme.colors.skeletonBase,
-        targetValue = LarisTheme.colors.skeletonHighlight,
+        initialValue = FavrTheme.colors.skeletonBase,
+        targetValue = FavrTheme.colors.skeletonHighlight,
         animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
         label = "skeletonColor",
     )

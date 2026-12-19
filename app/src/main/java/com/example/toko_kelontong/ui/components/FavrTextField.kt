@@ -22,17 +22,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /**
- * Kolom isian gaya prototype Laris (".field"): label di ATAS kolom, kotak putih membulat
+ * Kolom isian gaya prototype FAVR (".field"): label di ATAS kolom, kotak putih membulat
  * bergaris tipis, cincin lime saat fokus, dan pesan error berikon di bawahnya.
  * Untuk password (`isPassword = true`) ada tombol mata untuk menampilkan/menyembunyikan isi.
  * [trailing] bisa diisi tombol kecil sendiri, mis. "Acak" di form Tambah kasir.
  */
 @Composable
-fun LarisTextField(
+fun FavrTextField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
@@ -47,7 +47,7 @@ fun LarisTextField(
     trailing: (@Composable () -> Unit)? = null,
     prefix: String? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     var tampilkan by rememberSaveable { mutableStateOf(false) }
     var fokus by remember { mutableStateOf(false) }
     val shape = MaterialTheme.shapes.medium
@@ -73,7 +73,7 @@ fun LarisTextField(
                     {
                         IconButton(onClick = { tampilkan = !tampilkan }) {
                             Icon(
-                                if (tampilkan) LarisIcons.EyeOff else LarisIcons.Eye,
+                                if (tampilkan) FavrIcons.EyeOff else FavrIcons.Eye,
                                 contentDescription = if (tampilkan) "Sembunyikan password" else "Tampilkan password",
                                 tint = colors.ink3,
                             )

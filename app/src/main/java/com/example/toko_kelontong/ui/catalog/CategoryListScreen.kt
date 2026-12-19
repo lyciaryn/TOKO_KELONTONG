@@ -18,9 +18,9 @@ import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.ListHeader
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.screenContentPadding
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun CategoryListContent(viewModel: CategoryViewModel, canManage: Boolean, onShowProducts: (Int) -> Unit) {
@@ -32,7 +32,7 @@ fun CategoryListContent(viewModel: CategoryViewModel, canManage: Boolean, onShow
     when (val current = state) {
         UiState.Loading -> SkeletonList()
         UiState.Empty -> EmptyState(
-            icon = LarisIcons.Tag,
+            icon = FavrIcons.Tag,
             title = "Belum ada kategori",
             message = "Kategori yang ditambahkan akan tampil di sini.",
         )
@@ -65,11 +65,11 @@ private fun CategoryLazyList(
     onEdit: (Category) -> Unit,
     onDelete: (Category) -> Unit,
 ) {
-    val tones = LarisTheme.colors.tones
+    val tones = FavrTheme.colors.tones
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
     ) {
         item(key = "head") {
             ListHeader("${categories.size} kategori", "Kategori baru".takeIf { canManage }, onCreate)
@@ -78,7 +78,7 @@ private fun CategoryLazyList(
             EntityRow(
                 title = category.nama,
                 subtitle = if (category.jumlahProduk == 0) "Belum ada produk" else "${category.jumlahProduk} produk",
-                icon = LarisIcons.Tag,
+                icon = FavrIcons.Tag,
                 tone = parseHexColor(category.warna) ?: tones[category.id.mod(tones.size)],
                 onEdit = { onEdit(category) }.takeIf { canManage },
                 onDelete = { onDelete(category) }.takeIf { canManage },

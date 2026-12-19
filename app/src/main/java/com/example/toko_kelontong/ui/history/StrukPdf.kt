@@ -65,7 +65,7 @@ object StrukPdf {
         val lebarIsi = LEBAR - TEPI * 2
         var y = 0f
 
-        // Pita atas berwarna lime, seperti aksen Laris.
+        // Pita atas berwarna lime, seperti aksen FAVR.
         canvas?.drawRect(0f, 0f, LEBAR.toFloat(), 6f, isi(Lime))
         y += 26f
 
@@ -167,7 +167,7 @@ object StrukPdf {
         y += 18f
 
         val pKaki = teks(7f, AbuMuda).apply { textAlign = Paint.Align.CENTER }
-        canvas?.drawText("Struk ini sah tanpa tanda tangan · dibuat dengan Laris", LEBAR / 2f, y, pKaki)
+        canvas?.drawText("Struk ini sah tanpa tanda tangan · dibuat dengan FAVR MaU Beli!", LEBAR / 2f, y, pKaki)
         return y + 14f
     }
 

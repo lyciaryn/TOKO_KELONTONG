@@ -48,12 +48,12 @@ import com.example.toko_kelontong.data.repository.StatusStok
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
 import com.example.toko_kelontong.ui.components.FieldLink
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisPegas
-import com.example.toko_kelontong.ui.components.LarisSheet
+import com.example.toko_kelontong.ui.components.FavrPegas
+import com.example.toko_kelontong.ui.components.FavrSheet
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.warnaKategori
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Label urutan di sheet dan di baris ringkasan ("urut harga termurah"). */
@@ -90,8 +90,8 @@ fun LembarFilterProduk(
     onKelolaKategori: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val colors = LarisTheme.colors
-    LarisSheet(
+    val colors = FavrTheme.colors
+    FavrSheet(
         onDismiss = onDismiss,
         footer = {
             GhostButton("Atur ulang", onReset, Modifier.weight(1f))
@@ -113,7 +113,7 @@ fun LembarFilterProduk(
             Text("Atur produk yang tampil di daftar.", style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
         }
 
-        Bagian("Kategori", aksi = if (canManage) ({ FieldLink("Kelola kategori", onKelolaKategori, LarisIcons.Edit) }) else null) {
+        Bagian("Kategori", aksi = if (canManage) ({ FieldLink("Kelola kategori", onKelolaKategori, FavrIcons.Edit) }) else null) {
             val semua = categories?.totalProduk ?: 0
             val pilihan = listOf(Triple<Int?, String, Int>(null, "Semua kategori", semua)) +
                 categories?.data.orEmpty().map { Triple(it.id, it.nama, it.jumlahProduk) }
@@ -182,7 +182,7 @@ internal fun Bagian(judul: String, aksi: (@Composable () -> Unit)? = null, isi: 
             Text(
                 judul.uppercase(),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, letterSpacing = 1.sp),
-                color = LarisTheme.colors.ink3,
+                color = FavrTheme.colors.ink3,
                 modifier = Modifier.weight(1f),
             )
             aksi?.invoke()
@@ -203,10 +203,10 @@ internal fun KartuKategori(
     /** true = gaya form produk (".pfk"): latar kertas tanpa bayangan saat tidak dipilih. */
     datar: Boolean = false,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(17.dp)
     val kurangiGerak = rememberKurangiGerak()
-    val centang by animateFloatAsState(if (terpilih) 1f else 0f, if (kurangiGerak) snap() else tween(300, easing = LarisPegas), label = "centang")
+    val centang by animateFloatAsState(if (terpilih) 1f else 0f, if (kurangiGerak) snap() else tween(300, easing = FavrPegas), label = "centang")
     Box(
         modifier
             .then(if (datar && !terpilih) Modifier else Modifier.softShadow(bentuk))
@@ -230,7 +230,7 @@ internal fun KartuKategori(
                     .innerShadow(kotak, Shadow(radius = 0.dp, offset = DpOffset(0.dp, (-2).dp), color = Color(0x14212121))),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(if (semua) LarisIcons.Box else LarisIcons.Tagc, null, Modifier.size(17.dp), tint = Color(0xFF212121))
+                Icon(if (semua) FavrIcons.Box else FavrIcons.Tagc, null, Modifier.size(17.dp), tint = Color(0xFF212121))
             }
             Column {
                 Text(
@@ -252,7 +252,7 @@ internal fun KartuKategori(
                 .background(colors.primary),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(LarisIcons.Check, null, Modifier.size(12.dp), tint = colors.primaryIcon)
+            Icon(FavrIcons.Check, null, Modifier.size(12.dp), tint = colors.primaryIcon)
         }
     }
 }
@@ -260,7 +260,7 @@ internal fun KartuKategori(
 /** Chip pilihan tunggal dengan angka redup (".chip" + ".n"). */
 @Composable
 internal fun ChipPilihan(label: String, jumlah: Int?, terpilih: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(12.dp)
     Row(
         Modifier
@@ -282,9 +282,9 @@ internal fun ChipPilihan(label: String, jumlah: Int?, terpilih: Boolean, onClick
 /** Bulatan radio (".radio"): cincin abu-abu, terisi gelap dengan titik saat dipilih. */
 @Composable
 internal fun Radio(terpilih: Boolean) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
-    val titik by animateFloatAsState(if (terpilih) 1f else 0f, if (kurangiGerak) snap() else tween(300, easing = LarisPegas), label = "radio")
+    val titik by animateFloatAsState(if (terpilih) 1f else 0f, if (kurangiGerak) snap() else tween(300, easing = FavrPegas), label = "radio")
     Box(
         Modifier
             .size(26.dp)

@@ -32,7 +32,7 @@ import com.example.toko_kelontong.data.local.ThemeMode
 import com.example.toko_kelontong.data.model.AturanToko
 import com.example.toko_kelontong.ui.catalog.DataTab
 import com.example.toko_kelontong.ui.components.InitialAvatar
-import com.example.toko_kelontong.ui.components.LarisSheet
+import com.example.toko_kelontong.ui.components.FavrSheet
 import com.example.toko_kelontong.ui.components.MenuGroup
 import com.example.toko_kelontong.ui.components.MenuRow
 import com.example.toko_kelontong.ui.components.PrimaryButton
@@ -40,8 +40,8 @@ import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SwitchGroup
 import com.example.toko_kelontong.ui.components.SwitchRow
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -112,12 +112,12 @@ fun PengaturanScreen(
             Bagian("Akun", "Data diri dan keamanan login.") {
                 MenuGroup {
                     MenuRow(
-                        LarisIcons.Edit, "Edit profil",
+                        FavrIcons.Edit, "Edit profil",
                         state.noHp?.takeIf { it.isNotBlank() } ?: "Nama dan nomor HP",
                         { onBukaLembar(LembarPengaturan.EditProfil) },
                     )
                     MenuRow(
-                        LarisIcons.Key, "Ubah password", "Gunakan minimal 8 karakter",
+                        FavrIcons.Key, "Ubah password", "Gunakan minimal 8 karakter",
                         { onBukaLembar(LembarPengaturan.UbahPassword) }, showDivider = true,
                     )
                 }
@@ -125,9 +125,9 @@ fun PengaturanScreen(
             if (pemilik) {
                 Bagian("Toko", "Identitas toko dan jadwal buka. Di luar jadwal, transaksi baru dikunci.") {
                     MenuGroup {
-                        MenuRow(LarisIcons.Store, "Profil toko", state.namaToko ?: "Nama, alamat, dan logo", onOpenProfilToko)
+                        MenuRow(FavrIcons.Store, "Profil toko", state.namaToko ?: "Nama, alamat, dan logo", onOpenProfilToko)
                         MenuRow(
-                            LarisIcons.Clock, "Jam operasional", state.ringkasanJam ?: "Jadwal buka per hari",
+                            FavrIcons.Clock, "Jam operasional", state.ringkasanJam ?: "Jadwal buka per hari",
                             onOpenJamOperasional, showDivider = true,
                         )
                     }
@@ -135,7 +135,7 @@ fun PengaturanScreen(
                 Bagian("Pembayaran", "Metode yang bisa dipilih kasir saat checkout.") {
                     MenuGroup {
                         MenuRow(
-                            LarisIcons.Wallet, "Metode pembayaran & QRIS",
+                            FavrIcons.Wallet, "Metode pembayaran & QRIS",
                             state.ringkasanPembayaran ?: "Tunai, transfer, QRIS",
                             onOpenMetodePembayaran,
                         )
@@ -155,18 +155,18 @@ fun PengaturanScreen(
                         onPilih = { v -> aturan?.let { onUbahAturan(it.copy(stokMinimumDefault = v)) } },
                     )
                     MenuGroup {
-                        MenuRow(LarisIcons.Box, "Satuan", state.jumlahSatuan?.let { "$it satuan" } ?: "Pcs, kg, liter, dan lainnya", onOpenSatuan)
+                        MenuRow(FavrIcons.Box, "Satuan", state.jumlahSatuan?.let { "$it satuan" } ?: "Pcs, kg, liter, dan lainnya", onOpenSatuan)
                         MenuRow(
-                            LarisIcons.Tag, "Kategori produk", state.jumlahKategori?.let { "$it kategori" } ?: "Kelompokkan produk",
+                            FavrIcons.Tag, "Kategori produk", state.jumlahKategori?.let { "$it kategori" } ?: "Kelompokkan produk",
                             onOpenKategori, showDivider = true,
                         )
                     }
                 }
                 Bagian("Data", "Pindahkan data dari dan ke Excel.") {
                     MenuGroup {
-                        MenuRow(LarisIcons.Upload, "Impor data produk", "Dari file Excel atau CSV", { onOpenData(DataTab.Impor) })
+                        MenuRow(FavrIcons.Upload, "Impor data produk", "Dari file Excel atau CSV", { onOpenData(DataTab.Impor) })
                         MenuRow(
-                            LarisIcons.Download, "Ekspor laporan", "Excel atau CSV",
+                            FavrIcons.Download, "Ekspor laporan", "Excel atau CSV",
                             { onOpenData(DataTab.Ekspor) }, showDivider = true,
                         )
                     }
@@ -174,7 +174,7 @@ fun PengaturanScreen(
                 Bagian("Pengguna", "Akun kasir yang bisa masuk ke aplikasi.") {
                     MenuGroup {
                         MenuRow(
-                            LarisIcons.Users, "Kelola kasir",
+                            FavrIcons.Users, "Kelola kasir",
                             state.ringkasanKasir ?: "Tambah, nonaktifkan, reset password",
                             onOpenKelolaKasir,
                         )
@@ -216,7 +216,7 @@ fun PengaturanScreen(
             Bagian("Tentang") {
                 MenuGroup {
                     MenuRow(
-                        LarisIcons.Info, "Tentang aplikasi", "Versi ${BuildConfig.VERSION_NAME} · API v1",
+                        FavrIcons.Info, "Tentang aplikasi", "Versi ${BuildConfig.VERSION_NAME} · API v1",
                         { onBukaLembar(LembarPengaturan.Tentang) },
                     )
                 }
@@ -228,7 +228,7 @@ fun PengaturanScreen(
 /** Judul bagian bergaya prototype: label kapital kecil + keterangan, lalu isinya. */
 @Composable
 internal fun Bagian(judul: String, keterangan: String? = null, isi: @Composable ColumnScope.() -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.padding(start = 2.dp, end = 2.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
@@ -247,7 +247,7 @@ internal fun Bagian(judul: String, keterangan: String? = null, isi: @Composable 
 /** Kartu kabut di atas: avatar, nama, "email · peran". Membuka Edit profil. */
 @Composable
 private fun KartuSaya(session: Session, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -261,7 +261,7 @@ private fun KartuSaya(session: Session, onClick: () -> Unit) {
                 Text(session.nama.orEmpty(), style = MaterialTheme.typography.titleMedium)
                 Text("${session.email.orEmpty()} · ${session.labelPeran}", style = MaterialTheme.typography.bodySmall)
             }
-            Icon(LarisIcons.ChevR, contentDescription = null)
+            Icon(FavrIcons.ChevR, contentDescription = null)
         }
     }
 }
@@ -269,18 +269,18 @@ private fun KartuSaya(session: Session, onClick: () -> Unit) {
 /** Lembar "Tentang aplikasi": versi dan cara aplikasi terhubung ke API. */
 @Composable
 fun LembarTentang(onTutup: () -> Unit) {
-    val colors = LarisTheme.colors
-    LarisSheet(onDismiss = onTutup) {
+    val colors = FavrTheme.colors
+    FavrSheet(onDismiss = onTutup) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             // Kotak "hero" prototype: hitam di tema terang, abu gelap di tema gelap, ikon lime.
             val latar = if (LocalDarkTheme.current) colors.track else colors.primary
             Surface(Modifier.size(76.dp), shape = RoundedCornerShape(22.dp), color = latar, contentColor = colors.accent) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(LarisIcons.Store, contentDescription = null, modifier = Modifier.size(32.dp))
+                    Icon(FavrIcons.Store, contentDescription = null, modifier = Modifier.size(32.dp))
                 }
             }
             Column {
-                Text("Laris ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge, color = colors.ink)
+                Text("FAVR MaU Beli! ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge, color = colors.ink)
                 Text("Aplikasi kasir & stok Toko Kelontong", style = MaterialTheme.typography.bodySmall, color = colors.ink2)
             }
         }
@@ -302,7 +302,7 @@ fun LembarTentang(onTutup: () -> Unit) {
 
 @Composable
 private fun BarisInfo(label: String, nilai: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = colors.ink3, modifier = Modifier.weight(1f))
         Text(nilai, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold), color = colors.ink)

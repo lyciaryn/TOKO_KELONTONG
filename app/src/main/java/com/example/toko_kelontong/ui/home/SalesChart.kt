@@ -32,7 +32,7 @@ import com.example.toko_kelontong.data.model.Grafik
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.report.CardHeader
 import com.example.toko_kelontong.ui.report.ReportCard
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlin.math.max
 import kotlin.math.min
 
@@ -59,7 +59,7 @@ fun SalesChartCard(title: String, grafik: Grafik, ringkasan: String) {
 @Composable
 private fun BarChart(grafik: Grafik, selected: Int?, onSelect: (Int) -> Unit) {
     val days = grafik.titik
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(
         fontSize = 10.5.sp,

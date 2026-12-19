@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
 /** Kotak keterangan berwarna kabut (mist) dengan ikon info, seperti di prototype. */
@@ -27,7 +27,7 @@ fun InfoBox(text: String, modifier: Modifier = Modifier) = InfoBox(AnnotatedStri
 
 @Composable
 fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -36,7 +36,7 @@ fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
         contentColor = colors.ink,
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(LarisIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(FavrIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -48,7 +48,7 @@ fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
  */
 @Composable
 fun LimeNote(text: AnnotatedString, icon: ImageVector, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -68,7 +68,7 @@ fun LimeNote(text: AnnotatedString, icon: ImageVector, modifier: Modifier = Modi
  */
 @Composable
 fun Banner(text: String, isError: Boolean, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -81,7 +81,7 @@ fun Banner(text: String, isError: Boolean, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                if (isError) LarisIcons.Alert else LarisIcons.Check,
+                if (isError) FavrIcons.Alert else FavrIcons.Check,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )

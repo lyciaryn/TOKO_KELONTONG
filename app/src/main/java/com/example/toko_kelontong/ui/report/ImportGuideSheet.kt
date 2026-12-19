@@ -21,14 +21,14 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisSheet
+import com.example.toko_kelontong.ui.components.FavrSheet
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.SheetActions
 import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 private data class GuideColumn(val name: String, val required: Boolean, val rule: String, val example: String)
@@ -57,8 +57,8 @@ private val GUIDE_COLUMNS = listOf(
 
 @Composable
 fun ImportGuideSheet(guide: ImportGuide, onDismiss: () -> Unit, onDownload: () -> Unit) {
-    val colors = LarisTheme.colors
-    LarisSheet(onDismiss = onDismiss) {
+    val colors = FavrTheme.colors
+    FavrSheet(onDismiss = onDismiss) {
         SheetHeading(
             "Panduan kolom impor",
             "Urutan kolom bebas, yang penting nama kolom di baris pertama sama persis.",
@@ -95,14 +95,14 @@ fun ImportGuideSheet(guide: ImportGuide, onDismiss: () -> Unit, onDownload: () -
         }
         SheetActions {
             GhostButton("Tutup", onDismiss, Modifier.weight(1f))
-            PrimaryButton("Template", onDownload, Modifier.weight(1f), leadingIcon = LarisIcons.Download)
+            PrimaryButton("Template", onDownload, Modifier.weight(1f), leadingIcon = FavrIcons.Download)
         }
     }
 }
 
 @Composable
 private fun GuideRow(column: GuideColumn) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(Modifier.padding(vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             Modifier.fillMaxWidth(),

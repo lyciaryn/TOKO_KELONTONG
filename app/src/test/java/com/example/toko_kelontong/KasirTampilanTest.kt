@@ -51,8 +51,8 @@ class KasirTampilanTest {
     @Test
     fun `password sementara memenuhi syarat server`() {
         repeat(20) {
-            val pw = buatPasswordSementara("laris")
-            assertTrue(pw, Regex("^laris-\\d{4}$").matches(pw))
+            val pw = buatPasswordSementara("favr")
+            assertTrue(pw, Regex("^favr-\\d{4}$").matches(pw))
             assertNull(Validators.password(pw)) // minimal 8 karakter
         }
     }

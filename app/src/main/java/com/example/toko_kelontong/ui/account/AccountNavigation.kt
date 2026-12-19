@@ -33,7 +33,7 @@ import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.LembarEditProfil
 import com.example.toko_kelontong.ui.profil.LembarUbahPassword
 import com.example.toko_kelontong.ui.profil.ProfilViewModel
-import com.example.toko_kelontong.ui.theme.LarisIcons
+import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.toko.JamOperasionalScreen
 import com.example.toko_kelontong.ui.toko.JamOperasionalViewModel
 import com.example.toko_kelontong.ui.toko.MetodePembayaranScreen
@@ -222,7 +222,7 @@ fun NavGraphBuilder.accountGraph(
 private fun AksesDitolak(judul: String) {
     ScreenLayout(title = judul) {
         EmptyState(
-            icon = LarisIcons.Lock,
+            icon = FavrIcons.Lock,
             title = "Akses ditolak",
             message = "Halaman ini hanya untuk pemilik toko.",
         )

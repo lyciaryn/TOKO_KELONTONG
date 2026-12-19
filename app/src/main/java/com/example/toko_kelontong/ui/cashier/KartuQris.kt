@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.toko_kelontong.ui.common.formatRupiah
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 private val Hitam = Color(0xFF212121)
@@ -58,7 +58,7 @@ fun KartuQris(
             .fillMaxWidth()
             .softShadow(bentuk)
             .background(Color.White, bentuk)
-            .border(1.dp, LarisTheme.colors.line, bentuk)
+            .border(1.dp, FavrTheme.colors.line, bentuk)
             .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),

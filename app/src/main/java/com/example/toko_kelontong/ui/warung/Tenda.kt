@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
 /** Garis tinta gambar warung, sama di tema terang dan gelap. */
@@ -37,7 +37,7 @@ fun Tenda(
     tinggiGaris: Dp = 58.dp,
     terisi: Float = JUMLAH_GARIS.toFloat(),
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val gelap = LocalDarkTheme.current
     val putih = if (gelap) Color(0xFFF6F5FA) else Color.White
     // Garis yang belum terisi: di tema gelap cukup terang supaya ikon status bar (gelap) tetap terbaca.
@@ -80,7 +80,7 @@ fun Bendera(
     sudut: (Int) -> Float = { 0f },
 ) {
     val warna = warnaBendera()
-    val warnaTali = LarisTheme.colors.ink3
+    val warnaTali = FavrTheme.colors.ink3
     Canvas(modifier.fillMaxWidth().height(tinggi + lengkungTali + 8.dp)) {
         val atasTali = 3.dp.toPx()
         val turun = lengkungTali.toPx()
@@ -122,7 +122,7 @@ fun Bendera(
 
 @Composable
 private fun warnaBendera(): List<Color> {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val tinta = if (LocalDarkTheme.current) Color(0xFF8D8F99) else Tinta
     val lime = colors.accent
     val sage = colors.sage

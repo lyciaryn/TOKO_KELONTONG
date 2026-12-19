@@ -15,11 +15,11 @@ import androidx.compose.ui.Modifier
 import com.example.toko_kelontong.ui.common.isoToDisplay
 import com.example.toko_kelontong.ui.common.isoToMillis
 import com.example.toko_kelontong.ui.common.millisToIso
-import com.example.toko_kelontong.ui.theme.LarisIcons
+import com.example.toko_kelontong.ui.theme.FavrIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LarisDateField(
+fun FavrDateField(
     label: String,
     isoDate: String,
     onChange: (String) -> Unit,
@@ -34,7 +34,7 @@ fun LarisDateField(
         PickerBox(
             text = isoDate.takeIf { it.isNotBlank() }?.let(::isoToDisplay),
             placeholder = placeholder,
-            trailingIcon = LarisIcons.Calendar,
+            trailingIcon = FavrIcons.Calendar,
             onClick = { open = true },
             hasError = error != null,
         )

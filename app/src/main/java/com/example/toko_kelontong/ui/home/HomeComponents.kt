@@ -49,20 +49,20 @@ import com.example.toko_kelontong.ui.components.InitialAvatar
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.screenContentPadding
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.util.Calendar
 
 /* Potongan tampilan yang dipakai Beranda pemilik dan kasir. Nama kelas CSS di prototype ditulis di KDoc. */
 
-/** Teks di atas kartu gelap ".hero-card" (latarnya LarisTheme.colors.hero). */
+/** Teks di atas kartu gelap ".hero-card" (latarnya FavrTheme.colors.hero). */
 internal val HeroPaper = Color(0xFFF6F5FA)
 
 /** ".eyebrow": huruf kapital kecil berjarak, mis. "SELAMAT PAGI,". */
 @Composable
-fun Eyebrow(text: String, color: Color = LarisTheme.colors.ink3) {
+fun Eyebrow(text: String, color: Color = FavrTheme.colors.ink3) {
     Text(
         text.uppercase(),
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, letterSpacing = 0.09.em),
@@ -77,7 +77,7 @@ fun HomeHeader(nama: String?, belumDibaca: Int, onOpenNotifikasi: () -> Unit, on
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = LarisDimens.screenPadding, end = LarisDimens.screenPadding, top = 16.dp, bottom = 12.dp),
+            .padding(start = FavrDimens.screenPadding, end = FavrDimens.screenPadding, top = 16.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -103,7 +103,7 @@ fun DateLine(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,
-        color = LarisTheme.colors.ink2,
+        color = FavrTheme.colors.ink2,
         modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = 12.dp),
     )
 }
@@ -114,7 +114,7 @@ fun DateLine(text: String) {
  */
 @Composable
 fun StorePill(status: StatusToko, onClick: (() -> Unit)? = null) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val latar = if (status.buka) colors.sage else colors.card
     val isi = if (status.buka) colors.onSage else colors.ink
     val bentuk = RoundedCornerShape(10.dp)
@@ -137,7 +137,7 @@ fun StorePill(status: StatusToko, onClick: (() -> Unit)? = null) {
             Text(status.keterangan, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp))
             if (onClick != null) {
                 Icon(
-                    LarisIcons.ChevR,
+                    FavrIcons.ChevR,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = isi.copy(alpha = 0.6f),
@@ -162,13 +162,13 @@ fun HeroCard(
     /** true = [stats] tampil sebagai kotak-kotak kecil (".cl-sys" di Tutup kas), tanpa garis pemisah. */
     statsBerkotak: Boolean = false,
 ) {
-    val lime = LarisTheme.colors.accent
+    val lime = FavrTheme.colors.accent
     val shape = RoundedCornerShape(26.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(LarisTheme.colors.hero)
+            .background(FavrTheme.colors.hero)
             .drawBehind {
                 // Lingkaran-lingkaran tipis di pojok kanan atas, lalu titik lime dengan cincin samar.
                 val center = Offset(size.width - 40.dp.toPx(), 30.dp.toPx())
@@ -236,7 +236,7 @@ private fun HeroStats(stats: List<Pair<String, String>>) {
  */
 @Composable
 fun DeltaLine(percent: Int?, pembanding: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     if (percent == null) {
         Text(
             "Belum ada data pembanding ($pembanding)",
@@ -278,7 +278,7 @@ fun RowScope.StatTile(value: String, label: String, color: Color, onClick: (() -
             .padding(horizontal = 12.dp, vertical = 13.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        val ink = LarisTheme.colors.onAccent
+        val ink = FavrTheme.colors.onAccent
         Text(value, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp), color = ink)
         Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), color = ink.copy(alpha = 0.75f))
     }
@@ -287,7 +287,7 @@ fun RowScope.StatTile(value: String, label: String, color: Color, onClick: (() -
 /** Satu tombol ".quick": ikon di kotak kecil + label di bawahnya. */
 @Composable
 fun RowScope.QuickAction(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = RoundedCornerShape(18.dp)
     Surface(
         onClick = onClick,
@@ -335,7 +335,7 @@ fun SectionHeader(title: String, trailing: @Composable () -> Unit = {}) {
         Text(
             title.uppercase(),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.07.em),
-            color = LarisTheme.colors.ink3,
+            color = FavrTheme.colors.ink3,
             modifier = Modifier.weight(1f),
         )
         trailing()
@@ -387,7 +387,7 @@ fun <T> HomeLayout(
         HomeHeader(nama, belumDibaca, onOpenNotifikasi, onAvatarClick)
         when (state) {
             UiState.Loading -> HomeSkeleton()
-            UiState.Empty -> EmptyState(LarisIcons.Home, "Belum ada data", "Ringkasan akan tampil di sini.")
+            UiState.Empty -> EmptyState(FavrIcons.Home, "Belum ada data", "Ringkasan akan tampil di sini.")
             is UiState.Error -> ErrorState(state.message, onRetry)
             is UiState.Success -> {
                 val scroll = rememberScrollState()

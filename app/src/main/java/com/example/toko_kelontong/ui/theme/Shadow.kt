@@ -18,7 +18,7 @@ enum class Elevation(val blur: Dp, val spread: Dp, val offsetY: Dp, val alpha: F
 
 @Composable
 fun Modifier.softShadow(shape: Shape, elevation: Elevation = Elevation.Card): Modifier {
-    val strength = LarisTheme.colors.shadowStrength
+    val strength = FavrTheme.colors.shadowStrength
     return dropShadow(
         shape = shape,
         shadow = Shadow(

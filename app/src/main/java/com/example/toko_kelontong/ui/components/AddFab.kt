@@ -19,9 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.theme.Elevation
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -32,13 +32,13 @@ fun BoxScope.AddFab(
     /** Label di samping ikon (".fab" di prototype, mis. "+ Produk"). Kosong = tombol kotak ikon saja. */
     label: String? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = RoundedCornerShape(19.dp)
     Surface(
         onClick = onClick,
         modifier = modifier
             .align(Alignment.BottomEnd)
-            .padding(end = LarisDimens.screenPadding, bottom = LocalScreenBottomInset.current - FAB_LIFT_OFFSET)
+            .padding(end = FavrDimens.screenPadding, bottom = LocalScreenBottomInset.current - FAB_LIFT_OFFSET)
             .height(54.dp)
             .then(if (label == null) Modifier.width(54.dp) else Modifier)
             .softShadow(shape, Elevation.Floating),
@@ -47,14 +47,14 @@ fun BoxScope.AddFab(
         contentColor = colors.primaryIcon,
     ) {
         if (label == null) {
-            Icon(LarisIcons.Plus, contentDescription, modifier = Modifier.padding(15.dp))
+            Icon(FavrIcons.Plus, contentDescription, modifier = Modifier.padding(15.dp))
         } else {
             Row(
                 Modifier.padding(start = 16.dp, end = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(LarisIcons.Plus, contentDescription, Modifier.size(20.dp), tint = colors.primaryIcon)
+                Icon(FavrIcons.Plus, contentDescription, Modifier.size(20.dp), tint = colors.primaryIcon)
                 Text(label, color = colors.paper, style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
             }
         }

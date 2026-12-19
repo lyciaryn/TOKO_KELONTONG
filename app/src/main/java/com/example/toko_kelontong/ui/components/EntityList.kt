@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -40,9 +40,9 @@ fun ListHeader(countText: String, actionText: String?, onAction: () -> Unit) {
                 .weight(1f)
                 .padding(horizontal = 2.dp),
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
-            color = LarisTheme.colors.ink3,
+            color = FavrTheme.colors.ink3,
         )
-        if (actionText != null) SmallButton(actionText, onAction, icon = LarisIcons.Plus)
+        if (actionText != null) SmallButton(actionText, onAction, icon = FavrIcons.Plus)
     }
 }
 
@@ -55,7 +55,7 @@ fun EntityRow(
     onEdit: (() -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = RoundedCornerShape(19.dp)
     Surface(
         modifier = Modifier
@@ -87,8 +87,8 @@ fun EntityRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (onEdit != null) RowAction(LarisIcons.Edit, "Ubah $title", onEdit)
-            if (onDelete != null) RowAction(LarisIcons.Trash, "Hapus $title", onDelete)
+            if (onEdit != null) RowAction(FavrIcons.Edit, "Ubah $title", onEdit)
+            if (onDelete != null) RowAction(FavrIcons.Trash, "Hapus $title", onDelete)
         }
     }
 }
@@ -99,8 +99,8 @@ private fun RowAction(icon: ImageVector, description: String, onClick: () -> Uni
         onClick = onClick,
         modifier = Modifier.size(36.dp),
         shape = RoundedCornerShape(12.dp),
-        color = LarisTheme.colors.paper,
-        contentColor = LarisTheme.colors.ink,
+        color = FavrTheme.colors.paper,
+        contentColor = FavrTheme.colors.ink,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, modifier = Modifier.size(17.dp))
