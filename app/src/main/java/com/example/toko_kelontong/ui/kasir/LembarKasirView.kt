@@ -36,8 +36,8 @@ import com.example.toko_kelontong.ui.components.DangerButton
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.InitialAvatar
 import com.example.toko_kelontong.ui.components.KeyValueBoxes
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.LimeNote
 import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.components.MenuGroup
@@ -48,8 +48,8 @@ import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SheetTitle
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlinx.coroutines.launch
 
 /** Menampilkan lembar bawah yang sesuai dengan jenis [lembar]. */
@@ -67,13 +67,13 @@ fun LembarKasirView(
     onIsiUbah: (nama: String, noHp: String) -> Unit,
     onSimpanUbah: () -> Unit,
 ) {
-    LarisSheet(onDismiss = onTutup) {
+    FavrSheet(onDismiss = onTutup) {
         when (lembar) {
             is LembarKasir.Detail -> IsiDetail(lembar.kasir, memproses, onUbah, onUbahStatus, onResetPassword, onHapus)
             is LembarKasir.Ubah -> IsiUbah(lembar, memproses, errorUmum, onIsiUbah, onSimpanUbah)
             is LembarKasir.PasswordBaru -> IsiPasswordBaru(lembar, onTutup)
             is LembarKasir.Hapus -> {
-                SheetIcon(LarisIcons.Trash)
+                SheetIcon(FavrIcons.Trash)
                 SheetHeading(
                     "Hapus akun ${namaDepan(lembar.kasir)}?",
                     "Akun belum punya transaksi dan akan dihapus permanen.",
@@ -88,7 +88,7 @@ fun LembarKasirView(
             }
             is LembarKasir.TidakBisaDihapus -> {
                 val kasir = lembar.kasir
-                SheetIcon(LarisIcons.Alert, SheetIconTone.Lime)
+                SheetIcon(FavrIcons.Alert, SheetIconTone.Lime)
                 SheetHeading(
                     "Akun tidak bisa dihapus",
                     "${namaDepan(kasir)} sudah mencatat ${kasir.totalTransaksi.takeIf { it > 0 } ?: "beberapa"} transaksi. " +
@@ -115,7 +115,7 @@ private fun IsiDetail(
     onResetPassword: (Kasir) -> Unit,
     onHapus: (Kasir) -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val terkunci = kasir.isTerkunci()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         InitialAvatar(nama = kasir.nama, toneKey = kasir.idPengguna, size = 72.dp)
@@ -140,7 +140,7 @@ private fun IsiDetail(
                 }
                 append(" Reset password untuk membukanya sekarang.")
             },
-            icon = LarisIcons.Lock,
+            icon = FavrIcons.Lock,
         )
         kasir.gagalLogin > 0 -> Text(
             "${kasir.gagalLogin} kali salah password sejak terakhir berhasil masuk.",
@@ -150,18 +150,18 @@ private fun IsiDetail(
     }
     MenuGroup {
         MenuRow(
-            icon = if (kasir.isAktif) LarisIcons.Lock else LarisIcons.Check,
+            icon = if (kasir.isAktif) FavrIcons.Lock else FavrIcons.Check,
             title = if (kasir.isAktif) "Nonaktifkan akun" else "Aktifkan akun",
             subtitle = if (kasir.isAktif) "Kasir tidak bisa masuk sampai diaktifkan lagi" else "Kasir bisa masuk kembali",
             onClick = { if (!memproses) onUbahStatus(kasir) },
         )
         MenuRow(
-            LarisIcons.Key, if (memproses) "Membuat password..." else "Reset password",
+            FavrIcons.Key, if (memproses) "Membuat password..." else "Reset password",
             "Buat password sementara baru", { if (!memproses) onResetPassword(kasir) }, showDivider = true,
         )
-        MenuRow(LarisIcons.Edit, "Ubah data", "Nama dan nomor HP", { onUbah(kasir) }, showDivider = true)
+        MenuRow(FavrIcons.Edit, "Ubah data", "Nama dan nomor HP", { onUbah(kasir) }, showDivider = true)
         MenuRow(
-            LarisIcons.Trash, "Hapus akun",
+            FavrIcons.Trash, "Hapus akun",
             if (kasir.totalTransaksi > 0) "Hanya untuk kasir tanpa transaksi" else "Hapus permanen",
             { onHapus(kasir) }, showDivider = true,
         )
@@ -178,8 +178,8 @@ private fun IsiUbah(
 ) {
     SheetTitle("Ubah data kasir")
     errorUmum?.let { Banner(it, isError = true) }
-    LarisTextField("Nama kasir", lembar.nama, { onIsi(it, lembar.noHp) }, error = lembar.namaError)
-    LarisTextField(
+    FavrTextField("Nama kasir", lembar.nama, { onIsi(it, lembar.noHp) }, error = lembar.namaError)
+    FavrTextField(
         "Nomor HP", lembar.noHp, { onIsi(lembar.nama, it) }, placeholder = "08xxxxxxxxxx",
         error = lembar.noHpError, keyboardType = KeyboardType.Phone,
     )
@@ -189,11 +189,11 @@ private fun IsiUbah(
 /** Password sementara dalam kotak huruf sama lebar, dengan tombol Salin. */
 @Composable
 private fun IsiPasswordBaru(lembar: LembarKasir.PasswordBaru, onSelesai: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val toast = LocalToast.current
-    SheetIcon(LarisIcons.Key, SheetIconTone.Lime)
+    SheetIcon(FavrIcons.Key, SheetIconTone.Lime)
     SheetHeading(
         "Password baru ${namaDepan(lembar.kasir)}",
         "Berikan password ini ke kasir. Password lama tidak berlaku lagi.",
@@ -222,7 +222,7 @@ private fun IsiPasswordBaru(lembar: LembarKasir.PasswordBaru, onSelesai: () -> U
                     toast.tampilkan("Password disalin")
                 }
             }) {
-                Icon(LarisIcons.Copy, contentDescription = null, modifier = Modifier.size(15.dp), tint = colors.ink)
+                Icon(FavrIcons.Copy, contentDescription = null, modifier = Modifier.size(15.dp), tint = colors.ink)
                 Text(" Salin", style = MaterialTheme.typography.labelMedium, color = colors.ink)
             }
         }

@@ -19,9 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -38,12 +38,12 @@ fun ScreenHeader(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = LarisDimens.screenPadding, vertical = LarisDimens.sectionSpacing),
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+            .padding(horizontal = FavrDimens.screenPadding, vertical = FavrDimens.sectionSpacing),
+        horizontalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            SquareIconButton(LarisIcons.ChevL, "Kembali", onBack)
+            SquareIconButton(FavrIcons.ChevL, "Kembali", onBack)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -56,7 +56,7 @@ fun ScreenHeader(
                 subtitle != null -> Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Normal),
-                    color = LarisTheme.colors.ink2,
+                    color = FavrTheme.colors.ink2,
                 )
                 isSubtitleLoading -> SkeletonBlock(
                     color = rememberSkeletonColor(),
@@ -80,7 +80,7 @@ fun SquareIconButton(
     flat: Boolean = false,
     size: Dp = 44.dp,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         onClick = onClick,
         modifier = modifier

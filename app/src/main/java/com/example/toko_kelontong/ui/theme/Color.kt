@@ -11,7 +11,7 @@ private val Sage = Color(0xFFCFDECA)
 private val Lime = Color(0xFFEFF0A3)
 
 @Immutable
-data class LarisColors(
+data class FavrColors(
     val paper: Color,
     val card: Color,
     val ink: Color,
@@ -62,7 +62,7 @@ data class LarisColors(
     ),
 )
 
-val LightLarisColors = LarisColors(
+val LightFavrColors = FavrColors(
     // Teks redup >= 4.5:1 di atas kartu dan latar, garis tepi kolom isian tetap kelihatan.
     paper = Paper,
     card = Color.White,
@@ -80,7 +80,7 @@ val LightLarisColors = LarisColors(
     shadowStrength = 1f,
 )
 
-val DarkLarisColors = LarisColors(
+val DarkFavrColors = FavrColors(
     // Mode gelap: latar lebih pekat dan kartu lebih terang supaya lapisan terbaca,
     // teks redup >= 4.5:1 di atas kartu, garis tepi kolom isian tetap kelihatan.
     paper = Color(0xFF121214),
@@ -113,4 +113,4 @@ val DarkLarisColors = LarisColors(
     kaca2 = Color(0xFF2C2C32).copy(alpha = 0.96f),
 )
 
-val LocalLarisColors = staticCompositionLocalOf { LightLarisColors }
+val LocalFavrColors = staticCompositionLocalOf { LightFavrColors }

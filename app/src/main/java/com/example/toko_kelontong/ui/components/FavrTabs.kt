@@ -29,18 +29,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
-fun <T> LarisTabs(
+fun <T> FavrTabs(
     options: List<T>,
     selected: T,
     label: (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val thumbShape = RoundedCornerShape(11.dp)
     BoxWithConstraints(
         modifier = modifier

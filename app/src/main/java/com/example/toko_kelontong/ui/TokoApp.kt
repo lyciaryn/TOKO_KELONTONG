@@ -40,7 +40,7 @@ import com.example.toko_kelontong.ui.home.homeGraph
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.notifikasi.PopUpNotifikasiHost
 import com.example.toko_kelontong.ui.report.reportGraph
-import com.example.toko_kelontong.ui.splash.LarisSplash
+import com.example.toko_kelontong.ui.splash.FavrSplash
 import com.example.toko_kelontong.ui.splash.LocalLogoLogin
 import com.example.toko_kelontong.ui.splash.LogoLogin
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -140,7 +140,7 @@ fun TokoApp(
             ToastHost(toast)
 
             if (!splashSelesai) {
-                LarisSplash(
+                FavrSplash(
                     tujuanLogo = logoLogin.posisi,
                     splashSistemHilang = splashSistemHilang,
                     onSelesai = {

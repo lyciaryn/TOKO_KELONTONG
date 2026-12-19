@@ -35,9 +35,9 @@ import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.PrimaryButton
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /** Layar "Transaksi tersimpan"; isinya dari respons POST /transaksi. */
 @Composable
@@ -47,7 +47,7 @@ fun CashierSuccessScreen(
     onViewReceipt: (transactionId: Int) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val receipt = state.receipt
 
     // Tombol kembali sama dengan "Transaksi baru": jangan kembali ke layar bayar.
@@ -59,9 +59,9 @@ fun CashierSuccessScreen(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = LarisDimens.screenPadding),
+                .padding(horizontal = FavrDimens.screenPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+            verticalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
         ) {
             Spacer(Modifier.height(6.dp))
             Box(
@@ -71,7 +71,7 @@ fun CashierSuccessScreen(
                     .background(colors.sage),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(LarisIcons.Check, null, Modifier.size(40.dp), tint = colors.onSage)
+                Icon(FavrIcons.Check, null, Modifier.size(40.dp), tint = colors.onSage)
             }
             Text("Transaksi tersimpan", style = MaterialTheme.typography.headlineMedium)
             if (receipt != null) {
@@ -87,14 +87,14 @@ fun CashierSuccessScreen(
 
         Column(
             Modifier.padding(
-                start = LarisDimens.screenPadding,
-                end = LarisDimens.screenPadding,
-                top = LarisDimens.itemSpacing,
+                start = FavrDimens.screenPadding,
+                end = FavrDimens.screenPadding,
+                top = FavrDimens.itemSpacing,
                 bottom = LocalScreenBottomInset.current,
             ),
-            verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+            verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
         ) {
-            PrimaryButton("Transaksi baru", onClick = onNewTransaction, leadingIcon = LarisIcons.Plus)
+            PrimaryButton("Transaksi baru", onClick = onNewTransaction, leadingIcon = FavrIcons.Plus)
             GhostButton(
                 "Lihat struk",
                 onClick = { receipt?.let { onViewReceipt(it.id) } },
@@ -110,10 +110,10 @@ private fun ReceiptCard(receipt: Transaction) {
     CashierCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Total", style = MaterialTheme.typography.titleMedium, color = LarisTheme.colors.ink2)
+                Text("Total", style = MaterialTheme.typography.titleMedium, color = FavrTheme.colors.ink2)
                 Text(formatRupiah(receipt.total), style = MaterialTheme.typography.headlineMedium)
             }
-            HorizontalDivider(color = LarisTheme.colors.line)
+            HorizontalDivider(color = FavrTheme.colors.line)
             SummaryRow("Metode", receipt.namaQris ?: method?.label ?: receipt.metodeBayar)
             if (receipt.metodeBayar == PaymentMethod.Tunai.apiValue) {
                 SummaryRow("Uang diterima", formatRupiah(receipt.uangDiterima))
@@ -128,7 +128,7 @@ private fun ReceiptCard(receipt: Transaction) {
 /** Kotak "Peringatan stok menipis" dari field peringatan_stok. */
 @Composable
 private fun StockWarningCard(warnings: List<StockWarning>) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -137,7 +137,7 @@ private fun StockWarningCard(warnings: List<StockWarning>) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(LarisIcons.Alert, null, Modifier.size(18.dp))
+                Icon(FavrIcons.Alert, null, Modifier.size(18.dp))
                 Text("Peringatan stok menipis", style = MaterialTheme.typography.titleMedium)
             }
             warnings.forEach { Text(it.pesan, style = MaterialTheme.typography.bodySmall, color = colors.ink) }

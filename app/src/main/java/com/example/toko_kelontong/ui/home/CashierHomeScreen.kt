@@ -42,8 +42,8 @@ import com.example.toko_kelontong.ui.components.SmallButtonStyle
 import com.example.toko_kelontong.ui.history.TransactionRow
 import com.example.toko_kelontong.ui.kas.KartuTutupKas
 import com.example.toko_kelontong.ui.navigation.Routes
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun CashierHomeScreen(
@@ -102,7 +102,7 @@ fun CashierHomeScreen(
                     }
                     append(" Kabari pemilik toko supaya segera belanja stok.")
                 },
-                icon = LarisIcons.Alert,
+                icon = FavrIcons.Alert,
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.medium)
                     .clickable { onOpenTab(Routes.PRODUCTS) },
@@ -118,7 +118,7 @@ fun CashierHomeScreen(
                 SmallButton("Semua", onClick = { onOpenTab(Routes.HISTORY) }, style = SmallButtonStyle.Outline)
             }
             if (data.transaksiTerbaru.isEmpty()) {
-                Text("Belum ada transaksi di rentang ini.", style = MaterialTheme.typography.bodyMedium, color = LarisTheme.colors.ink2)
+                Text("Belum ada transaksi di rentang ini.", style = MaterialTheme.typography.bodyMedium, color = FavrTheme.colors.ink2)
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 data.transaksiTerbaru.forEach { TransactionRow(it, showCashier = false, onClick = { onOpenTransaksi(it.id) }) }
@@ -134,7 +134,7 @@ fun CashierHomeScreen(
  */
 @Composable
 private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     if (tutup != null) {
         Surface(
             onClick = onClick,
@@ -157,13 +157,13 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
                         .background(colors.paper, RoundedCornerShape(17.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(LarisIcons.Lock, contentDescription = null, tint = colors.ink2, modifier = Modifier.size(22.dp))
+                    Icon(FavrIcons.Lock, contentDescription = null, tint = colors.ink2, modifier = Modifier.size(22.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Toko sedang tutup", style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp))
                     Text(HomeMath.closedCtaSubtitle(tutup.keterangan), style = MaterialTheme.typography.bodySmall, color = colors.ink3)
                 }
-                Icon(LarisIcons.ChevR, contentDescription = null, modifier = Modifier.size(22.dp), tint = colors.ink3)
+                Icon(FavrIcons.ChevR, contentDescription = null, modifier = Modifier.size(22.dp), tint = colors.ink3)
             }
         }
         return
@@ -188,7 +188,7 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
                     .background(colors.onAccent, RoundedCornerShape(17.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(LarisIcons.Scan, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
+                Icon(FavrIcons.Scan, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text("Mulai transaksi", style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp))
@@ -198,7 +198,7 @@ private fun StartTransactionButton(tutup: StatusToko?, onClick: () -> Unit) {
                     color = colors.onLime,
                 )
             }
-            Icon(LarisIcons.ChevR, contentDescription = null, modifier = Modifier.size(22.dp))
+            Icon(FavrIcons.ChevR, contentDescription = null, modifier = Modifier.size(22.dp))
         }
     }
 }

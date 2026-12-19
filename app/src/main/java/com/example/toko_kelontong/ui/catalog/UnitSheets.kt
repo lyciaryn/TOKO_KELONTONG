@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.DangerButton
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.SheetActions
 import com.example.toko_kelontong.ui.components.SheetHeading
@@ -18,7 +18,7 @@ import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SheetTitle
 import com.example.toko_kelontong.ui.components.SwitchRow
-import com.example.toko_kelontong.ui.theme.LarisIcons
+import com.example.toko_kelontong.ui.theme.FavrIcons
 
 @Composable
 fun UnitSheetHost(
@@ -31,7 +31,7 @@ fun UnitSheetHost(
     onConfirmDelete: () -> Unit,
 ) {
     val sheet = state.sheet ?: return
-    LarisSheet(onDismiss = onDismiss) {
+    FavrSheet(onDismiss = onDismiss) {
         when (sheet) {
             is UnitSheet.Editor -> UnitEditorContent(
                 editor = sheet,
@@ -42,7 +42,7 @@ fun UnitSheetHost(
                 onSave = onSave,
             )
             is UnitSheet.ConfirmDelete -> {
-                SheetIcon(LarisIcons.Trash)
+                SheetIcon(FavrIcons.Trash)
                 SheetHeading("Hapus ${sheet.unit.nama}?", "Satuan ini tidak dipakai produk mana pun dan akan dihapus permanen.")
                 SheetActions {
                     GhostButton("Batal", onDismiss, Modifier.weight(1f), enabled = !state.busy)
@@ -55,7 +55,7 @@ fun UnitSheetHost(
                 }
             }
             is UnitSheet.InUse -> {
-                SheetIcon(LarisIcons.Alert, SheetIconTone.Lime)
+                SheetIcon(FavrIcons.Alert, SheetIconTone.Lime)
                 SheetHeading(
                     "${sheet.unit.nama} masih dipakai",
                     "Ada ${sheet.unit.jumlahProduk} produk yang memakai satuan ini. " +
@@ -79,7 +79,7 @@ private fun UnitEditorContent(
     SheetTitle(if (editor.editing == null) "Satuan baru" else "Ubah satuan")
     editor.formError?.let { Banner(it, isError = true) }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        LarisTextField(
+        FavrTextField(
             label = "Nama satuan",
             value = editor.name,
             onValueChange = onNameChange,
@@ -88,7 +88,7 @@ private fun UnitEditorContent(
             enabled = !busy,
             modifier = Modifier.weight(1.4f),
         )
-        LarisTextField(
+        FavrTextField(
             label = "Singkatan",
             value = editor.abbreviation,
             onValueChange = onAbbreviationChange,
@@ -109,6 +109,6 @@ private fun UnitEditorContent(
         text = if (busy) "Menyimpan..." else "Simpan satuan",
         onClick = onSave,
         enabled = !busy,
-        leadingIcon = if (busy) null else LarisIcons.Check,
+        leadingIcon = if (busy) null else FavrIcons.Check,
     )
 }

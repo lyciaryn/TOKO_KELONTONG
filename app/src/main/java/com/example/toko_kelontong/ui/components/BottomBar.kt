@@ -77,7 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -142,7 +142,7 @@ private var lensaTerakhir: Float? = null
  * - Tab Kasir selalu menonjol dengan chip lime, ditambah lencana jumlah keranjang.
  */
 @Composable
-fun LarisBottomBar(
+fun FavrBottomBar(
     items: List<BottomBarItem>,
     selectedRoute: String,
     onSelect: (BottomBarItem) -> Unit,
@@ -150,7 +150,7 @@ fun LarisBottomBar(
     kecil: Boolean = false,
 ) {
     val gelap = LocalDarkTheme.current
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -187,7 +187,7 @@ fun LarisBottomBar(
         }
     }
 
-    val skalaKecil by animateFloatAsState(if (kecil) 0.9f else 1f, if (kurangiGerak) snap() else tween(450, easing = LarisEase), label = "kecil")
+    val skalaKecil by animateFloatAsState(if (kecil) 0.9f else 1f, if (kurangiGerak) snap() else tween(450, easing = FavrEase), label = "kecil")
 
     val bentuk = RoundedCornerShape(31.dp)
     val g1 = if (gelap) Color(0xFF46464F).copy(alpha = 0.94f) else Color.White.copy(alpha = 0.93f)
@@ -273,7 +273,7 @@ fun LarisBottomBar(
         if (lebarBar > 0f && !lensaX.value.isNaN()) {
             val v = lensaX.velocity
             val regang = min(0.34f, abs(v) / with(density) { 2600.dp.toPx() })
-            val angkat by animateFloatAsState(if (terangkat) 1.14f else 1f, tween(250, easing = LarisEase), label = "angkat")
+            val angkat by animateFloatAsState(if (terangkat) 1.14f else 1f, tween(250, easing = FavrEase), label = "angkat")
             Lensa(
                 x = lensaX.value,
                 lebar = with(density) { (lebarTab() + 4.dp.toPx()).toDp() },
@@ -380,13 +380,13 @@ private fun TabKaca(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val warna = if (aktif) colors.ink else colors.ink2
     val animasi = remember { Animatable(0f) }
     LaunchedEffect(pop) {
         if (pop) {
             animasi.snapTo(0f)
-            animasi.animateTo(1f, tween(if (item.gaya == GayaIkon.Putar) 600 else 550, delayMillis = 50, easing = LarisEase))
+            animasi.animateTo(1f, tween(if (item.gaya == GayaIkon.Putar) 600 else 550, delayMillis = 50, easing = FavrEase))
             onPopSelesai()
         }
     }

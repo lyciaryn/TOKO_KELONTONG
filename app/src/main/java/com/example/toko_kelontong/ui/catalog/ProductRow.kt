@@ -28,7 +28,7 @@ import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.ThumbnailIsometrik
 import com.example.toko_kelontong.ui.components.nilaiAngkat
 import com.example.toko_kelontong.ui.components.warnaKategori
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
@@ -42,7 +42,7 @@ fun ProductRow(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
 
     Kartu3D(onClick, modifier.fillMaxWidth(), onClickLabel = "Buka ${product.nama}") { ditekan ->
         Row(
@@ -82,7 +82,7 @@ internal fun Product.photoUrl(): String? =
 
 @Composable
 private fun ProductMeta(product: Product) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val expiry = expiryStatus(product.kedaluwarsa, todayIso())
     val meta = "${product.category?.nama ?: "Tanpa kategori"} · per ${product.satuan?.singkatan.orEmpty()}"
 

@@ -75,12 +75,12 @@ import com.example.toko_kelontong.ui.common.Validators
 import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.FieldError
 import com.example.toko_kelontong.ui.components.SquareIconButton
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.warung.Barang
 import com.example.toko_kelontong.ui.warung.Rak
-import com.example.toko_kelontong.ui.warung.TandaLaris
+import com.example.toko_kelontong.ui.warung.TandaFavr
 import com.example.toko_kelontong.ui.warung.fase
 import kotlin.math.roundToInt
 
@@ -133,7 +133,7 @@ fun RegisterScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(LarisTheme.colors.paper)
+            .background(FavrTheme.colors.paper)
             .imePadding(),
     ) {
         KepalaLangkah(langkah, onKembali = mundur, onGantiTema = onGantiTema)
@@ -180,7 +180,7 @@ fun RegisterScreen(
                     3 -> KolomGaris(
                         "Email", email, { email = it },
                         placeholder = "nama@toko.id",
-                        hint = "Dipakai untuk masuk ke Laris.",
+                        hint = "Dipakai untuk masuk ke FAVR.",
                         error = state.emailError,
                         keyboardType = KeyboardType.Email,
                         onIme = lanjut,
@@ -230,8 +230,8 @@ fun RegisterScreen(
                 enabled = !state.isLoading,
                 ikon = when {
                     state.isLoading -> null
-                    terakhir -> LarisIcons.Check
-                    else -> LarisIcons.ChevR
+                    terakhir -> FavrIcons.Check
+                    else -> FavrIcons.ChevR
                 },
             )
             TautanBawah("Sudah punya akun? ", "Masuk", onBackToLogin)
@@ -264,17 +264,17 @@ private fun KepalaLangkah(langkah: Int, onKembali: () -> Unit, onGantiTema: () -
             Modifier.padding(start = 22.dp, end = 22.dp, top = 96.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SquareIconButton(icon = LarisIcons.ChevL, contentDescription = "Kembali", onClick = onKembali)
+            SquareIconButton(icon = FavrIcons.ChevL, contentDescription = "Kembali", onClick = onKembali)
             Text(
                 "Langkah $langkah dari $JUMLAH_LANGKAH",
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
-                color = LarisTheme.colors.ink3,
+                color = FavrTheme.colors.ink3,
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 14.dp),
             )
             SquareIconButton(
-                icon = if (LocalDarkTheme.current) LarisIcons.Sun else LarisIcons.Moon,
+                icon = if (LocalDarkTheme.current) FavrIcons.Sun else FavrIcons.Moon,
                 contentDescription = "Ganti tema",
                 onClick = onGantiTema,
             )
@@ -301,7 +301,7 @@ private fun KolomGaris(
     /** Dipakai untuk memfokuskan kolom pertama setiap langkah (keyboard langsung muncul). */
     focusRequester: FocusRequester? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     var tampilkan by rememberSaveable { mutableStateOf(false) }
     var fokus by remember { mutableStateOf(false) }
     val gayaTeks = MaterialTheme.typography.headlineLarge.copy(
@@ -362,7 +362,7 @@ private fun KolomGaris(
 /** 4 batang yang terisi sesuai skor kekuatan password, plus labelnya di kanan. */
 @Composable
 private fun MeterKekuatan(skor: Int) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val warna = when (skor) {
         1 -> colors.danger
         2 -> colors.accent
@@ -388,7 +388,7 @@ private fun MeterKekuatan(skor: Int) {
 
 @Composable
 private fun Persetujuan(setuju: Boolean, onUbah: (Boolean) -> Unit, error: String?) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             Modifier
@@ -406,12 +406,12 @@ private fun Persetujuan(setuju: Boolean, onUbah: (Boolean) -> Unit, error: Strin
             ) {
                 if (setuju) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(LarisIcons.Check, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Icon(FavrIcons.Check, contentDescription = null, modifier = Modifier.size(15.dp))
                     }
                 }
             }
             Text(
-                "Saya setuju data toko disimpan di server Laris untuk keperluan pencatatan.",
+                "Saya setuju data toko disimpan di server FAVR untuk keperluan pencatatan.",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 19.sp),
                 color = colors.ink2,
             )
@@ -426,7 +426,7 @@ private fun Persetujuan(setuju: Boolean, onUbah: (Boolean) -> Unit, error: Strin
  */
 @Composable
 private fun SuksesDaftar(namaToko: String, email: String, onMasuk: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val waktu = remember { Animatable(0f) }
     LaunchedEffect(Unit) { waktu.animateTo(1600f, tween(1600, easing = LinearEasing)) }
     val t = waktu.value
@@ -446,7 +446,7 @@ private fun SuksesDaftar(namaToko: String, email: String, onMasuk: () -> Unit) {
                 .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            TandaLaris(
+            TandaFavr(
                 ukuran = 72.dp,
                 modifier = Modifier.graphicsLayer {
                     val p = fase(t, 0, 500, EaseOutBack)

@@ -104,14 +104,14 @@ import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
 import com.example.toko_kelontong.ui.components.Kartu3D
 import com.example.toko_kelontong.ui.components.KotakIsometrik
-import com.example.toko_kelontong.ui.components.LarisEase
-import com.example.toko_kelontong.ui.components.LarisPegas
+import com.example.toko_kelontong.ui.components.FavrEase
+import com.example.toko_kelontong.ui.components.FavrPegas
 import com.example.toko_kelontong.ui.components.campur
 import com.example.toko_kelontong.ui.components.nilaiAngkat
 import com.example.toko_kelontong.ui.components.warnaKategori
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
@@ -140,7 +140,7 @@ fun KasirTool(
     onFilter: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val fokus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -149,7 +149,7 @@ fun KasirTool(
     val terbuka = dibuka || search.isNotEmpty()
 
     fun <T> gerak(ms: Int, tunda: Int = 0, pegas: Boolean = false): AnimationSpec<T> =
-        if (kurangiGerak) snap() else tween(ms, tunda, if (pegas) LarisPegas else LarisEase)
+        if (kurangiGerak) snap() else tween(ms, tunda, if (pegas) FavrPegas else FavrEase)
 
     LaunchedEffect(dibuka) { if (dibuka) runCatching { fokus.requestFocus() } }
 
@@ -166,7 +166,7 @@ fun KasirTool(
         Row(
             Modifier
                 .fillMaxSize()
-                .padding(start = LarisDimens.screenPadding + 46.dp, end = LarisDimens.screenPadding),
+                .padding(start = FavrDimens.screenPadding + 46.dp, end = FavrDimens.screenPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             LazyRow(
@@ -223,14 +223,14 @@ fun KasirTool(
         }
 
         // Orb pencarian.
-        val lebarPenuh = maxWidth - LarisDimens.screenPadding * 2
+        val lebarPenuh = maxWidth - FavrDimens.screenPadding * 2
         val lebar = 44.dp + (lebarPenuh - 44.dp) * p
         val bentuk = RoundedCornerShape(radius)
         val latar = lerp(colors.primary, colors.card, warna)
         val isi = lerp(colors.primaryIcon, colors.ink, warna)
         Row(
             Modifier
-                .padding(start = LarisDimens.screenPadding, top = 1.dp)
+                .padding(start = FavrDimens.screenPadding, top = 1.dp)
                 .width(lebar.coerceAtLeast(44.dp))
                 .height(44.dp)
                 .then(
@@ -261,7 +261,7 @@ fun KasirTool(
             ) {
                 // Ikon cari keluar ke kiri sambil berputar, panah kembali masuk dari kanan.
                 Icon(
-                    LarisIcons.Search, null, tint = isi,
+                    FavrIcons.Search, null, tint = isi,
                     modifier = Modifier.size(19.dp).graphicsLayer {
                         alpha = (1f - ikon).coerceIn(0f, 1f)
                         translationX = -14.dp.toPx() * ikon
@@ -272,7 +272,7 @@ fun KasirTool(
                     },
                 )
                 Icon(
-                    LarisIcons.ChevL, null, tint = isi,
+                    FavrIcons.ChevL, null, tint = isi,
                     modifier = Modifier.size(19.dp).graphicsLayer {
                         alpha = ikon.coerceIn(0f, 1f)
                         translationX = 14.dp.toPx() * (1 - ikon)
@@ -339,7 +339,7 @@ fun KasirTool(
                             .clickable(onClickLabel = "Hapus pencarian") { onSearchChange("") },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(LarisIcons.X, "Hapus pencarian", Modifier.size(15.dp), tint = colors.ink2)
+                        Icon(FavrIcons.X, "Hapus pencarian", Modifier.size(15.dp), tint = colors.ink2)
                     }
                 }
             }
@@ -351,13 +351,13 @@ fun KasirTool(
 @Composable
 private fun Muncul(kurangiGerak: Boolean, isi: @Composable () -> Unit) {
     val skala = remember { Animatable(if (kurangiGerak) 1f else 0.4f) }
-    LaunchedEffect(Unit) { if (!kurangiGerak) skala.animateTo(1f, tween(350, easing = LarisPegas)) }
+    LaunchedEffect(Unit) { if (!kurangiGerak) skala.animateTo(1f, tween(350, easing = FavrPegas)) }
     Box(Modifier.scale(skala.value)) { isi() }
 }
 
 @Composable
 private fun ChipKasir(chip: KategoriChip, terpilih: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(12.dp)
     Row(
         Modifier
@@ -383,7 +383,7 @@ private fun ChipKasir(chip: KategoriChip, terpilih: Boolean, enabled: Boolean, o
 /** Lencana filter aktif di baris ringkasan (".ktag"): gelap, teks lime, ketuk untuk menghapus. */
 @Composable
 fun LencanaFilter(teks: String, onHapus: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     Muncul(kurangiGerak) {
         Row(
@@ -397,7 +397,7 @@ fun LencanaFilter(teks: String, onHapus: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Text(teks, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp), color = colors.primaryIcon)
-            Icon(LarisIcons.X, null, Modifier.size(12.dp).alpha(0.75f), tint = colors.primaryIcon)
+            Icon(FavrIcons.X, null, Modifier.size(12.dp).alpha(0.75f), tint = colors.primaryIcon)
         }
     }
 }
@@ -409,9 +409,9 @@ fun LencanaFilter(teks: String, onHapus: () -> Unit) {
 private data class Langkah(val label: String, val ikon: ImageVector)
 
 private val LANGKAH = listOf(
-    Langkah("Pilih produk", LarisIcons.Box),
-    Langkah("Keranjang", LarisIcons.Basket),
-    Langkah("Bayar", LarisIcons.Wallet),
+    Langkah("Pilih produk", FavrIcons.Box),
+    Langkah("Keranjang", FavrIcons.Basket),
+    Langkah("Bayar", FavrIcons.Wallet),
 )
 
 /**
@@ -427,7 +427,7 @@ fun LangkahKasir(
     jumlahKeranjang: Double = 0.0,
     onLangkah: ((Int) -> Unit)? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val gelap = LocalDarkTheme.current
     val kurangiGerak = rememberKurangiGerak()
     val selesai = current > 3
@@ -442,17 +442,17 @@ fun LangkahKasir(
             posisi.snapTo(i)
         } else {
             val jalan = launchRegang(regang)
-            posisi.animateTo(i, tween(700, easing = LarisPegas))
+            posisi.animateTo(i, tween(700, easing = FavrPegas))
             jalan.join()
         }
     }
-    val isianSelesai by animateFloatAsState(if (selesai) 1f else 0f, if (kurangiGerak) snap() else tween(800, easing = LarisEase), label = "selesai")
+    val isianSelesai by animateFloatAsState(if (selesai) 1f else 0f, if (kurangiGerak) snap() else tween(800, easing = FavrEase), label = "selesai")
 
     val bentuk = RoundedCornerShape(19.dp)
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = LarisDimens.screenPadding)
+            .padding(horizontal = FavrDimens.screenPadding)
             .padding(bottom = 12.dp)
             .clip(bentuk)
             .background(colors.track)
@@ -504,7 +504,7 @@ fun LangkahKasir(
                 val bisa = onLangkah != null && !selesai && (k < i || (k == 1 && i == 0f && jumlahKeranjang > 0))
                 ItemLangkah(
                     label = if (selesai && k == 2) "Selesai" else langkah.label,
-                    ikon = if (status == 0) LarisIcons.Check else langkah.ikon,
+                    ikon = if (status == 0) FavrIcons.Check else langkah.ikon,
                     status = status,
                     selesai = selesai,
                     tundaPop = if (selesai) k * 180 else 300,
@@ -522,8 +522,8 @@ private var posisiTerakhir: Float? = null
 
 private fun kotlinx.coroutines.CoroutineScope.launchRegang(regang: Animatable<Float, *>) = launch {
     regang.snapTo(0f)
-    regang.animateTo(1f, tween(315, easing = LarisEase))
-    regang.animateTo(0f, tween(385, easing = LarisPegas))
+    regang.animateTo(1f, tween(315, easing = FavrEase))
+    regang.animateTo(0f, tween(385, easing = FavrPegas))
 }
 
 @Composable
@@ -537,7 +537,7 @@ private fun ItemLangkah(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val gelap = LocalDarkTheme.current
     val kurangiGerak = rememberKurangiGerak()
     val lime = colors.accent
@@ -559,7 +559,7 @@ private fun ItemLangkah(
         if (!kurangiGerak && (status == 1 || selesai)) {
             pop.snapTo(0.4f)
             kotlinx.coroutines.delay(tundaPop.toLong())
-            pop.animateTo(1f, tween(500, easing = LarisPegas))
+            pop.animateTo(1f, tween(500, easing = FavrPegas))
         }
     }
 
@@ -637,7 +637,7 @@ fun KartuKasir3D(
     onAdd: (Offset) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val habis = product.stokHabis || product.stok <= 0
     val sisa = (product.stok - qtyInCart).coerceAtLeast(0.0)
     val penuh = !habis && sisa <= 0.0
@@ -682,7 +682,7 @@ fun KartuKasir3D(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
-                        Icon(LarisIcons.Trend, null, Modifier.size(12.dp), tint = Tinta)
+                        Icon(FavrIcons.Trend, null, Modifier.size(12.dp), tint = Tinta)
                         Text("#$peringkat", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black), color = Tinta)
                     }
                 }
@@ -821,7 +821,7 @@ fun PanggungProduk(
 /** Lencana jumlah di keranjang (".qb"): kotak gelap timbul dengan angka terang. */
 @Composable
 private fun LencanaJumlah(teks: String, kecil: Boolean, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val dasar = colors.primary
     val r = if (kecil) 9.dp else 11.dp
     val skala = remember { Animatable(1f) }
@@ -829,7 +829,7 @@ private fun LencanaJumlah(teks: String, kecil: Boolean, modifier: Modifier = Mod
     LaunchedEffect(teks) {
         if (!kurangiGerak) {
             skala.snapTo(0.6f)
-            skala.animateTo(1f, tween(400, easing = LarisPegas))
+            skala.animateTo(1f, tween(400, easing = FavrPegas))
         }
     }
     Box(
@@ -850,9 +850,9 @@ private fun LencanaJumlah(teks: String, kecil: Boolean, modifier: Modifier = Mod
 /** Tombol + lime timbul (".k3d .pc-add"): turun 2dp dan berputar 90 derajat saat kartu ditekan. */
 @Composable
 private fun TombolTambah3D(ditekan: Boolean, mati: Boolean, kecil: Boolean, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
-    val putar by animateFloatAsState(if (ditekan && !mati && !kurangiGerak) 90f else 0f, tween(200, easing = LarisPegas), label = "putar")
+    val putar by animateFloatAsState(if (ditekan && !mati && !kurangiGerak) 90f else 0f, tween(200, easing = FavrPegas), label = "putar")
     val turun by animateDpAsState(if (ditekan && !mati) 2.dp else 0.dp, tween(150), label = "turun")
     val ukuran = if (kecil) 28.dp else 36.dp
     val r = if (kecil) 10.dp else 13.dp
@@ -875,7 +875,7 @@ private fun TombolTambah3D(ditekan: Boolean, mati: Boolean, kecil: Boolean, modi
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            LarisIcons.Plus, null,
+            FavrIcons.Plus, null,
             Modifier.size(if (kecil) 15.dp else 18.dp).graphicsLayer { rotationZ = putar },
             tint = if (mati) colors.ink3 else Tinta,
         )
@@ -912,7 +912,7 @@ fun TombolJumlah3D(
     onTambah: () -> Unit,
     namaProduk: String,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(15.dp)
     Row(
         Modifier
@@ -924,7 +924,7 @@ fun TombolJumlah3D(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         TombolTimbul(
-            ikon = if (hapus) LarisIcons.Trash else LarisIcons.Minus,
+            ikon = if (hapus) FavrIcons.Trash else FavrIcons.Minus,
             deskripsi = if (hapus) "Hapus $namaProduk dari keranjang" else "Kurangi",
             warnaIkon = if (hapus) colors.danger else colors.ink,
             enabled = enabled,
@@ -933,7 +933,7 @@ fun TombolJumlah3D(
         )
         AngkaBergulir(teks, nilai)
         TombolTimbul(
-            ikon = LarisIcons.Plus,
+            ikon = FavrIcons.Plus,
             deskripsi = "Tambah",
             warnaIkon = colors.ink,
             enabled = enabled && bolehTambah,
@@ -952,7 +952,7 @@ private fun TombolTimbul(
     redup: Boolean,
     onClick: () -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val interaksi = remember { MutableInteractionSource() }
     val ditekan by interaksi.collectIsPressedAsState()
     val turun by animateDpAsState(if (ditekan) 2.dp else 0.dp, tween(100), label = "turun")
@@ -990,11 +990,11 @@ private fun AngkaBergulir(teks: String, nilai: Double) {
             if (kurangiGerak) {
                 fadeIn(snap()) togetherWith fadeOut(snap())
             } else if (naik) {
-                (slideInVertically(tween(340, easing = LarisPegas)) { it } + fadeIn(tween(200))) togetherWith
-                    (slideOutVertically(tween(300, easing = LarisEase)) { -it } + fadeOut(tween(300)))
+                (slideInVertically(tween(340, easing = FavrPegas)) { it } + fadeIn(tween(200))) togetherWith
+                    (slideOutVertically(tween(300, easing = FavrEase)) { -it } + fadeOut(tween(300)))
             } else {
-                (slideInVertically(tween(340, easing = LarisPegas)) { -it } + fadeIn(tween(200))) togetherWith
-                    (slideOutVertically(tween(300, easing = LarisEase)) { it } + fadeOut(tween(300)))
+                (slideInVertically(tween(340, easing = FavrPegas)) { -it } + fadeIn(tween(200))) togetherWith
+                    (slideOutVertically(tween(300, easing = FavrEase)) { it } + fadeOut(tween(300)))
             }
         },
         contentAlignment = Alignment.Center,

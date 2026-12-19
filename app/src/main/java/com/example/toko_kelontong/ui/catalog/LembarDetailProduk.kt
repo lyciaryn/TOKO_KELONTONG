@@ -16,11 +16,11 @@ import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
 import com.example.toko_kelontong.ui.components.InfoBox
-import com.example.toko_kelontong.ui.components.LarisSheet
+import com.example.toko_kelontong.ui.components.FavrSheet
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.Thumbnail
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /**
  * Kasir mengetuk produk di tab Produk: lihat detailnya, lalu bisa langsung memasukkannya ke keranjang.
@@ -35,16 +35,16 @@ fun LembarDetailProduk(
 ) {
     val satuan = product.satuan?.nama.orEmpty()
     val habis = product.stokHabis || product.stok <= 0
-    LarisSheet(onDismiss = onDismiss) {
+    FavrSheet(onDismiss = onDismiss) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Thumbnail(LarisIcons.Box, toneKey = product.category?.id ?: 0, imageUrl = product.photoUrl(), size = 64.dp)
+            Thumbnail(FavrIcons.Box, toneKey = product.category?.id ?: 0, imageUrl = product.photoUrl(), size = 64.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(product.nama, style = MaterialTheme.typography.titleLarge)
                 Text(
                     listOf(product.category?.nama ?: "Tanpa kategori", product.barcode?.takeIf { it.isNotBlank() } ?: "tanpa barcode")
                         .joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LarisTheme.colors.ink3,
+                    color = FavrTheme.colors.ink3,
                 )
             }
         }
@@ -65,16 +65,16 @@ fun LembarDetailProduk(
             },
             onClick = onTambah,
             enabled = !habis && !menambahkan,
-            leadingIcon = LarisIcons.Plus.takeIf { !habis },
+            leadingIcon = FavrIcons.Plus.takeIf { !habis },
         )
     }
 }
 
 @Composable
 private fun KotakNilai(label: String, nilai: String, modifier: Modifier = Modifier) {
-    Surface(modifier, shape = MaterialTheme.shapes.medium, color = LarisTheme.colors.card) {
+    Surface(modifier, shape = MaterialTheme.shapes.medium, color = FavrTheme.colors.card) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = LarisTheme.colors.ink3)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = FavrTheme.colors.ink3)
             Text(nilai, style = MaterialTheme.typography.titleSmall)
         }
     }

@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlin.math.max
 
 /**
@@ -35,7 +35,7 @@ import kotlin.math.max
  */
 @Composable
 fun PotongQris(foto: Bitmap, kotak: KotakPotong, onUbah: (KotakPotong) -> Unit) {
-    val lime = LarisTheme.colors.accent
+    val lime = FavrTheme.colors.accent
     val gambar = remember(foto) { foto.asImageBitmap() }
     val kotakTerbaru by rememberUpdatedState(kotak)
     val onUbahTerbaru by rememberUpdatedState(onUbah)

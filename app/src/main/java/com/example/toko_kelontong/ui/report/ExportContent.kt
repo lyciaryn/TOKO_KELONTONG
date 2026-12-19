@@ -38,8 +38,8 @@ import com.example.toko_kelontong.ui.common.saveToDownloads
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.FieldFrame
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTabs
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTabs
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SheetActions
@@ -48,8 +48,8 @@ import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import java.util.Locale
 
 private const val PREVIEW_ROWS = 4
@@ -66,7 +66,7 @@ fun ExportContent(viewModel: ExportViewModel) {
     ScreenScrollColumn {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             FieldFrame("Periode laporan") {
-                LarisTabs(
+                FavrTabs(
                     options = ExportPeriod.entries,
                     selected = state.period,
                     label = { it.label },
@@ -100,7 +100,7 @@ fun ExportContent(viewModel: ExportViewModel) {
                     }
                 },
                 enabled = !state.exporting && (summary?.jumlahTransaksi ?: 0) > 0,
-                leadingIcon = LarisIcons.Download,
+                leadingIcon = FavrIcons.Download,
             )
         }
     }
@@ -116,7 +116,7 @@ fun ExportContent(viewModel: ExportViewModel) {
 
 @Composable
 private fun FormatOption(format: ExportFormat, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         selected = selected,
         onClick = onClick,
@@ -153,7 +153,7 @@ private fun FormatOption(format: ExportFormat, selected: Boolean, onClick: () ->
 
 @Composable
 private fun PreviewCard(period: ExportPeriod, summary: ReportSummary) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     ReportCard {
         CardHeader("Pratinjau laporan", "${period.label} · ${summary.jumlahTransaksi} transaksi")
         Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -201,7 +201,7 @@ private fun PreviewSkeleton() {
 
 @Composable
 private fun Total(label: String, value: String, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(
         modifier
             .background(colors.paper, RoundedCornerShape(16.dp))
@@ -214,7 +214,7 @@ private fun Total(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun TableRow(cells: List<String>, header: Boolean = false) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(
         Modifier
             .fillMaxWidth()
@@ -249,19 +249,19 @@ private fun ReportTransaction.cells(): List<String> {
 
 @Composable
 private fun ExportedSheet(report: ExportedReport, onCopy: () -> Unit, onDismiss: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val size = String.format(Locale.US, "%.1f", report.sizeBytes / 1024.0).replace('.', ',')
-    LarisSheet(onDismiss = onDismiss) {
-        SheetIcon(LarisIcons.Check, SheetIconTone.Sage)
+    FavrSheet(onDismiss = onDismiss) {
+        SheetIcon(FavrIcons.Check, SheetIconTone.Sage)
         SheetHeading("Laporan siap", "File disimpan di ${report.location}.")
         FileChip(
-            icon = LarisIcons.File,
+            icon = FavrIcons.File,
             title = report.name,
             subtitle = "$size KB · ${report.transactions} transaksi",
             iconColor = if (report.format == ExportFormat.Excel) colors.sage else colors.mist,
         )
         SheetActions {
-            GhostButton("Salin CSV", onCopy, Modifier.weight(1f), leadingIcon = LarisIcons.Copy)
+            GhostButton("Salin CSV", onCopy, Modifier.weight(1f), leadingIcon = FavrIcons.Copy)
             PrimaryButton("Selesai", onDismiss, Modifier.weight(1f))
         }
     }

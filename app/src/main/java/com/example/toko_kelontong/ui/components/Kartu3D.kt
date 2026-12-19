@@ -37,14 +37,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlinx.coroutines.delay
 
 /** Kurva gerak prototype: --ease cubic-bezier(.2,.8,.2,1). */
-val LarisEase = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+val FavrEase = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 
 /** Kurva pegas prototype: --spring cubic-bezier(.34,1.4,.64,1), sedikit melewati lalu kembali. */
-val LarisPegas = CubicBezierEasing(0.34f, 1.4f, 0.64f, 1f)
+val FavrPegas = CubicBezierEasing(0.34f, 1.4f, 0.64f, 1f)
 
 /**
  * Kartu "3D" seperti prototype (".p3d"): gradasi terang ke gelap, kilau tipis di tepi atas,
@@ -67,7 +67,7 @@ fun Kartu3D(
     ditekanLuar: Boolean = false,
     content: @Composable BoxScope.(ditekan: Boolean) -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val interaksi = remember { MutableInteractionSource() }
     val ditekan by interaksi.collectIsPressedAsState()
@@ -83,7 +83,7 @@ fun Kartu3D(
         }
     }
 
-    val durasiTekan = tween<Dp>(180, easing = LarisEase)
+    val durasiTekan = tween<Dp>(180, easing = FavrEase)
     val geser by animateDpAsState(if (turun) 3.dp else 0.dp, durasiTekan, label = "geser")
     val pijakan by animateDpAsState(if (turun) 2.dp else 5.dp, durasiTekan, label = "pijakan")
     val blur by animateDpAsState(if (turun) 14.dp else 26.dp, durasiTekan, label = "blur")
@@ -91,7 +91,7 @@ fun Kartu3D(
     val jatuh by animateDpAsState(if (turun) 8.dp else 18.dp, durasiTekan, label = "jatuh")
 
     val aktifMiring = miring && !kurangiGerak
-    val durasiMiring = tween<Float>(400, easing = LarisEase)
+    val durasiMiring = tween<Float>(400, easing = FavrEase)
     val rotX by animateFloatAsState(if (aktifMiring) -titik.y * kemiringan * 1.6f else 0f, durasiMiring, label = "rotX")
     val rotY by animateFloatAsState(if (aktifMiring) titik.x * kemiringan else 0f, durasiMiring, label = "rotY")
     val kilau by animateFloatAsState(if (aktifMiring) 1f else 0f, tween(350), label = "kilau")
@@ -160,7 +160,7 @@ fun nilaiAngkat(ditekan: Boolean): Float {
     val kurangiGerak = rememberKurangiGerak()
     val angkat by animateFloatAsState(
         if (ditekan && !kurangiGerak) 1f else 0f,
-        tween(500, easing = LarisPegas),
+        tween(500, easing = FavrPegas),
         label = "angkat",
     )
     return angkat

@@ -44,9 +44,9 @@ import com.example.toko_kelontong.ui.components.SmallButton
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.screenContentPadding
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun ProductListScreen(
@@ -77,7 +77,7 @@ fun ProductListScreen(
                 subtitle = overview?.let { "${it.totalProduk} produk · ${it.data.size} kategori" },
                 search = filter.search,
                 onSearchChange = productViewModel::onSearchChange,
-                actions = if (canManage) ({ SquareIconButton(LarisIcons.Upload, "Impor produk", onOpenImport) }) else null,
+                actions = if (canManage) ({ SquareIconButton(FavrIcons.Upload, "Impor produk", onOpenImport) }) else null,
             )
             if (categoryState is UiState.Loading) {
                 SkeletonChipRow()
@@ -188,7 +188,7 @@ private fun EmptyProducts(
     val kata = filter.search.trim()
     if (filter.status != StatusStok.Semua) {
         EmptyState(
-            icon = LarisIcons.Box,
+            icon = FavrIcons.Box,
             title = "Tidak ada produk dengan status ini",
             message = "Tidak ada produk ${filter.status.label.lowercase()} di sini.",
         ) {
@@ -196,23 +196,23 @@ private fun EmptyProducts(
         }
     } else if (kata.isNotEmpty()) {
         EmptyState(
-            icon = LarisIcons.Search,
+            icon = FavrIcons.Search,
             title = "Tidak ada “$kata”",
             message = "Periksa ejaan atau coba kata kunci lain.",
         ) {
             onAddDenganNama?.let { tambah ->
                 // Kata kunci panjang dipotong supaya tombol tetap satu baris, sama seperti prototype.
                 val label = if (kata.length > 18) kata.take(18) + "…" else kata
-                SmallButton("Tambah “$label”", onClick = { tambah(kata) }, icon = LarisIcons.Plus)
+                SmallButton("Tambah “$label”", onClick = { tambah(kata) }, icon = FavrIcons.Plus)
             }
         }
     } else {
         EmptyState(
-            icon = LarisIcons.Box,
+            icon = FavrIcons.Box,
             title = if (filter.categoryId == null) "Belum ada produk" else "Kategori ini masih kosong",
             message = "Produk yang ditambahkan akan tampil di sini.",
         ) {
-            onAdd?.let { SmallButton("Tambah produk", onClick = it, icon = LarisIcons.Plus) }
+            onAdd?.let { SmallButton("Tambah produk", onClick = it, icon = FavrIcons.Plus) }
         }
     }
 }
@@ -243,7 +243,7 @@ private fun ProductLazyList(
                 Text(
                     summaryText,
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
-                    color = LarisTheme.colors.ink3,
+                    color = FavrTheme.colors.ink3,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -269,7 +269,7 @@ private fun ProductLazyList(
                 Text(
                     "Semua produk sudah ditampilkan",
                     style = MaterialTheme.typography.bodySmall,
-                    color = LarisTheme.colors.ink3,
+                    color = FavrTheme.colors.ink3,
                 )
             }
         }

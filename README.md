@@ -1,6 +1,6 @@
-# Toko Kelontong UMKM
+# FAVR MaU Beli!
 
-Aplikasi Android untuk mendigitalkan operasional toko kelontong: mencatat produk, stok, dan penjualan secara terpusat melalui REST API, menggantikan pencatatan manual di Excel.
+Kasir dan stok untuk toko kelontong UMKM. Aplikasi Android untuk mendigitalkan operasional toko kelontong: mencatat produk, stok, dan penjualan secara terpusat melalui REST API, menggantikan pencatatan manual di Excel.
 
 Tugas Besar Pengembangan Aplikasi Bergerak (PAB) 2026.
 
@@ -147,7 +147,7 @@ fun HistoryScreen() {
     ScreenLayout(title = "Riwayat", subtitle = "Hari ini") {
         LazyColumn(
             contentPadding = screenContentPadding(),
-            verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+            verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
         ) {
         }
     }
@@ -186,15 +186,15 @@ Nama route didaftarkan di `ui/navigation/Routes.kt`. Pada layar detail, isi `onB
 | `ListCard`, `Thumbnail`, `StatusPill` | Isi daftar |
 | `SkeletonList`, `SkeletonChipRow`, `SkeletonBlock` | Keadaan memuat |
 | `SegmentedControl` | Pilihan beberapa opsi |
-| `FieldFrame`, `LarisTextField`, `LarisSelectField`, `LarisDateField`, `ImageUploader` | Kolom form dengan label, hint, dan pesan error seragam |
-| `LarisSheet`, `Banner`, `LocalToast` | Lembar bawah, pita pesan, dan toast |
+| `FieldFrame`, `FavrTextField`, `FavrSelectField`, `FavrDateField`, `ImageUploader` | Kolom form dengan label, hint, dan pesan error seragam |
+| `FavrSheet`, `Banner`, `LocalToast` | Lembar bawah, pita pesan, dan toast |
 | `EmptyState`, `ErrorState`, `ComingSoonScreen` | Keadaan kosong, gagal, belum tersedia |
 
 ### Gaya
 
-- Warna diambil dari `LarisTheme.colors` atau `MaterialTheme.colorScheme`, bukan nilai hex langsung.
+- Warna diambil dari `FavrTheme.colors` atau `MaterialTheme.colorScheme`, bukan nilai hex langsung.
 - Teks memakai `MaterialTheme.typography`, sudut memakai `MaterialTheme.shapes`.
-- Jarak memakai `LarisDimens`, bayangan memakai `Modifier.softShadow(shape)`.
+- Jarak memakai `FavrDimens`, bayangan memakai `Modifier.softShadow(shape)`.
 - Ikon memakai Material Icons varian `Outlined`.
 - `AuthTheme` khusus untuk layar login dan register.
 - Mode terang atau gelap dipilih di menu Akun. Untuk memeriksanya di kode, pakai `LocalDarkTheme`, bukan `isSystemInDarkTheme()`.

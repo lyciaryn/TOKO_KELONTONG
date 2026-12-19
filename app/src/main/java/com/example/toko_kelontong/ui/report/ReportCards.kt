@@ -23,13 +23,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
 fun ReportCard(
     modifier: Modifier = Modifier,
-    color: Color = LarisTheme.colors.card,
+    color: Color = FavrTheme.colors.card,
     elevated: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -40,7 +40,7 @@ fun ReportCard(
             .then(if (elevated) Modifier.softShadow(shape) else Modifier),
         shape = shape,
         color = color,
-        contentColor = LarisTheme.colors.ink,
+        contentColor = FavrTheme.colors.ink,
     ) {
         Column(Modifier.padding(16.dp), content = content)
     }
@@ -50,8 +50,8 @@ fun ReportCard(
 fun CardHeader(
     title: String,
     subtitle: String? = null,
-    titleColor: Color = LarisTheme.colors.ink,
-    subtitleColor: Color = LarisTheme.colors.ink2,
+    titleColor: Color = FavrTheme.colors.ink,
+    subtitleColor: Color = FavrTheme.colors.ink2,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -79,10 +79,10 @@ fun FileChip(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    iconColor: Color = LarisTheme.colors.sage,
+    iconColor: Color = FavrTheme.colors.sage,
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = RoundedCornerShape(18.dp)
     Surface(
         modifier = Modifier

@@ -51,9 +51,9 @@ import com.example.toko_kelontong.ui.components.SkeletonRow
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
 import com.example.toko_kelontong.ui.components.screenContentPadding
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 // Segmen tanpa ikon, sama dengan prototype.
@@ -74,12 +74,12 @@ fun HistoryScreen(
         title = "Riwayat",
         subtitle = if (isPemilik) "Semua transaksi toko" else "Hanya transaksi yang Anda catat",
         actions = {
-            if (isPemilik) SquareIconButton(LarisIcons.Download, "Ekspor laporan", onExport)
+            if (isPemilik) SquareIconButton(FavrIcons.Download, "Ekspor laporan", onExport)
         },
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = LarisDimens.screenPadding),
-            verticalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+            modifier = Modifier.padding(horizontal = FavrDimens.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
         ) {
             SegmentedControl(rangeOptions, filter.range, viewModel::onRangeChange)
             SearchField(
@@ -96,7 +96,7 @@ fun HistoryScreen(
             onOpen = onOpen,
             modifier = Modifier
                 .weight(1f)
-                .padding(top = LarisDimens.itemSpacing),
+                .padding(top = FavrDimens.itemSpacing),
         )
     }
 }
@@ -134,13 +134,13 @@ private fun EmptyHistory(filter: HistoryFilter) {
     val search = filter.search.trim()
     if (search.isNotEmpty()) {
         EmptyState(
-            icon = LarisIcons.Search,
+            icon = FavrIcons.Search,
             title = "Nomor tidak ditemukan",
             message = "Tidak ada transaksi dengan nomor “$search” di periode ini.",
         )
     } else {
         EmptyState(
-            icon = LarisIcons.Receipt,
+            icon = FavrIcons.Receipt,
             title = "Belum ada transaksi",
             message = "Transaksi yang disimpan dari layar kasir akan muncul di sini.",
         )
@@ -157,7 +157,7 @@ private fun HistoryList(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
     ) {
         if (summary != null) {
             item(key = "summary", contentType = "summary") { SummaryStrip(summary) }
@@ -187,7 +187,7 @@ private fun HistoryList(
 /** ".sumstrip": dua kartu (1 : 1,4); "Total penjualan" berlatar hijau sage. */
 @Composable
 private fun SummaryStrip(summary: HistorySummary) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SummaryCell("Transaksi", summary.jumlahTransaksi.toString(), colors.card, colors.ink2, colors.ink, Modifier.weight(1f))
         SummaryCell(
@@ -214,7 +214,7 @@ private fun SummaryCell(label: String, value: String, latar: Color, warnaLabel: 
 /** ".group-h": "Hari ini" di kiri, total hari itu di kanan. */
 @Composable
 private fun DayHeader(key: String, total: Double?) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(
         Modifier
             .fillMaxWidth()
@@ -232,15 +232,15 @@ private fun DayHeader(key: String, total: Double?) {
 private data class MethodStyle(val label: String, val icon: ImageVector)
 
 private fun methodStyle(metode: String): MethodStyle = when (metode) {
-    "qris" -> MethodStyle("QRIS", LarisIcons.Qr)
-    "transfer" -> MethodStyle("Transfer", LarisIcons.Card)
-    else -> MethodStyle("Tunai", LarisIcons.Wallet)
+    "qris" -> MethodStyle("QRIS", FavrIcons.Qr)
+    "transfer" -> MethodStyle("Transfer", FavrIcons.Card)
+    else -> MethodStyle("Tunai", FavrIcons.Wallet)
 }
 
 /** Satu baris transaksi. Dipakai juga oleh Beranda kasir ("Transaksi terakhir Anda"). */
 @Composable
 fun TransactionRow(row: HistoryRow, showCashier: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val method = methodStyle(row.metodeBayar)
     val (container, tint) = when (row.metodeBayar) {
         // METHOD_IC di prototype: Tunai sage, Transfer kabut, QRIS lime; ikonnya hitam.
@@ -293,7 +293,7 @@ private fun PageStatus(state: LoadState, onRetry: () -> Unit) {
             state.endOfPaginationReached -> Text(
                 "Semua transaksi sudah ditampilkan",
                 style = MaterialTheme.typography.bodySmall,
-                color = LarisTheme.colors.ink3,
+                color = FavrTheme.colors.ink3,
             )
         }
     }

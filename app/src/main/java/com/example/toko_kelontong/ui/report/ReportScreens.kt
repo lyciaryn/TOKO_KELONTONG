@@ -27,7 +27,7 @@ import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonList
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun ReportScreen(viewModel: ReportViewModel, onBack: () -> Unit) {
@@ -60,13 +60,13 @@ fun ReportScreen(viewModel: ReportViewModel, onBack: () -> Unit) {
             }
             when (val current = state) {
                 UiState.Loading -> SkeletonList(rows = 3)
-                UiState.Empty -> Text("Belum ada data.", color = LarisTheme.colors.ink2)
+                UiState.Empty -> Text("Belum ada data.", color = FavrTheme.colors.ink2)
                 is UiState.Error -> ErrorState(current.message, viewModel::load)
                 is UiState.Success -> SummaryContent(current.data)
             }
             PrimaryButton("Ekspor CSV", { format = "csv"; saver.launch("laporan.csv") })
             PrimaryButton("Ekspor Excel", { format = "xlsx"; saver.launch("laporan.xlsx") })
-            message?.let { Text(it, color = LarisTheme.colors.ink2) }
+            message?.let { Text(it, color = FavrTheme.colors.ink2) }
         }
     }
 }
@@ -89,7 +89,7 @@ private fun SummaryContent(data: ReportSummary) {
         }
 
         Text("Produk terlaris", style = MaterialTheme.typography.titleMedium)
-        if (data.produkTerlaris.isEmpty()) Text("Belum ada penjualan.", color = LarisTheme.colors.ink2)
+        if (data.produkTerlaris.isEmpty()) Text("Belum ada penjualan.", color = FavrTheme.colors.ink2)
         data.produkTerlaris.forEach {
             ListCard {
                 Text(it.nama, Modifier.weight(1f))
@@ -110,7 +110,7 @@ fun ImportScreen(viewModel: ImportViewModel, onShowProducts: () -> Unit, onBack:
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
     ListCard(modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(label, style = MaterialTheme.typography.bodySmall, color = LarisTheme.colors.ink3)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = FavrTheme.colors.ink3)
             Text(value, style = MaterialTheme.typography.titleLarge)
         }
     }

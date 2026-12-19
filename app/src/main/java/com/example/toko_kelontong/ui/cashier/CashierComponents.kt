@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
-import com.example.toko_kelontong.ui.components.LarisPegas
+import com.example.toko_kelontong.ui.components.FavrPegas
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,9 +50,9 @@ import com.example.toko_kelontong.ui.components.AksiToast
 import com.example.toko_kelontong.ui.components.JenisToast
 import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.theme.Elevation
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -90,7 +90,7 @@ fun ProductImage(
     toneKey: Int,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     BoxWithConstraints(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
@@ -98,7 +98,7 @@ fun ProductImage(
         contentAlignment = Alignment.Center,
     ) {
         // Ikon mengikuti besar kotak, seperti ".thumb.sq" (38) dan ".thumb" (24) di prototype.
-        Icon(LarisIcons.Box, null, Modifier.size((maxWidth * 0.4f).coerceIn(22.dp, 38.dp)), tint = colors.onAccent)
+        Icon(FavrIcons.Box, null, Modifier.size((maxWidth * 0.4f).coerceIn(22.dp, 38.dp)), tint = colors.onAccent)
         val url = realPhotoUrl(imageUrl)
         if (url != null) {
             AsyncImage(
@@ -124,15 +124,15 @@ fun CartBar(
     /** Naik setiap ada produk yang mendarat, untuk memantulkan kotak jumlah. */
     pantul: Int = 0,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = MaterialTheme.shapes.extraLarge
     val kurangiGerak = rememberKurangiGerak()
     val skala = remember { Animatable(1f) }
     val putar = remember { Animatable(0f) }
     LaunchedEffect(pantul) {
         if (pantul > 0 && !kurangiGerak) {
-            launch { skala.animateTo(1.28f, tween(150)); skala.animateTo(1f, tween(230, easing = LarisPegas)) }
-            putar.animateTo(-6f, tween(150)); putar.animateTo(0f, tween(230, easing = LarisPegas))
+            launch { skala.animateTo(1.28f, tween(150)); skala.animateTo(1f, tween(230, easing = FavrPegas)) }
+            putar.animateTo(-6f, tween(150)); putar.animateTo(0f, tween(230, easing = FavrPegas))
         }
     }
     Row(
@@ -143,7 +143,7 @@ fun CartBar(
             .background(colors.hero)
             .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+        horizontalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
     ) {
         Box(
             Modifier
@@ -181,7 +181,7 @@ fun CartBar(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text("Lanjut", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = HeroTeks)
-            Icon(LarisIcons.ChevR, null, Modifier.size(17.dp), tint = HeroTeks)
+            Icon(FavrIcons.ChevR, null, Modifier.size(17.dp), tint = HeroTeks)
         }
     }
 }
@@ -192,7 +192,7 @@ private val HeroTeks = androidx.compose.ui.graphics.Color(0xFFF6F5FA)
 /** Satu baris label-nilai di kartu ringkasan/struk. */
 @Composable
 fun SummaryRow(label: String, value: String, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = colors.ink3)
         Text(value, style = MaterialTheme.typography.bodySmall, color = colors.ink)
@@ -208,7 +208,7 @@ fun CashierCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
             .fillMaxWidth()
             .softShadow(shape),
         shape = shape,
-        color = LarisTheme.colors.card,
+        color = FavrTheme.colors.card,
     ) {
         Box(Modifier.padding(16.dp)) { content() }
     }

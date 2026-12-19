@@ -66,14 +66,14 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.common.rememberKurangiGerak
-import com.example.toko_kelontong.ui.components.LarisEase
-import com.example.toko_kelontong.ui.components.LarisPegas
+import com.example.toko_kelontong.ui.components.FavrEase
+import com.example.toko_kelontong.ui.components.FavrPegas
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /**
@@ -89,7 +89,7 @@ fun ProductHeader(
     modifier: Modifier = Modifier,
     actions: (@Composable () -> Unit)? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val fokus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -99,7 +99,7 @@ fun ProductHeader(
     val terbuka = dibuka || search.isNotEmpty()
 
     fun <T> gerak(ms: Int, tunda: Int = 0, pegas: Boolean = false): AnimationSpec<T> =
-        if (kurangiGerak) snap() else tween(ms, tunda, if (pegas) LarisPegas else LarisEase)
+        if (kurangiGerak) snap() else tween(ms, tunda, if (pegas) FavrPegas else FavrEase)
 
     LaunchedEffect(dibuka) { if (dibuka) runCatching { fokus.requestFocus() } }
 
@@ -115,7 +115,7 @@ fun ProductHeader(
         modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = LarisDimens.screenPadding, end = LarisDimens.screenPadding, top = 16.dp, bottom = 12.dp),
+            .padding(start = FavrDimens.screenPadding, end = FavrDimens.screenPadding, top = 16.dp, bottom = 12.dp),
     ) {
         val adaAksi = actions != null
         // Ruang di kanan tombol cari untuk tombol lain (44dp + jarak 8dp).
@@ -191,7 +191,7 @@ fun ProductHeader(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    LarisIcons.Search,
+                    FavrIcons.Search,
                     contentDescription = null,
                     tint = colors.ink,
                     modifier = Modifier
@@ -248,7 +248,7 @@ fun ProductHeader(
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(LarisIcons.X, contentDescription = "Tutup pencarian", tint = colors.ink2, modifier = Modifier.size(15.dp))
+                    Icon(FavrIcons.X, contentDescription = "Tutup pencarian", tint = colors.ink2, modifier = Modifier.size(15.dp))
                 }
             }
         }
@@ -271,7 +271,7 @@ fun BarisKategori(
     onFilter: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val state = rememberLazyListState()
     val kurangiGerak = rememberKurangiGerak()
 
@@ -286,7 +286,7 @@ fun BarisKategori(
         }
     }
 
-    Row(modifier.fillMaxWidth().padding(end = LarisDimens.screenPadding), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(end = FavrDimens.screenPadding), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
             state = state,
             modifier = Modifier
@@ -304,7 +304,7 @@ fun BarisKategori(
                         blendMode = BlendMode.DstIn,
                     )
                 },
-            contentPadding = PaddingValues(start = LarisDimens.screenPadding, end = 14.dp, top = 3.dp, bottom = 7.dp),
+            contentPadding = PaddingValues(start = FavrDimens.screenPadding, end = 14.dp, top = 3.dp, bottom = 7.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(chips, key = { it.id ?: 0 }) { chip ->
@@ -318,7 +318,7 @@ fun BarisKategori(
 
 @Composable
 private fun ChipKategori(chip: KategoriChip, terpilih: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(12.dp)
     Row(
         Modifier
@@ -350,7 +350,7 @@ private fun ChipKategori(chip: KategoriChip, terpilih: Boolean, onClick: () -> U
 /** Tombol "Filter dan urutkan" (".fbtn"): bergaris saat diam, gelap + lencana saat ada filter aktif. */
 @Composable
 fun TombolFilter(jumlah: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(12.dp)
     val aktif = jumlah > 0
     Box(modifier) {
@@ -364,7 +364,7 @@ fun TombolFilter(jumlah: Int, onClick: () -> Unit, modifier: Modifier = Modifier
                 .semantics { contentDescription = if (aktif) "Filter dan urutkan, $jumlah aktif" else "Filter dan urutkan" },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(LarisIcons.Sliders, contentDescription = null, tint = if (aktif) colors.primaryIcon else colors.ink, modifier = Modifier.size(18.dp))
+            Icon(FavrIcons.Sliders, contentDescription = null, tint = if (aktif) colors.primaryIcon else colors.ink, modifier = Modifier.size(18.dp))
         }
         if (aktif) {
             val muncul = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -372,7 +372,7 @@ fun TombolFilter(jumlah: Int, onClick: () -> Unit, modifier: Modifier = Modifier
             LaunchedEffect(jumlah) {
                 if (kurangiGerak) muncul.snapTo(1f) else {
                     muncul.snapTo(0.4f)
-                    muncul.animateTo(1f, tween(400, easing = LarisPegas))
+                    muncul.animateTo(1f, tween(400, easing = FavrPegas))
                 }
             }
             Box(

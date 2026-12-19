@@ -56,8 +56,8 @@ import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.Thumbnail
 import com.example.toko_kelontong.ui.report.CardHeader
 import com.example.toko_kelontong.ui.report.ReportCard
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /** Rentang kustom paling panjang, sama dengan aturan di API. */
 private const val MAKS_HARI_KUSTOM = 90
@@ -101,7 +101,7 @@ fun RentangChips(terpilih: RentangBeranda, labelKustom: String?, onPilih: (Renta
 
 @Composable
 private fun Chip(label: String, aktif: Boolean, ikonKalender: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     // ".chip": tinggi 36, sudut 12, garis 1,5; yang aktif hitam.
     Surface(
         onClick = onClick,
@@ -116,7 +116,7 @@ private fun Chip(label: String, aktif: Boolean, ikonKalender: Boolean, onClick: 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            if (ikonKalender) Icon(LarisIcons.Calendar, null, Modifier.size(14.dp))
+            if (ikonKalender) Icon(FavrIcons.Calendar, null, Modifier.size(14.dp))
             Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold))
         }
     }
@@ -157,7 +157,7 @@ private fun DialogRentangKustom(awal: RentangBeranda?, onBatal: () -> Unit, onPi
                     Text(
                         if (terlaluPanjang) "Rentang maksimal $MAKS_HARI_KUSTOM hari." else "Pilih tanggal mulai dan selesai, maksimal $MAKS_HARI_KUSTOM hari.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (terlaluPanjang) LarisTheme.colors.danger else Color.Unspecified,
+                        color = if (terlaluPanjang) FavrTheme.colors.danger else Color.Unspecified,
                     )
                 }
             },
@@ -180,7 +180,7 @@ private fun labelMetode(metode: String) = when (metode) {
 /** Kartu "Metode pembayaran": bilah berwarna sesuai porsi omzet, lalu legenda tiap metode. */
 @Composable
 fun KartuMetodePembayaran(perMetode: List<MetodeBeranda>, subtitle: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val porsi = HomeMath.shares(perMetode.map { it.total })
     ReportCard {
         CardHeader("Metode pembayaran", subtitle)
@@ -219,11 +219,11 @@ fun KartuMetodePembayaran(perMetode: List<MetodeBeranda>, subtitle: String) {
 /** Kartu "Penjualan per kasir" (pemilik): bilah sepanjang omzet dibanding kasir teratas. */
 @Composable
 fun KartuPerKasir(perKasir: List<PenjualanKasir>, subtitle: String, onOpenKasir: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val teratas = perKasir.firstOrNull()?.total?.takeIf { it > 0 } ?: 1.0
     ReportCard {
         CardHeader("Penjualan per kasir", subtitle) {
-            SmallButton("Kasir", onClick = onOpenKasir, style = SmallButtonStyle.Outline, icon = LarisIcons.Users)
+            SmallButton("Kasir", onClick = onOpenKasir, style = SmallButtonStyle.Outline, icon = FavrIcons.Users)
         }
         if (perKasir.isEmpty()) {
             Text("Belum ada transaksi di rentang ini.", style = MaterialTheme.typography.bodyMedium, color = colors.ink2)
@@ -251,7 +251,7 @@ fun KartuPerKasir(perKasir: List<PenjualanKasir>, subtitle: String, onOpenKasir:
 /** ".rank": peringkat 1-3, bilah hijau sepanjang qty dibanding peringkat pertama. */
 @Composable
 fun KartuTerlaris(title: String, subtitle: String, products: List<ProdukLaris>) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val topQty = products.firstOrNull()?.qty?.takeIf { it > 0 } ?: 1.0
     ReportCard {
         CardHeader(title, subtitle)
@@ -294,7 +294,7 @@ fun KartuTerlaris(title: String, subtitle: String, products: List<ProdukLaris>) 
 @Composable
 fun KartuKedaluwarsa(products: List<Product>) {
     if (products.isEmpty()) return
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val hariIni = todayIso()
     ReportCard {
         CardHeader("Segera kedaluwarsa", "30 hari ke depan") {
@@ -308,7 +308,7 @@ fun KartuKedaluwarsa(products: List<Product>) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Thumbnail(LarisIcons.Box, toneKey = p.category?.id ?: 0, imageUrl = p.photoUrl(), size = 42.dp)
+                Thumbnail(FavrIcons.Box, toneKey = p.category?.id ?: 0, imageUrl = p.photoUrl(), size = 42.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(p.nama, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -325,7 +325,7 @@ fun KartuKedaluwarsa(products: List<Product>) {
 
 @Composable
 private fun Bilah(porsi: Float) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Box(
         Modifier
             .padding(top = 6.dp)

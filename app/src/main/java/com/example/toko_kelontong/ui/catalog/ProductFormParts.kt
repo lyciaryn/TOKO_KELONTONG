@@ -74,12 +74,12 @@ import com.example.toko_kelontong.ui.common.rememberKurangiGerak
 import com.example.toko_kelontong.ui.common.toNumberOrNull
 import com.example.toko_kelontong.ui.components.FieldError
 import com.example.toko_kelontong.ui.components.KotakIsometrik
-import com.example.toko_kelontong.ui.components.LarisEase
-import com.example.toko_kelontong.ui.components.LarisPegas
+import com.example.toko_kelontong.ui.components.FavrEase
+import com.example.toko_kelontong.ui.components.FavrPegas
 import com.example.toko_kelontong.ui.components.campur
 import com.example.toko_kelontong.ui.components.focusRing
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
 private val Tinta = Color(0xFF212121)
@@ -88,12 +88,12 @@ private val Tinta = Color(0xFF212121)
 internal data class LangkahForm(val label: String, val ikon: ImageVector, val judul: String, val sorot: String)
 
 internal val LANGKAH_PRODUK = listOf(
-    LangkahForm("Nama & foto", LarisIcons.Tag, "Produk\napa ini?", "apa ini?"),
-    LangkahForm("Rak", LarisIcons.Tagc, "Taruh di\nrak mana?", "rak mana?"),
-    LangkahForm("Harga", LarisIcons.Wallet, "Berapa\nharganya?", "harganya?"),
-    LangkahForm("Stok", LarisIcons.Box, "Ada berapa\nstoknya?", "stoknya?"),
-    LangkahForm("Ekstra", LarisIcons.Calendar, "Sentuhan\nterakhir.", "terakhir."),
-    LangkahForm("Cek & simpan", LarisIcons.Check, "Cek\nsekali lagi.", "sekali lagi."),
+    LangkahForm("Nama & foto", FavrIcons.Tag, "Produk\napa ini?", "apa ini?"),
+    LangkahForm("Rak", FavrIcons.Tagc, "Taruh di\nrak mana?", "rak mana?"),
+    LangkahForm("Harga", FavrIcons.Wallet, "Berapa\nharganya?", "harganya?"),
+    LangkahForm("Stok", FavrIcons.Box, "Ada berapa\nstoknya?", "stoknya?"),
+    LangkahForm("Ekstra", FavrIcons.Calendar, "Sentuhan\nterakhir.", "terakhir."),
+    LangkahForm("Cek & simpan", FavrIcons.Check, "Cek\nsekali lagi.", "sekali lagi."),
 )
 
 // =====================================================================
@@ -108,9 +108,9 @@ internal fun PenandaLangkah(
     onPilih: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
-    val isi by animateFloatAsState((langkah - 1) / 5f, if (kurangiGerak) snap() else tween(600, easing = LarisEase), label = "isi")
+    val isi by animateFloatAsState((langkah - 1) / 5f, if (kurangiGerak) snap() else tween(600, easing = FavrEase), label = "isi")
     BoxWithConstraints(modifier.height(44.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) {
         val lintas = maxWidth - 28.dp
         Box(Modifier.padding(start = 14.dp).width(lintas).height(4.dp).clip(RoundedCornerShape(2.dp)).background(colors.track))
@@ -132,14 +132,14 @@ internal fun PenandaLangkah(
 
 @Composable
 private fun BulatLangkah(nomor: Int, langkah: LangkahForm, status: Int, bisa: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val skala = remember { Animatable(1f) }
     LaunchedEffect(status) {
         if (status == 1 && !kurangiGerak) {
             skala.snapTo(0.6f)
             kotlinx.coroutines.delay(250)
-            skala.animateTo(1.14f, tween(500, easing = LarisPegas))
+            skala.animateTo(1.14f, tween(500, easing = FavrPegas))
         } else skala.snapTo(if (status == 1) 1.14f else 1f)
     }
     Box(
@@ -176,7 +176,7 @@ private fun BulatLangkah(nomor: Int, langkah: LangkahForm, status: Int, bisa: Bo
         contentAlignment = Alignment.Center,
     ) {
         when (status) {
-            0 -> Icon(LarisIcons.Check, null, Modifier.size(13.dp), tint = Tinta)
+            0 -> Icon(FavrIcons.Check, null, Modifier.size(13.dp), tint = Tinta)
             1 -> Icon(langkah.ikon, null, Modifier.size(14.dp), tint = colors.primaryIcon)
             else -> Text("$nomor", style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Black), color = colors.ink3)
         }
@@ -213,7 +213,7 @@ internal fun KartuPratinjau(
     letupan: Int = 0,
     melayang: Boolean = true,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     val layang = rememberInfiniteTransition(label = "layang")
     val naik by layang.animateFloat(
@@ -309,7 +309,7 @@ private fun Memantul(kunci: Any?, isi: @Composable () -> Unit) {
         if (pertama) {
             pertama = false
         } else if (!kurangiGerak) {
-            skala.animateTo(1f, keyframes { durationMillis = 350; 1.12f at 140 using LarisPegas })
+            skala.animateTo(1f, keyframes { durationMillis = 350; 1.12f at 140 using FavrPegas })
         }
     }
     Box(Modifier.graphicsLayer { scaleX = skala.value; scaleY = skala.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }) { isi() }
@@ -367,7 +367,7 @@ internal fun KolomForm(
     keyboardType: KeyboardType = KeyboardType.Text,
     akhiran: (@Composable () -> Unit)? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     var fokus by remember { mutableStateOf(false) }
     val bentuk = RoundedCornerShape(19.dp)
     val gaya = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.ink)
@@ -420,7 +420,7 @@ internal fun KolomForm(
 /** Label kecil "opsional" abu-abu di samping judul kolom. */
 @Composable
 internal fun LabelOpsional() {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Text(
         "opsional",
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.ExtraBold),
@@ -436,7 +436,7 @@ internal fun LabelOpsional() {
 /** Satuan + tombol - / + timbul di ujung kolom stok (".pf-qk"). */
 @Composable
 internal fun AkhiranStok(satuan: String, onKurang: () -> Unit, onTambah: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(satuan, style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink3, modifier = Modifier.padding(end = 8.dp))
         val bentuk = RoundedCornerShape(15.dp)
@@ -448,15 +448,15 @@ internal fun AkhiranStok(satuan: String, onKurang: () -> Unit, onTambah: () -> U
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            TombolKecil3D(LarisIcons.Minus, "Kurangi", onKurang)
-            TombolKecil3D(LarisIcons.Plus, "Tambah", onTambah)
+            TombolKecil3D(FavrIcons.Minus, "Kurangi", onKurang)
+            TombolKecil3D(FavrIcons.Plus, "Tambah", onTambah)
         }
     }
 }
 
 @Composable
 private fun TombolKecil3D(ikon: ImageVector, deskripsi: String, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(11.dp)
     Box(
         Modifier
@@ -478,7 +478,7 @@ private fun TombolKecil3D(ikon: ImageVector, deskripsi: String, onClick: () -> U
 
 @Composable
 internal fun GrafikHarga(beliTeks: String, jualTeks: String, satuan: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val beli = beliTeks.toNumberOrNull() ?: 0.0
     val jual = jualTeks.toNumberOrNull() ?: 0.0
     val maks = maxOf(beli, jual, 1.0)
@@ -487,7 +487,7 @@ internal fun GrafikHarga(beliTeks: String, jualTeks: String, satuan: String) {
         jual < beli -> -1
         else -> 1
     }
-    val gerak = tween<Float>(450, easing = LarisEase)
+    val gerak = tween<Float>(450, easing = FavrEase)
     val lebarBeli by animateFloatAsState((beli / maks).toFloat(), gerak, label = "beli")
     val lebarJual by animateFloatAsState((jual / maks).toFloat(), gerak, label = "jual")
     Column(
@@ -512,7 +512,7 @@ internal fun GrafikHarga(beliTeks: String, jualTeks: String, satuan: String) {
 
 @Composable
 private fun BarisBatang(label: String, lebar: Float, warna: Color, nilai: String, penanda: Float?, bergaris: Boolean = false) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold), color = colors.ink3, modifier = Modifier.width(46.dp))
         BoxWithConstraints(Modifier.weight(1f).height(12.dp)) {
@@ -535,16 +535,16 @@ private fun BarisBatang(label: String, lebar: Float, warna: Color, nilai: String
 
 @Composable
 private fun CatatanUntung(beli: Double, jual: Double, satuan: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val untung = jual - beli
     val (ikon, warna, teks) = when {
-        beli <= 0 || jual <= 0 -> Triple(LarisIcons.Trend, colors.ink2, androidx.compose.ui.text.buildAnnotatedString { append("Isi harga beli dan jual untuk melihat untung per satuan.") })
-        untung < 0 -> Triple(LarisIcons.Alert, colors.danger, androidx.compose.ui.text.buildAnnotatedString {
+        beli <= 0 || jual <= 0 -> Triple(FavrIcons.Trend, colors.ink2, androidx.compose.ui.text.buildAnnotatedString { append("Isi harga beli dan jual untuk melihat untung per satuan.") })
+        untung < 0 -> Triple(FavrIcons.Alert, colors.danger, androidx.compose.ui.text.buildAnnotatedString {
             append("Rugi ")
             pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.ExtraBold)); append(formatRupiah(-untung)); pop()
             append(" per $satuan. Harga jual di bawah harga beli.")
         })
-        else -> Triple(LarisIcons.Trend, colors.onSage, androidx.compose.ui.text.buildAnnotatedString {
+        else -> Triple(FavrIcons.Trend, colors.onSage, androidx.compose.ui.text.buildAnnotatedString {
             append("Untung ")
             pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.ExtraBold, color = colors.ink)); append(formatRupiah(untung)); pop()
             append(" per $satuan · margin ")
@@ -563,7 +563,7 @@ private fun CatatanUntung(beli: Double, jual: Double, satuan: String) {
 
 @Composable
 internal fun GrafikStok(stokTeks: String, minimumTeks: String, satuan: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val stok = stokTeks.toNumberOrNull()
     val minimum = minimumTeks.toNumberOrNull() ?: 0.0
     val puncak = maxOf(stok ?: 0.0, minimum * 3, 10.0)
@@ -573,7 +573,7 @@ internal fun GrafikStok(stokTeks: String, minimumTeks: String, satuan: String) {
         stok <= minimum -> -1
         else -> 1
     }
-    val gerak = tween<Float>(450, easing = LarisEase)
+    val gerak = tween<Float>(450, easing = FavrEase)
     val isi by animateFloatAsState(((stok ?: 0.0) / puncak).toFloat().coerceIn(0f, 1f), gerak, label = "stok")
     val tanda by animateFloatAsState((minimum / puncak).toFloat().coerceIn(0f, 1f), gerak, label = "min")
     val teks = when (keadaan) {
@@ -612,7 +612,7 @@ internal fun GrafikStok(stokTeks: String, minimumTeks: String, satuan: String) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val warna = if (keadaan < 0) colors.danger else colors.ink2
-            Icon(if (keadaan == 1) LarisIcons.Check else LarisIcons.Alert, null, Modifier.padding(top = 1.dp).size(15.dp), tint = if (keadaan == 1) colors.onSage else warna)
+            Icon(if (keadaan == 1) FavrIcons.Check else FavrIcons.Alert, null, Modifier.padding(top = 1.dp).size(15.dp), tint = if (keadaan == 1) colors.onSage else warna)
             Text(teks, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, lineHeight = 18.sp), color = warna)
         }
     }
@@ -624,7 +624,7 @@ internal fun GrafikStok(stokTeks: String, minimumTeks: String, satuan: String) {
 
 @Composable
 internal fun UnggahFoto(model: Any?, onPilih: () -> Unit, onHapus: () -> Unit, error: String?) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(20.dp)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -654,7 +654,7 @@ internal fun UnggahFoto(model: Any?, onPilih: () -> Unit, onHapus: () -> Unit, e
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(colors.primary), contentAlignment = Alignment.Center) {
-                        Icon(LarisIcons.Camera, null, Modifier.size(24.dp), tint = colors.primaryIcon)
+                        Icon(FavrIcons.Camera, null, Modifier.size(24.dp), tint = colors.primaryIcon)
                     }
                     Spacer(Modifier.height(4.dp))
                     Text("Unggah foto produk", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
@@ -663,8 +663,8 @@ internal fun UnggahFoto(model: Any?, onPilih: () -> Unit, onHapus: () -> Unit, e
             } else {
                 AsyncImage(model = model, contentDescription = "Foto produk", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 Row(Modifier.align(Alignment.BottomEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TombolFoto(LarisIcons.Image, "Ganti foto", onPilih)
-                    TombolFoto(LarisIcons.Trash, null, onHapus)
+                    TombolFoto(FavrIcons.Image, "Ganti foto", onPilih)
+                    TombolFoto(FavrIcons.Trash, null, onHapus)
                 }
             }
         }
@@ -677,7 +677,7 @@ internal fun UnggahFoto(model: Any?, onPilih: () -> Unit, onHapus: () -> Unit, e
 
 @Composable
 private fun TombolFoto(ikon: ImageVector, teks: String?, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(
         Modifier
             .height(38.dp)
@@ -701,12 +701,12 @@ internal data class BarisRingkasan(val langkah: Int, val ikon: ImageVector, val 
 
 @Composable
 internal fun Ringkasan(baris: List<BarisRingkasan>, berubah: Set<Int>, modeUbah: Boolean, onPilih: (Int) -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val kurangiGerak = rememberKurangiGerak()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         baris.forEachIndexed { i, b ->
             val muncul = remember { Animatable(if (kurangiGerak) 1f else 0f) }
-            LaunchedEffect(Unit) { if (!kurangiGerak) muncul.animateTo(1f, tween(450, delayMillis = i * 50, easing = LarisEase)) }
+            LaunchedEffect(Unit) { if (!kurangiGerak) muncul.animateTo(1f, tween(450, delayMillis = i * 50, easing = FavrEase)) }
             val diubah = b.langkah in berubah
             val bentuk = RoundedCornerShape(20.dp)
             Row(
@@ -747,7 +747,7 @@ internal fun Ringkasan(baris: List<BarisRingkasan>, berubah: Set<Int>, modeUbah:
                     Text(b.utama, style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.5.sp, fontWeight = FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(b.keterangan, style = MaterialTheme.typography.bodySmall, color = colors.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Icon(LarisIcons.Edit, null, Modifier.size(15.dp), tint = colors.ink3)
+                Icon(FavrIcons.Edit, null, Modifier.size(15.dp), tint = colors.ink3)
             }
         }
         Text(
@@ -773,9 +773,9 @@ internal fun Percikan(modifier: Modifier = Modifier) {
     val t = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(950)
-        t.animateTo(1f, tween(800, easing = LarisEase))
+        t.animateTo(1f, tween(800, easing = FavrEase))
     }
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Box(modifier) {
         ARAH_PERCIKAN.forEachIndexed { i, (x, y) ->
             val p = t.value

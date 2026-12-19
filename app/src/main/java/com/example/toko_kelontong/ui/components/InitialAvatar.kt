@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /** "Dimas Prasetyo" -> "DP", "Budi" -> "B". */
 fun inisialNama(nama: String): String =
@@ -28,12 +28,12 @@ fun InitialAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 46.dp,
 ) {
-    val tones = LarisTheme.colors.tones
+    val tones = FavrTheme.colors.tones
     Surface(
         modifier = modifier.size(size),
         shape = if (size >= 64.dp) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.medium,
         color = tones[Math.floorMod(toneKey, tones.size)],
-        contentColor = LarisTheme.colors.onAccent,
+        contentColor = FavrTheme.colors.onAccent,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(

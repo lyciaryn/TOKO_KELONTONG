@@ -56,11 +56,12 @@ import com.example.toko_kelontong.data.model.Pengguna
 import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.splash.LocalLogoLogin
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.theme.softShadow
-import com.example.toko_kelontong.ui.warung.TandaLaris
+import com.example.toko_kelontong.ui.warung.TandaFavr
+import com.example.toko_kelontong.ui.warung.TulisanFavr
 
 /**
  * Layar Masuk tema "Jumbo": bagian atas papan nama warung (tenda, bendera, logo, judul besar),
@@ -99,7 +100,7 @@ fun LoginScreen(
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(LarisTheme.colors.paper),
+            .background(FavrTheme.colors.paper),
     ) {
         val sisaLayar = maxHeight - with(LocalDensity.current) { tinggiHero.toDp() }
         Column(
@@ -167,10 +168,10 @@ private fun HeroMasuk(onGantiTema: () -> Unit, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LogoLaris(Modifier.weight(1f))
+                LogoFavr(Modifier.weight(1f))
                 // Matahari di tema gelap, bulan di tema terang.
                 SquareIconButton(
-                    icon = if (LocalDarkTheme.current) LarisIcons.Sun else LarisIcons.Moon,
+                    icon = if (LocalDarkTheme.current) FavrIcons.Sun else FavrIcons.Moon,
                     contentDescription = "Ganti tema",
                     onClick = onGantiTema,
                 )
@@ -181,31 +182,27 @@ private fun HeroMasuk(onGantiTema: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /**
- * Logo 48dp + "laris". Posisinya dilaporkan ke splash (tujuan logo splash terbang),
+ * Logo 48dp + tulisan "FAVR MaU Beli!". Posisinya dilaporkan ke splash (tujuan logo splash terbang),
  * dan logo ini disembunyikan selama logo splash belum mendarat supaya tidak dobel.
  */
 @Composable
-private fun LogoLaris(modifier: Modifier = Modifier) {
+private fun LogoFavr(modifier: Modifier = Modifier) {
     val logoLogin = LocalLogoLogin.current
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        TandaLaris(
+        TandaFavr(
             ukuran = 48.dp,
             modifier = Modifier
                 .onGloballyPositioned { logoLogin?.posisi = it.boundsInRoot() }
                 .alpha(if (logoLogin?.sembunyi == true) 0f else 1f),
         )
-        Text(
-            "laris",
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 26.sp, fontWeight = FontWeight.Black),
-            color = LarisTheme.colors.ink,
-        )
+        TulisanFavr()
     }
 }
 
 /** Kartu besar bersudut atas 34dp dengan bayangan lembut ke atas, mengisi sisa layar. */
 @Composable
 private fun KartuForm(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)
     Column(
         modifier
@@ -230,7 +227,7 @@ private fun KartuForm(modifier: Modifier = Modifier, content: @Composable () -> 
 /** Isi cepat akun seeder supaya demo tidak perlu mengetik. Hanya tampil di build debug. */
 @Composable
 private fun AkunDemo(onPilih: (email: String, password: String) -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("ISI CEPAT AKUN DEMO", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -242,7 +239,7 @@ private fun AkunDemo(onPilih: (email: String, password: String) -> Unit) {
 
 @Composable
 private fun KartuDemo(peran: String, email: String, modifier: Modifier, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         onClick = onClick,
         modifier = modifier.softShadow(MaterialTheme.shapes.medium),

@@ -54,9 +54,9 @@ import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.util.Calendar
 
@@ -80,7 +80,7 @@ fun JamOperasionalScreen(viewModel: JamOperasionalViewModel, onBack: () -> Unit)
 
 @Composable
 private fun ColumnScope.IsiJadwal(state: JamOperasionalUiState, viewModel: JamOperasionalViewModel) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val toast = LocalToast.current
     val hariIni = remember { (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1 }
     val jumlahBuka = state.jadwal.count { it.buka }
@@ -146,10 +146,10 @@ private fun ColumnScope.IsiJadwal(state: JamOperasionalUiState, viewModel: JamOp
         text = if (state.menyimpan) "Menyimpan..." else "Simpan jam operasional",
         onClick = viewModel::simpan,
         enabled = !state.menyimpan,
-        leadingIcon = if (state.menyimpan) null else LarisIcons.Check,
+        leadingIcon = if (state.menyimpan) null else FavrIcons.Check,
         modifier = Modifier
             .navigationBarsPadding()
-            .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp),
+            .padding(horizontal = FavrDimens.screenPadding, vertical = 12.dp),
     )
 }
 
@@ -164,7 +164,7 @@ private fun BarisHari(
     onJamTutup: (String) -> Unit,
     onSalin: () -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(Modifier.padding(vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier
@@ -210,7 +210,7 @@ private fun BarisHari(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KolomJam(jam: String?, label: String, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     var buka by remember { mutableStateOf(false) }
 
     Surface(
@@ -248,9 +248,9 @@ private fun KolomJam(jam: String?, label: String, onPilih: (String) -> Unit, mod
 
 @Composable
 private fun PesanError(pesan: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(LarisIcons.Alert, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
+        Icon(FavrIcons.Alert, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
         Text(pesan, style = MaterialTheme.typography.bodySmall, color = colors.danger)
     }
 }

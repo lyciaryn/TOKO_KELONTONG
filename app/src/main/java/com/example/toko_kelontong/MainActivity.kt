@@ -20,12 +20,12 @@ import com.example.toko_kelontong.ui.theme.TokoKelontongTheme
 
 class MainActivity : ComponentActivity() {
 
-    /** true setelah splash sistem benar-benar hilang; animasi LarisSplash baru dimulai sesudahnya. */
+    /** true setelah splash sistem benar-benar hilang; animasi FavrSplash baru dimulai sesudahnya. */
     private val splashSistemHilang = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Splash sistem dipasang sebelum super.onCreate dan bertahan hanya sampai
-        // sesi login dan pilihan tema terbaca; sesudah itu animasi LarisSplash mengambil alih.
+        // sesi login dan pilihan tema terbaca; sesudah itu animasi FavrSplash mengambil alih.
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
         splash.setKeepOnScreenCondition {
             !sesiTerbaca || container.themeManager.modeTersimpan.value == null
         }
-        // Frame pertama LarisSplash sama persis dengan splash sistem, jadi splash sistem langsung dilepas.
+        // Frame pertama FavrSplash sama persis dengan splash sistem, jadi splash sistem langsung dilepas.
         splash.setOnExitAnimationListener {
             it.remove()
             splashSistemHilang.value = true

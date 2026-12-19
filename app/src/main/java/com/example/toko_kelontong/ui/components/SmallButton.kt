@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 enum class SmallButtonStyle { Lime, Outline, Translucent, Ink }
 
@@ -32,7 +32,7 @@ fun SmallButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val container = when (style) {
         SmallButtonStyle.Lime -> colors.accent
         SmallButtonStyle.Outline -> colors.card

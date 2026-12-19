@@ -30,8 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.theme.Elevation
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import kotlinx.coroutines.delay
 
@@ -83,7 +83,7 @@ fun ToastHost(state: ToastState, modifier: Modifier = Modifier) {
 
 @Composable
 private fun KartuToast(pesan: PesanToast, onTutup: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val muncul = remember { MutableTransitionState(false).apply { targetState = true } }
 
     LaunchedEffect(pesan.id) {
@@ -114,9 +114,9 @@ private fun KartuToast(pesan: PesanToast, onTutup: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 val (ikon, latar, warnaIkon) = when (pesan.jenis) {
-                    JenisToast.Sukses -> Triple(LarisIcons.Check, colors.sage, colors.onAccent)
-                    JenisToast.Error -> Triple(LarisIcons.Alert, colors.dangerSoft, colors.danger)
-                    JenisToast.Info -> Triple(LarisIcons.Info, colors.accent, colors.onAccent)
+                    JenisToast.Sukses -> Triple(FavrIcons.Check, colors.sage, colors.onAccent)
+                    JenisToast.Error -> Triple(FavrIcons.Alert, colors.dangerSoft, colors.danger)
+                    JenisToast.Info -> Triple(FavrIcons.Info, colors.accent, colors.onAccent)
                 }
                 Surface(Modifier.size(28.dp), shape = MaterialTheme.shapes.small, color = latar, contentColor = warnaIkon) {
                     Box(contentAlignment = Alignment.Center) {

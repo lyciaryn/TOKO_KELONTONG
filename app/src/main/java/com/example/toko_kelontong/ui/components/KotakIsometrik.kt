@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import kotlin.math.abs
 
 /**
@@ -41,8 +41,8 @@ fun Color.campur(k: Float): Color = lerp(this, if (k < 0) Color.Black else Color
 /** Warna kategori untuk produk: sama seperti thumbnail lama (urutan tone berdasarkan id kategori). */
 @Composable
 fun warnaKategori(idKategori: Int?): Color {
-    val tones = LarisTheme.colors.tones
-    return if (idKategori == null) LarisTheme.colors.mist else tones[idKategori.mod(tones.size)]
+    val tones = FavrTheme.colors.tones
+    return if (idKategori == null) FavrTheme.colors.mist else tones[idKategori.mod(tones.size)]
 }
 
 /**

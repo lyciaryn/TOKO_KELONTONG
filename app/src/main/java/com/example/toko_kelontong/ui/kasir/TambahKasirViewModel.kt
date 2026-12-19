@@ -39,7 +39,7 @@ class TambahKasirViewModel(private val repository: KasirRepository) : ViewModel(
     fun ubahPassword(v: String) = _state.update { it.copy(password = v, passwordError = null) }
 
     /** Tombol "Acak": isi password sementara seperti "toko-4821". */
-    fun acakPassword() = ubahPassword(buatPasswordSementara(listOf("kasir", "toko", "laris", "warung").random()))
+    fun acakPassword() = ubahPassword(buatPasswordSementara(listOf("kasir", "toko", "favr", "warung").random()))
 
     fun simpan() {
         val s = _state.value

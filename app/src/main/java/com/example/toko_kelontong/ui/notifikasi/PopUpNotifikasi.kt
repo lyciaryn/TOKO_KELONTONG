@@ -33,8 +33,8 @@ import com.example.toko_kelontong.data.model.Notifikasi
 import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.NotifikasiRepository
 import com.example.toko_kelontong.ui.theme.Elevation
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 import kotlinx.coroutines.delay
 
@@ -123,7 +123,7 @@ fun PopUpNotifikasiHost(
 
 @Composable
 private fun KartuPopUp(n: Notifikasi, onBuka: () -> Unit, onHilang: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val gaya = gayaTipe(n.tipe)
     val muncul = remember { MutableTransitionState(false).apply { targetState = true } }
 
@@ -154,8 +154,8 @@ private fun KartuPopUp(n: Notifikasi, onBuka: () -> Unit, onHilang: () -> Unit) 
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(LarisIcons.Store, null, Modifier.size(12.dp), tint = colors.ink3)
-                        Text("Laris · ${gaya.label} · sekarang", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
+                        Icon(FavrIcons.Store, null, Modifier.size(12.dp), tint = colors.ink3)
+                        Text("FAVR · ${gaya.label} · sekarang", style = MaterialTheme.typography.labelSmall, color = colors.ink3)
                     }
                     Text(n.judul, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(n.pesan, style = MaterialTheme.typography.bodySmall, color = colors.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)

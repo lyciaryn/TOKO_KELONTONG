@@ -32,8 +32,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Kartu putih berisi beberapa [MenuRow] yang dipisah garis tipis, seperti menu di prototype. */
@@ -42,7 +42,7 @@ fun MenuGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     Surface(
         modifier = modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        color = LarisTheme.colors.card,
+        color = FavrTheme.colors.card,
     ) {
         Column(content = content)
     }
@@ -58,7 +58,7 @@ fun MenuRow(
     showDivider: Boolean = false,
     danger: Boolean = false,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val tint = if (danger) colors.danger else colors.ink
     Column {
         if (showDivider) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = colors.line)
@@ -90,7 +90,7 @@ fun MenuRow(
                         )
                     }
                 }
-                Icon(LarisIcons.ChevR, contentDescription = null, tint = colors.ink3)
+                Icon(FavrIcons.ChevR, contentDescription = null, tint = colors.ink3)
             }
         }
     }
@@ -102,7 +102,7 @@ fun SwitchGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     Surface(
         modifier = modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
         shape = MaterialTheme.shapes.large,
-        color = LarisTheme.colors.card,
+        color = FavrTheme.colors.card,
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), content = content)
     }
@@ -120,7 +120,7 @@ fun SwitchRow(
     /** Ikon dalam kotak 40x40 di kiri (".paylist .mi-ic"), mis. di daftar metode pembayaran. */
     icon: ImageVector? = null,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column {
         if (showDivider) HorizontalDivider(color = colors.line)
         Row(
@@ -148,7 +148,7 @@ fun SwitchRow(
 /** Saklar 44x26 seperti prototype: abu-abu saat mati, gelap dengan bulatan lime saat menyala (di mode gelap: latar terang, bulatan gelap). */
 @Composable
 internal fun Saklar(checked: Boolean) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val geser by animateDpAsState(if (checked) 18.dp else 0.dp, label = "geser")
     val latar by animateColorAsState(if (checked) colors.ink else colors.track, label = "latar")
     val bulatan by animateColorAsState(if (checked) colors.knobOn else colors.knobOff, label = "bulatan")

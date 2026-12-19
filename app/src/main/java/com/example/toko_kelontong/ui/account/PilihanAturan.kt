@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.softShadow
 
 /** Pilihan cepat di Pengaturan, sama dengan chip di prototype. */
@@ -46,7 +46,7 @@ internal fun KartuPilihanAturan(
     keterangan: String,
     onPilih: (Double) -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = MaterialTheme.shapes.large
     Surface(Modifier.fillMaxWidth().softShadow(shape), shape = shape, color = colors.card) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

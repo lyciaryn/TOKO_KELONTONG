@@ -32,16 +32,16 @@ import com.example.toko_kelontong.ui.components.Banner
 import com.example.toko_kelontong.ui.components.DangerButton
 import com.example.toko_kelontong.ui.components.FieldFrame
 import com.example.toko_kelontong.ui.components.GhostButton
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.SheetActions
 import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SheetIconTone
 import com.example.toko_kelontong.ui.components.SheetTitle
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun CategorySheetHost(
@@ -54,11 +54,11 @@ fun CategorySheetHost(
     onShowProducts: (Int) -> Unit,
 ) {
     val sheet = state.sheet ?: return
-    LarisSheet(onDismiss = onDismiss) {
+    FavrSheet(onDismiss = onDismiss) {
         when (sheet) {
             is CategorySheet.Editor -> EditorContent(sheet, state.busy, onNameChange, onColorChange, onSave)
             is CategorySheet.ConfirmDelete -> {
-                SheetIcon(LarisIcons.Trash)
+                SheetIcon(FavrIcons.Trash)
                 SheetHeading(
                     "Hapus ${sheet.category.nama}?",
                     "Kategori ini kosong dan akan dihapus permanen.",
@@ -74,7 +74,7 @@ fun CategorySheetHost(
                 }
             }
             is CategorySheet.InUse -> {
-                SheetIcon(LarisIcons.Alert, SheetIconTone.Lime)
+                SheetIcon(FavrIcons.Alert, SheetIconTone.Lime)
                 SheetHeading(
                     "${sheet.category.nama} masih dipakai",
                     "Ada ${sheet.category.jumlahProduk} produk di kategori ini. " +
@@ -106,7 +106,7 @@ private fun EditorContent(
 ) {
     SheetTitle(if (editor.editing == null) "Kategori baru" else "Ubah kategori")
     editor.formError?.let { Banner(it, isError = true) }
-    LarisTextField(
+    FavrTextField(
         label = "Nama kategori",
         value = editor.name,
         onValueChange = onNameChange,
@@ -121,7 +121,7 @@ private fun EditorContent(
         text = if (busy) "Menyimpan..." else "Simpan kategori",
         onClick = onSave,
         enabled = !busy,
-        leadingIcon = if (busy) null else LarisIcons.Check,
+        leadingIcon = if (busy) null else FavrIcons.Check,
     )
 }
 
@@ -140,7 +140,7 @@ private fun ColorSwatches(selected: String, onSelect: (String) -> Unit) {
 
 @Composable
 private fun ColorSwatch(color: Color, selected: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val scale by animateFloatAsState(if (selected) 1.05f else 1f, tween(200), label = "swatch")
     val shape = RoundedCornerShape(12.dp)
     Box(

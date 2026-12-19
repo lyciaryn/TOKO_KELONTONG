@@ -66,9 +66,9 @@ import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.SmallButton
 import com.example.toko_kelontong.ui.components.SmallButtonStyle
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 private val REQUIRED_COLUMNS = listOf("nama", "kategori", "harga_beli", "harga_jual", "stok", "satuan")
 private val OPTIONAL_COLUMNS = listOf("barcode", "stok_minimum", "harga_beli_kemasan", "isi_kemasan", "tgl_kedaluwarsa")
@@ -139,7 +139,7 @@ private fun IdleContent(
 
 @Composable
 private fun TemplateCard(onDownload: (String) -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     ReportCard(color = colors.accent, elevated = false) {
         CardHeader(
             title = "Template impor produk",
@@ -153,7 +153,7 @@ private fun TemplateCard(onDownload: (String) -> Unit) {
                     .background(colors.onAccent, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(LarisIcons.File, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
+                Icon(FavrIcons.File, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -162,14 +162,14 @@ private fun TemplateCard(onDownload: (String) -> Unit) {
                 onClick = { onDownload("csv") },
                 modifier = Modifier.weight(1f),
                 style = SmallButtonStyle.Translucent,
-                icon = LarisIcons.Download,
+                icon = FavrIcons.Download,
             )
             SmallButton(
                 text = "Unduh Excel",
                 onClick = { onDownload("xlsx") },
                 modifier = Modifier.weight(1f),
                 style = SmallButtonStyle.Ink,
-                icon = LarisIcons.Download,
+                icon = FavrIcons.Download,
             )
         }
         Text(
@@ -197,7 +197,7 @@ private fun TemplateCard(onDownload: (String) -> Unit) {
 private fun ColumnFormatCard(onOpenGuide: () -> Unit) {
     ReportCard {
         CardHeader("Format kolom", "Baris pertama berisi nama kolom. Kolom hitam wajib diisi.") {
-            SmallButton("Panduan", onOpenGuide, style = SmallButtonStyle.Outline, icon = LarisIcons.Info)
+            SmallButton("Panduan", onOpenGuide, style = SmallButtonStyle.Outline, icon = FavrIcons.Info)
         }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -217,7 +217,7 @@ private fun ColumnFormatCard(onOpenGuide: () -> Unit) {
                 append(". Harga beli per satuan dihitung otomatis.")
             },
             style = MaterialTheme.typography.bodySmall,
-            color = LarisTheme.colors.ink3,
+            color = FavrTheme.colors.ink3,
             modifier = Modifier.padding(top = 8.dp),
         )
     }
@@ -225,7 +225,7 @@ private fun ColumnFormatCard(onOpenGuide: () -> Unit) {
 
 @Composable
 fun ColumnToken(name: String, required: Boolean) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Text(
         name,
         modifier = Modifier
@@ -242,7 +242,7 @@ fun ColumnToken(name: String, required: Boolean) {
 
 @Composable
 private fun DropZone(onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = RoundedCornerShape(22.dp)
     Column(
         modifier = Modifier
@@ -271,7 +271,7 @@ private fun DropZone(onClick: () -> Unit) {
                 .background(colors.accent, RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(LarisIcons.Upload, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(24.dp))
+            Icon(FavrIcons.Upload, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(24.dp))
         }
         Text(
             "Pilih file Excel atau CSV",
@@ -289,7 +289,7 @@ private fun DropZone(onClick: () -> Unit) {
 
 @Composable
 fun MistNote(text: AnnotatedString) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -297,7 +297,7 @@ fun MistNote(text: AnnotatedString) {
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(LarisIcons.Info, contentDescription = null, tint = colors.onMist, modifier = Modifier.size(18.dp))
+        Icon(FavrIcons.Info, contentDescription = null, tint = colors.onMist, modifier = Modifier.size(18.dp))
         Text(
             text,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.5.sp, lineHeight = 19.sp),
@@ -308,11 +308,11 @@ fun MistNote(text: AnnotatedString) {
 
 @Composable
 private fun UploadingContent(stage: ImportStage.Uploading) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.padding(horizontal = LarisDimens.screenPadding)) {
+        Box(Modifier.padding(horizontal = FavrDimens.screenPadding)) {
             FileChip(
-                icon = LarisIcons.File,
+                icon = FavrIcons.File,
                 title = stage.fileName,
                 subtitle = "Mengunggah dan memvalidasi ${stage.rows?.let { "$it baris" } ?: "file"}…",
             ) {
@@ -335,7 +335,7 @@ private fun DoneContent(stage: ImportStage.Done, onReset: () -> Unit, onShowProd
     val result = stage.result
     ScreenScrollColumn {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            FileChip(LarisIcons.Check, stage.fileName, "${result.berhasil + result.gagal} baris diproses")
+            FileChip(FavrIcons.Check, stage.fileName, "${result.berhasil + result.gagal} baris diproses")
             ResultCounters(result)
             if (result.barisGagal.isNotEmpty()) FailedRowsCard(result)
             if (result.produkBaru.isNotEmpty()) NewProductsCard(result)
@@ -349,7 +349,7 @@ private fun DoneContent(stage: ImportStage.Done, onReset: () -> Unit, onShowProd
 
 @Composable
 private fun ResultCounters(result: ImportResult) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Counter(result.berhasil, "baris berhasil diimpor", colors.sage, colors.onSage, colors.onAccent, Modifier.weight(1f))
         Counter(result.gagal, "baris gagal", colors.dangerSoft, colors.danger, colors.ink, Modifier.weight(1f))
@@ -381,7 +381,7 @@ private fun Counter(
 
 @Composable
 private fun FailedRowsCard(result: ImportResult) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val context = LocalContext.current
     val toast = LocalToast.current
     ReportCard {
@@ -394,7 +394,7 @@ private fun FailedRowsCard(result: ImportResult) {
                     toast.tampilkan("Laporan baris gagal disalin", JenisToast.Info)
                 },
                 style = SmallButtonStyle.Outline,
-                icon = LarisIcons.Copy,
+                icon = FavrIcons.Copy,
             )
         }
         result.barisGagal.forEach { row ->
@@ -429,14 +429,14 @@ private fun NewProductsCard(result: ImportResult) {
                         buildAnnotatedString {
                             append(product.nama)
                             if (product.dariKemasan) {
-                                withStyle(SpanStyle(color = LarisTheme.colors.ink3, fontSize = 12.sp)) {
+                                withStyle(SpanStyle(color = FavrTheme.colors.ink3, fontSize = 12.sp)) {
                                     append(" · beli ${formatRupiah(product.hargaBeli)} dari kemasan")
                                 }
                             }
                         },
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.5.sp),
-                        color = LarisTheme.colors.ink2,
+                        color = FavrTheme.colors.ink2,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -449,7 +449,7 @@ private fun NewProductsCard(result: ImportResult) {
 
 fun Context.copyToClipboard(text: String) {
     val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("Laris", text))
+    clipboard.setPrimaryClip(ClipData.newPlainText("FAVR", text))
 }
 
 private fun Context.readImportFile(uri: Uri): ImportFile {

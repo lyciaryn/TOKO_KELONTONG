@@ -4,7 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-val LarisShapes = Shapes(
+val FavrShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
@@ -12,7 +12,7 @@ val LarisShapes = Shapes(
     extraLarge = RoundedCornerShape(26.dp),
 )
 
-object LarisDimens {
+object FavrDimens {
     val screenPadding = 20.dp
     val itemSpacing = 8.dp
     val sectionSpacing = 12.dp

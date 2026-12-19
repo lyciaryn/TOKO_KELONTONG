@@ -43,16 +43,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 import com.example.toko_kelontong.ui.warung.Barang
 import com.example.toko_kelontong.ui.warung.Bendera
 import com.example.toko_kelontong.ui.warung.Rak
-import com.example.toko_kelontong.ui.warung.TandaLaris
+import com.example.toko_kelontong.ui.warung.TandaFavr
 import com.example.toko_kelontong.ui.warung.Tenda
 import com.example.toko_kelontong.ui.warung.fase
 import kotlinx.coroutines.flow.first
@@ -79,7 +80,7 @@ val LocalLogoLogin = staticCompositionLocalOf<LogoLogin?> { null }
 /**
  * Splash "warung buka" (sekitar 4 detik), tampil sekali setiap aplikasi dibuka, di atas layar pertama.
  * Frame pertamanya sama dengan splash sistem (pintu mist + tanda di tengah), lalu:
- * pintu gulung naik, tenda dan bendera turun, tulisan "laris" muncul, barang meloncat ke rak,
+ * pintu gulung naik, tenda dan bendera turun, tulisan "FAVR MaU Beli!" muncul, barang meloncat ke rak,
  * dan akhirnya logo terbang ke posisi logo di layar Login.
  *
  * Ketuk di mana saja untuk langsung ke bagian akhir. [tujuanLogo] null (sudah login, jadi
@@ -87,7 +88,7 @@ val LocalLogoLogin = staticCompositionLocalOf<LogoLogin?> { null }
  * [splashSistemHilang] supaya bagian awalnya tidak tertutup splash sistem.
  */
 @Composable
-fun LarisSplash(
+fun FavrSplash(
     tujuanLogo: Rect?,
     onSelesai: () -> Unit,
     modifier: Modifier = Modifier,
@@ -113,7 +114,7 @@ fun LarisSplash(
     }
 
     val t = waktu.value
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
 
     BoxWithConstraints(
         modifier
@@ -161,7 +162,7 @@ fun LarisSplash(
             )
         }
 
-        // 3. Tulisan "laris" dan slogan di bawah logo.
+        // 3. Tulisan "FAVR", slogan "MaU Beli!", dan keterangan di bawah logo.
         Column(
             Modifier
                 .align(Alignment.TopCenter)
@@ -169,13 +170,27 @@ fun LarisSplash(
                 .graphicsLayer { alpha = 1f - fase(t, MULAI_KELUAR, MULAI_KELUAR + 250) },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            KataLaris(t)
+            KataFavr(t)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "MaU Beli!",
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontStyle = FontStyle.Italic,
+                ),
+                color = colors.ink,
+                modifier = Modifier.graphicsLayer {
+                    val p = fase(t, 1750, 2150, EaseOutBack)
+                    translationY = (1f - p) * 16.dp.toPx()
+                    alpha = p.coerceIn(0f, 1f)
+                },
+            )
             Spacer(Modifier.height(10.dp))
             Text(
                 "Kasir & stok toko kelontong",
                 style = MaterialTheme.typography.bodyLarge,
                 color = colors.ink2,
-                modifier = Modifier.graphicsLayer { alpha = fase(t, 1950, 2350) },
+                modifier = Modifier.graphicsLayer { alpha = fase(t, 2150, 2550) },
             )
         }
 
@@ -210,7 +225,7 @@ fun LarisSplash(
         // 6. Logo: naik sambil bergoyang, lalu mengecil dan terbang ke logo Login.
         val angkat = fase(t, 1000, 1500, EaseOutCubic)
         val terbang = fase(t, MULAI_KELUAR, SELESAI, EaseInOutCubic)
-        TandaLaris(
+        TandaFavr(
             ukuran = 96.dp,
             modifier = Modifier
                 .align(Alignment.Center)
@@ -231,10 +246,10 @@ fun LarisSplash(
     }
 }
 
-/** "laris" dengan huruf naik satu per satu, lalu stabilo lime menyapu dari kiri ke kanan. */
+/** "FAVR" dengan huruf naik satu per satu, lalu stabilo lime menyapu dari kiri ke kanan. */
 @Composable
-private fun KataLaris(t: Float) {
-    val colors = LarisTheme.colors
+private fun KataFavr(t: Float) {
+    val colors = FavrTheme.colors
     val stabilo = if (LocalDarkTheme.current) colors.onLime else colors.accent
     val gaya = MaterialTheme.typography.headlineLarge.copy(
         fontSize = 50.sp,
@@ -243,7 +258,7 @@ private fun KataLaris(t: Float) {
         letterSpacing = 0.sp,
     )
     Row(
-        horizontalArrangement = Arrangement.spacedBy((-1.75).dp),
+        horizontalArrangement = Arrangement.spacedBy(1.dp),
         modifier = Modifier.drawBehind {
             val sapuan = fase(t, 1750, 2150, EaseInOutCubic)
             if (sapuan <= 0f) return@drawBehind
@@ -257,7 +272,7 @@ private fun KataLaris(t: Float) {
             )
         },
     ) {
-        "laris".forEachIndexed { i, huruf ->
+        "FAVR".forEachIndexed { i, huruf ->
             val p = fase(t, 1300 + 70 * i, 1750 + 70 * i, EaseOutBack)
             Text(
                 huruf.toString(),
@@ -276,7 +291,7 @@ private fun KataLaris(t: Float) {
 @Composable
 private fun Pintu(modifier: Modifier) {
     val gelap = LocalDarkTheme.current
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     // Sama dengan @color/splash_pintu (res/values/splash.xml dan values-night).
     val warnaPintu = if (gelap) Color(0xFF2E2E34) else Color(0xFFD8DFE9)
     val warnaBilah = Color.Black.copy(alpha = if (gelap) 0.30f else 0.07f)

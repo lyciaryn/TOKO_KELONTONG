@@ -18,9 +18,9 @@ import com.example.toko_kelontong.ui.components.ListHeader
 import com.example.toko_kelontong.ui.components.ScreenLayout
 import com.example.toko_kelontong.ui.components.SkeletonList
 import com.example.toko_kelontong.ui.components.screenContentPadding
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisIcons
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun UnitListScreen(viewModel: UnitViewModel, canManage: Boolean, onBack: () -> Unit) {
@@ -37,7 +37,7 @@ fun UnitListScreen(viewModel: UnitViewModel, canManage: Boolean, onBack: () -> U
         when (val current = state) {
             UiState.Loading -> SkeletonList()
             UiState.Empty -> EmptyState(
-                icon = LarisIcons.Box,
+                icon = FavrIcons.Box,
                 title = "Belum ada satuan",
                 message = "Satuan yang ditambahkan akan tampil di sini.",
             )
@@ -65,11 +65,11 @@ private fun UnitLazyList(
     onEdit: (Satuan) -> Unit,
     onDelete: (Satuan) -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = screenContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
+        verticalArrangement = Arrangement.spacedBy(FavrDimens.itemSpacing),
     ) {
         item(key = "head") {
             ListHeader("${units.size} satuan", "Satuan baru".takeIf { canManage }, onCreate)
@@ -78,7 +78,7 @@ private fun UnitLazyList(
             EntityRow(
                 title = "${unit.nama} (${unit.singkatan})",
                 subtitle = unitSummary(unit),
-                icon = LarisIcons.Box,
+                icon = FavrIcons.Box,
                 tone = colors.mist,
                 onEdit = { onEdit(unit) }.takeIf { canManage },
                 onDelete = { onDelete(unit) }.takeIf { canManage },
