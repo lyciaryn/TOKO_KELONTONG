@@ -317,6 +317,15 @@ class CashierViewModelTest {
     }
 
     @Test
+    fun `TC24b setelah tersimpan metode bayar kembali ke Tunai`() {
+        isiKeranjang()
+        vm.onPaymentMethodChange(PaymentMethod.Transfer)
+        transactionApi.response = okTrx(Transaction(nomor = "TRX-004"))
+        vm.submit()
+        assertEquals(PaymentMethod.Tunai, vm.state.value.paymentMethod)
+    }
+
+    @Test
     fun `TC25 metode bayar nonaktif tidak bisa dipilih`() {
         cashierApi.paymentMethods = PaymentMethods(
             tunai = PaymentMethodInfo("Tunai", aktif = true),

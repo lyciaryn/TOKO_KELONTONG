@@ -79,11 +79,13 @@ data class FormTutupKas(
         /** Form kosong dengan modal awal dari server (tutup kas terakhir atau bawaan toko). */
         fun baru(modalAwalSaran: Double) = FormTutupKas(modalAwal = rupiahTanpaSimbol(modalAwalSaran))
 
-        /** Hitung ulang: mulai dari isian tutup kas yang sudah tersimpan hari ini. */
+        /**
+         * Hitung ulang: modal dan pecahan diambil dari tutup kas tersimpan hari ini.
+         * Catatan dikosongkan karena penyebab selisih bisa berbeda setelah dihitung ulang.
+         */
         fun dari(tutupKas: TutupKas) = FormTutupKas(
             modalAwal = rupiahTanpaSimbol(tutupKas.modalAwal),
             jumlah = tutupKas.rincianPecahan.filter { it.jumlah > 0 }.associate { it.pecahan to it.jumlah },
-            catatan = tutupKas.catatan.orEmpty(),
         )
 
         private fun rupiahTanpaSimbol(nilai: Double) = formatHarga(nilai.toLong().toString())
