@@ -216,13 +216,13 @@ Interface Retrofit ada di [`data/api/`](app/src/main/java/com/example/toko_kelon
 - [x] Tambah, ubah, dan hapus produk serta kategori (unggah gambar, khusus pemilik)
 - [x] Layar Kategori & data dengan tab Kategori, Impor, dan Ekspor
 - [x] Kelola satuan (tambah, ubah, hapus) dan tautan kelola kategori/satuan di form produk
-- [ ] Layar kasir/keranjang dan transaksi
-- [ ] Riwayat dan detail transaksi
-- [ ] Dashboard dan laporan
-- [ ] Kelola akun kasir
-- [ ] Impor/ekspor Excel/CSV
-- [ ] Fitur inovasi (pilih 1-2)
-- [ ] Pembatasan menu berdasarkan peran
+- [x] Layar kasir/keranjang dan transaksi
+- [x] Riwayat dan detail transaksi
+- [x] Dashboard dan laporan
+- [x] Kelola akun kasir
+- [x] Impor/ekspor Excel/CSV
+- [x] Fitur inovasi (pilih 1-2)
+- [x] Pembatasan menu berdasarkan peran
 
 ## Catatan Keamanan
 
