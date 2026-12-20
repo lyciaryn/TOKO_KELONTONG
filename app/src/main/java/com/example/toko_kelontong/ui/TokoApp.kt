@@ -37,6 +37,7 @@ import com.example.toko_kelontong.ui.components.ToastHost
 import com.example.toko_kelontong.ui.components.ToastState
 import com.example.toko_kelontong.ui.history.historyGraph
 import com.example.toko_kelontong.ui.home.homeGraph
+import com.example.toko_kelontong.ui.navigation.MainTabs
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.notifikasi.PopUpNotifikasiHost
 import com.example.toko_kelontong.ui.report.reportGraph
@@ -89,6 +90,8 @@ fun TokoApp(
                 val route = navController.currentDestination?.route
                 if (!loggedIn && route != null && route !in Routes.Auth) {
                     navController.navigate(Routes.LOGIN) { popUpTo(0) }
+                    // Buang state tab yang tersimpan supaya akun berikutnya tidak melihat data akun sebelumnya.
+                    MainTabs.forEach { navController.clearBackStack(it.route) }
                 }
             }
     }
