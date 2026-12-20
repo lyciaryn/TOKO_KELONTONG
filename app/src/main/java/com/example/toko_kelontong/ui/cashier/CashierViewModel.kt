@@ -413,6 +413,10 @@ class CashierViewModel(
                             cashReceived = "",
                             qrisConfirmed = false,
                             note = "",
+                            // Transaksi berikutnya mulai lagi dari metode bawaan, bukan metode terakhir.
+                            paymentMethod = PaymentMethod.entries
+                                .firstOrNull { m -> it.paymentMethods?.infoOf(m)?.aktif != false }
+                                ?: PaymentMethod.Tunai,
                             receipt = result.data,
                             productsVersion = it.productsVersion + 1, // stok sudah berubah
                         )
