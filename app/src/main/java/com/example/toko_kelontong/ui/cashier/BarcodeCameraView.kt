@@ -130,8 +130,15 @@ private fun analyze(proxy: ImageProxy, scanner: BarcodeScanner, onFound: (String
     val input = InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees)
     scanner.process(input)
         .addOnSuccessListener { barcodes ->
-            barcodes.firstNotNullOfOrNull { it.rawValue }?.let(onFound)
+            barcodes.firstNotNullOfOrNull { b -> b.rawValue?.let { samakanBarcode(b.format, it) } }?.let(onFound)
         }
         // Frame wajib ditutup, kalau tidak kamera berhenti mengirim frame baru.
         .addOnCompleteListener { proxy.close() }
 }
+
+/**
+ * EAN-13 yang diawali 0 dibaca ML Kit sebagai UPC-A 12 digit (0 di depan hilang).
+ * Barcode produk disimpan 13 digit, jadi tambahkan lagi 0-nya supaya bisa dicari.
+ */
+internal fun samakanBarcode(format: Int, nilai: String): String =
+    if (format == Barcode.FORMAT_UPC_A && nilai.length == 12 && nilai.all { it.isDigit() }) "0$nilai" else nilai
