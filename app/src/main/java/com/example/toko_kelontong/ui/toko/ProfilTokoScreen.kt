@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.toko_kelontong.ui.account.Bagian
@@ -66,6 +68,7 @@ fun ProfilTokoScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectFormEvents(viewModel.events)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.muatRingkasanJam() }
 
     ScreenLayout(
         title = "Profil toko",

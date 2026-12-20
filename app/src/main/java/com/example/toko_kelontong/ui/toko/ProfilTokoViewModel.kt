@@ -79,6 +79,11 @@ class ProfilTokoViewModel(private val repository: TokoRepository) : ViewModel() 
             val status = repository.status()
             if (status is ApiResult.Success) _state.update { it.copy(status = status.data) }
         }
+        muatRingkasanJam()
+    }
+
+    /** Dipanggil lagi saat kembali dari layar Jam operasional supaya ringkasannya ikut berubah. */
+    fun muatRingkasanJam() {
         viewModelScope.launch {
             val jam = repository.jamOperasional()
             if (jam is ApiResult.Success) _state.update { it.copy(ringkasanJam = jam.data?.jadwal?.let(JadwalToko::ringkasan)) }
