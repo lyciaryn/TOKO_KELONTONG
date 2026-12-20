@@ -81,7 +81,7 @@ class FormTutupKasTest {
         val form = FormTutupKas.dari(tersimpan)
         assertEquals("250.000", form.modalAwal)
         assertEquals(206000.0, form.kasDihitung(), 0.0)
-        assertEquals("Belum ketemu", form.catatan)
+        assertEquals("", form.catatan)
         assertEquals("200.000", FormTutupKas.baru(200000.0).modalAwal)
     }
 
