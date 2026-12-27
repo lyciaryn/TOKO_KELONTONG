@@ -1,5 +1,6 @@
 package com.example.toko_kelontong
 
+import com.example.toko_kelontong.ui.common.formatHarga
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
 import org.junit.Assert.assertEquals
@@ -34,5 +35,11 @@ class FormattersTest {
         assertEquals("1,5", formatQuantity(1.5))
         assertEquals("0,25", formatQuantity(0.25))
         assertEquals("10", formatQuantity(10.0))
+    }
+
+    @Test
+    fun `formatHarga tidak gagal untuk angka yang sangat panjang`() {
+        assertEquals("20.000", formatHarga("20000"))
+        assertEquals("999.999.999.999.999", formatHarga("9".repeat(25)))
     }
 }

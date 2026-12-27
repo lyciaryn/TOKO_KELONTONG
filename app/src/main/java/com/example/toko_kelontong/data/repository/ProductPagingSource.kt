@@ -47,6 +47,8 @@ class ProductPagingSource(
     private val onTotal: (PageMeta) -> Unit = {},
 ) : PagingSource<Int, Product>() {
 
+    private val penyaring = PenyaringGanda<Product> { it.id }
+
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Product> {
         val page = params.key ?: FIRST_PAGE
         val result = safeRequest {
@@ -65,7 +67,7 @@ class ProductPagingSource(
             is ApiResult.Success -> result.data?.let { body ->
                 onTotal(body.meta)
                 LoadResult.Page(
-                    data = body.data,
+                    data = penyaring.saring(page, body.data),
                     prevKey = (page - 1).takeIf { page > FIRST_PAGE },
                     nextKey = (page + 1).takeIf { page < body.meta.lastPage },
                 )

@@ -115,8 +115,11 @@ class ExportViewModel(private val repository: ReportRepository) : ViewModel() {
             val event = when (val result = repository.export(from, to, ExportFormat.Csv.extension)) {
                 is ApiResult.Error -> FormEvent.Failure(result.message)
                 is ApiResult.Success -> {
-                    copy((result.data ?: ByteArray(0)).decodeToString())
-                    FormEvent.Success("Isi laporan CSV disalin")
+                    // Papan klip Android menolak teks sekitar 1 MB ke atas dengan melempar exception.
+                    runCatching { copy((result.data ?: ByteArray(0)).decodeToString()) }.fold(
+                        { FormEvent.Success("Isi laporan CSV disalin") },
+                        { FormEvent.Failure("Laporan terlalu besar untuk disalin. Pakai berkas yang sudah diekspor.") },
+                    )
                 }
             }
             _events.send(event)

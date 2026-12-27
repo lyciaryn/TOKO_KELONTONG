@@ -60,7 +60,7 @@ data class KotakPotong(val x: Float, val y: Float, val sisi: Float) {
  * produk hanya bisa lewat kamera, tidak bisa membaca gambar yang sudah ada.
  */
 suspend fun bacaQrisDariGambar(context: Context, uri: Uri): HasilBacaGambar {
-    val foto = withContext(Dispatchers.IO) { muatFoto(context, uri) }
+    val foto = withContext(Dispatchers.IO) { runCatching { muatFoto(context, uri) }.getOrNull() }
         ?: return HasilBacaGambar.Gagal("Gambar tidak dapat dibuka. Pilih foto JPG atau PNG.")
 
     val kode = try {
