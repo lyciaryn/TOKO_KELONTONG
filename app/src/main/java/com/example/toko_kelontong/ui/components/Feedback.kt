@@ -3,8 +3,10 @@ package com.example.toko_kelontong.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -79,30 +81,36 @@ private fun MessageState(
     modifier: Modifier = Modifier,
     action: @Composable () -> Unit = {},
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 36.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(96.dp)
-                .clip(RoundedCornerShape(32.dp))
-                .background(iconContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, Modifier.size(38.dp), tint = iconTint)
+    // Di dalam halaman atau lembar yang sudah bisa digulir, tingginya tidak terbatas. Compose
+    // melarang verticalScroll di sana (aplikasi berhenti), jadi pesan cukup setinggi isinya.
+    BoxWithConstraints(modifier) {
+        val ukuran = if (constraints.hasBoundedHeight) {
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        } else {
+            Modifier.fillMaxWidth()
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text(
-            message,
-            modifier = Modifier.widthIn(max = 280.dp),
-            color = FavrTheme.colors.ink2,
-            textAlign = TextAlign.Center,
-        )
-        action()
+        Column(
+            modifier = ukuran.padding(horizontal = 24.dp, vertical = 36.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(RoundedCornerShape(32.dp))
+                    .background(iconContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, null, Modifier.size(38.dp), tint = iconTint)
+            }
+            Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(
+                message,
+                modifier = Modifier.widthIn(max = 280.dp),
+                color = FavrTheme.colors.ink2,
+                textAlign = TextAlign.Center,
+            )
+            action()
+        }
     }
 }

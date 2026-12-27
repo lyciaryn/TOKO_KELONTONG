@@ -12,8 +12,11 @@ fun formatRupiah(value: Double): String =
 fun formatQuantity(value: Double): String =
     BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',')
 
-/** Format angka dengan pemisah ribuan titik, mis. "20000" -> "20.000". */
+/** Lebih dari 18 digit tidak muat di Long; 15 digit jauh di atas harga yang diterima server. */
+private const val MAKS_DIGIT_HARGA = 15
+
+/** Format angka dengan pemisah ribuan titik, mis. "20000" -> "20.000". Digit berlebih dibuang. */
 fun formatHarga(value: String): String {
-    val digits = value.filter { it.isDigit() }
+    val digits = value.digitsOnly(MAKS_DIGIT_HARGA)
     return if (digits.isEmpty()) "" else NumberFormat.getIntegerInstance(indonesia).format(digits.toLong())
 }

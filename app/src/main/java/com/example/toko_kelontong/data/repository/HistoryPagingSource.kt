@@ -18,6 +18,8 @@ class HistoryPagingSource(
     private val onSummary: (HistorySummary) -> Unit = {},
 ) : PagingSource<Int, HistoryRow>() {
 
+    private val penyaring = PenyaringGanda<HistoryRow> { it.id }
+
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, HistoryRow> {
         val page = params.key ?: FIRST_PAGE
         val result = safeRequest {
@@ -34,7 +36,7 @@ class HistoryPagingSource(
                 // Ringkasan sama untuk semua halaman, cukup diambil dari halaman pertama.
                 if (page == FIRST_PAGE) onSummary(body.ringkasan)
                 LoadResult.Page(
-                    data = body.data,
+                    data = penyaring.saring(page, body.data),
                     prevKey = null,
                     nextKey = (page + 1).takeIf { page < body.meta.lastPage },
                 )
