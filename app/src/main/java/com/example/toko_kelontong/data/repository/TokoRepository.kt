@@ -1,6 +1,7 @@
 package com.example.toko_kelontong.data.repository
 
 import com.example.toko_kelontong.data.api.TokoApi
+import com.example.toko_kelontong.data.model.AturanToko
 import com.example.toko_kelontong.data.model.JadwalHari
 import com.example.toko_kelontong.data.model.JadwalHariInput
 import com.example.toko_kelontong.data.model.JamOperasional
@@ -49,6 +50,10 @@ class TokoRepository(private val api: TokoApi) {
     }
 
     suspend fun pembayaran(): ApiResult<PengaturanPembayaran> = safeApiCall { api.pembayaran() }
+
+    suspend fun aturan(): ApiResult<AturanToko> = safeApiCall { api.aturan() }
+
+    suspend fun ubahAturan(aturan: AturanToko): ApiResult<AturanToko> = safeApiCall { api.ubahAturan(aturan) }
 
     suspend fun ubahPembayaran(tunai: Boolean, transfer: Boolean, qris: Boolean): ApiResult<PengaturanPembayaran> =
         safeApiCall { api.ubahPembayaran(UbahMetodePembayaranRequest(tunai, transfer, qris)) }

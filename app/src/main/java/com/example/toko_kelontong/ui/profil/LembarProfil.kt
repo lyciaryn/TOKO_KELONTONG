@@ -13,8 +13,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.toko_kelontong.ui.components.Banner
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.PrimaryButton
 import com.example.toko_kelontong.ui.components.SheetTitle
 
@@ -33,22 +33,22 @@ fun LembarEditProfil(
     LaunchedEffect(Unit) { viewModel.muat() }
     LaunchedEffect(state.pesanSukses) { state.pesanSukses?.let(onBerhasil) }
 
-    LarisSheet(onDismiss = onTutup) {
+    FavrSheet(onDismiss = onTutup) {
         SheetTitle("Edit profil")
         if (state.isLoading) {
             Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            return@LarisSheet
+            return@FavrSheet
         }
         state.errorMessage?.let { Banner(it, isError = true) }
-        LarisTextField(
+        FavrTextField(
             label = "Nama lengkap",
             value = state.nama,
             onValueChange = viewModel::ubahNama,
             error = state.namaError,
         )
-        LarisTextField(
+        FavrTextField(
             label = "Nomor HP",
             value = state.noHp,
             onValueChange = viewModel::ubahNoHp,
@@ -76,10 +76,10 @@ fun LembarUbahPassword(
     LaunchedEffect(Unit) { viewModel.mulai() }
     LaunchedEffect(state.pesanSukses) { state.pesanSukses?.let(onBerhasil) }
 
-    LarisSheet(onDismiss = onTutup) {
+    FavrSheet(onDismiss = onTutup) {
         SheetTitle("Ubah password")
         state.errorMessage?.let { Banner(it, isError = true) }
-        LarisTextField(
+        FavrTextField(
             label = "Password saat ini",
             value = state.passwordLama,
             onValueChange = viewModel::ubahPasswordLama,
@@ -87,7 +87,7 @@ fun LembarUbahPassword(
             keyboardType = KeyboardType.Password,
             isPassword = true,
         )
-        LarisTextField(
+        FavrTextField(
             label = "Password baru",
             value = state.passwordBaru,
             onValueChange = viewModel::ubahPasswordBaru,
@@ -96,7 +96,7 @@ fun LembarUbahPassword(
             keyboardType = KeyboardType.Password,
             isPassword = true,
         )
-        LarisTextField(
+        FavrTextField(
             label = "Ulangi password baru",
             value = state.konfirmasi,
             onValueChange = viewModel::ubahKonfirmasi,

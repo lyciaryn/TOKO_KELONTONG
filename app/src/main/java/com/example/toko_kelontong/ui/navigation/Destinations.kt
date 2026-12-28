@@ -12,15 +12,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
-import com.example.toko_kelontong.ui.components.LarisBottomBar
+import com.example.toko_kelontong.ui.components.KecilkanSaatGulir
+import com.example.toko_kelontong.ui.components.FavrBottomBar
+import androidx.compose.runtime.remember
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.example.toko_kelontong.ui.components.LocalScreenBottomInset
 import com.example.toko_kelontong.ui.components.bottomBarInset
-import com.example.toko_kelontong.ui.theme.LarisDimens
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.latarBercahaya
 
 fun NavGraphBuilder.tabScreen(
     route: String,
@@ -32,16 +37,19 @@ fun NavGraphBuilder.tabScreen(
         exitTransition = { if (targetState.isDetail) pushExit() else ExitTransition.None },
         popEnterTransition = { if (initialState.isDetail) popEnter() else EnterTransition.None },
     ) {
-        Surface(Modifier.fillMaxSize()) {
-            Box {
+        Surface(Modifier.fillMaxSize().latarBercahaya(), color = Color.Transparent) {
+            // Bar mengecil saat isi layar digulir ke bawah.
+            val gulir = remember { KecilkanSaatGulir() }
+            Box(Modifier.nestedScroll(gulir)) {
                 CompositionLocalProvider(
                     LocalScreenBottomInset provides bottomBarInset(),
                     content = content,
                 )
-                LarisBottomBar(
+                FavrBottomBar(
                     items = MainTabs,
                     selectedRoute = route,
-                    onSelect = { navController.navigateToTab(it.route) },
+                    onSelect = { if (it.route != route) navController.navigateToTab(it.route) },
+                    kecil = gulir.kecil,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
@@ -62,10 +70,10 @@ fun NavGraphBuilder.detailScreen(
         popEnterTransition = { popEnter() },
         popExitTransition = { popExit() },
     ) { entry ->
-        Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.fillMaxSize().latarBercahaya(), color = Color.Transparent) {
             val systemBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             CompositionLocalProvider(
-                LocalScreenBottomInset provides systemBar + LarisDimens.screenPadding,
+                LocalScreenBottomInset provides systemBar + FavrDimens.screenPadding,
             ) {
                 content(entry)
             }

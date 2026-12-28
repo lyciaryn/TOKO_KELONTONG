@@ -25,7 +25,11 @@ fun rememberImagePicker(onResult: (ImagePickResult) -> Unit): () -> Unit {
     val scope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         if (uri != null) {
-            scope.launch { onResult(withContext(Dispatchers.IO) { context.readImage(uri) }) }
+            scope.launch {
+                // Foto bisa sudah dihapus atau belum terunduh dari cloud; membukanya melempar exception.
+                val hasil = withContext(Dispatchers.IO) { runCatching { context.readImage(uri) } }
+                onResult(hasil.getOrDefault(ImagePickResult.Rejected("Foto tidak dapat dibaca")))
+            }
         }
     }
     return { launcher.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }

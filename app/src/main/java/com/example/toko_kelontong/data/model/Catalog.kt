@@ -28,6 +28,10 @@ data class Product(
     val satuan: Satuan? = null,
     @SerializedName("foto_url") val gambar: String? = null,
     @SerializedName("kategori") val category: Category? = null,
+    @SerializedName("qty_di_keranjang") val qtyDiKeranjang: Double = 0.0,
+    @SerializedName("terjual_30_hari") val terjual30Hari: Double = 0.0,
+    /** 1, 2, atau 3 untuk tiga produk terlaris 30 hari terakhir; null untuk yang lain. */
+    @SerializedName("peringkat_terlaris") val peringkatTerlaris: Int? = null,
 )
 
 data class Satuan(
@@ -47,4 +51,13 @@ data class PageMeta(
     @SerializedName("current_page") val currentPage: Int = 1,
     @SerializedName("last_page") val lastPage: Int = 1,
     val total: Int = 0,
+    @SerializedName("jumlah_status") val jumlahStatus: JumlahStatus? = null,
+)
+
+/** Jumlah produk per status stok untuk pencarian + kategori yang sama (sheet Filter & urutkan). */
+data class JumlahStatus(
+    val semua: Int = 0,
+    val menipis: Int = 0,
+    val habis: Int = 0,
+    val kedaluwarsa: Int = 0,
 )

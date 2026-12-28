@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,11 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
@@ -43,9 +41,9 @@ fun ListHeader(countText: String, actionText: String?, onAction: () -> Unit) {
                 .weight(1f)
                 .padding(horizontal = 2.dp),
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
-            color = LarisTheme.colors.ink3,
+            color = FavrTheme.colors.ink3,
         )
-        if (actionText != null) SmallButton(actionText, onAction, icon = Icons.Outlined.Add)
+        if (actionText != null) SmallButton(actionText, onAction, icon = FavrIcons.Plus)
     }
 }
 
@@ -58,14 +56,14 @@ fun EntityRow(
     onEdit: (() -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = RoundedCornerShape(19.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(shape),
+            .kaca(shape),
         shape = shape,
-        color = colors.card,
+        color = Color.Transparent,
     ) {
         Row(
             Modifier.padding(start = 10.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
@@ -90,8 +88,8 @@ fun EntityRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (onEdit != null) RowAction(Icons.Outlined.Edit, "Ubah $title", onEdit)
-            if (onDelete != null) RowAction(Icons.Outlined.Delete, "Hapus $title", onDelete)
+            if (onEdit != null) RowAction(FavrIcons.Edit, "Ubah $title", onEdit)
+            if (onDelete != null) RowAction(FavrIcons.Trash, "Hapus $title", onDelete)
         }
     }
 }
@@ -102,8 +100,8 @@ private fun RowAction(icon: ImageVector, description: String, onClick: () -> Uni
         onClick = onClick,
         modifier = Modifier.size(36.dp),
         shape = RoundedCornerShape(12.dp),
-        color = LarisTheme.colors.paper,
-        contentColor = LarisTheme.colors.ink,
+        color = FavrTheme.colors.paper,
+        contentColor = FavrTheme.colors.ink,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, modifier = Modifier.size(17.dp))

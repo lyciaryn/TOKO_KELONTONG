@@ -60,6 +60,8 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    // Splash sistem (Android 12+ dan versi lama) yang menyambung ke animasi splash Compose
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
 
     implementation(platform(libs.androidx.compose.bom))
@@ -86,6 +88,12 @@ dependencies {
     implementation(libs.play.services.code.scanner)
     // Baca kode QR dari foto/poster QRIS yang dipilih dari galeri (modelnya diunduh lewat Play services)
     implementation(libs.play.services.mlkit.barcode.scanning)
+
+    // Pemindai barcode kasir yang terus terbuka: CameraX + ML Kit.
+    // ML Kit-nya memakai library play-services-mlkit-barcode-scanning di atas.
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

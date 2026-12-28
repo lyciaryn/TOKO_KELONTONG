@@ -13,9 +13,13 @@ import com.example.toko_kelontong.data.repository.ApiResult
 import com.example.toko_kelontong.data.repository.CashierRepository
 import com.example.toko_kelontong.data.repository.CategoryRepository
 import com.example.toko_kelontong.data.repository.ProductFilter
+import com.example.toko_kelontong.data.repository.Ketersediaan
 import com.example.toko_kelontong.data.repository.ProductRepository
+import com.example.toko_kelontong.data.repository.ProductSort
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +48,7 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class CashierViewModel(
     private val cashierRepository: CashierRepository,
-    productRepository: ProductRepository,
+    private val productRepository: ProductRepository,
     private val categoryRepository: CategoryRepository,
     session: Flow<Session>,
 ) : ViewModel() {
@@ -55,25 +59,82 @@ class CashierViewModel(
     private val _events = Channel<CashierEvent>(Channel.BUFFERED)
     val events: Flow<CashierEvent> = _events.receiveAsFlow()
 
-    /** Grid produk memakai Paging yang sama dengan tab Produk. */
+    /**
+     * Grid produk memakai Paging yang sama dengan tab Produk, ditambah filter "Atur layar kasir":
+     * ketersediaan dan urutan (bawaan Terlaris 30 hari). Filter ketersediaan bergantung pada isi
+     * keranjang, jadi grid dimuat ulang saat keranjang berubah selama filter itu aktif.
+     */
     val products: Flow<PagingData<Product>> = combine(
         _state.map { it.search.trim() }
             .distinctUntilChanged()
             .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS },
-        _state.map { it.categoryId }.distinctUntilChanged(),
-        ::ProductFilter,
-    )
+        _state.map { Triple(it.categoryId, it.ketersediaan, it.urut) }.distinctUntilChanged(),
+        _state.map { s -> if (s.ketersediaan == Ketersediaan.Semua) null else s.cart.items.map { it.productId to it.qty } }
+            .distinctUntilChanged(),
+    ) { search, (category, ketersediaan, urut), _ ->
+        ProductFilter(search, category, ketersediaan = ketersediaan) to urut
+    }
         .distinctUntilChanged()
-        .flatMapLatest(productRepository::products)
+        .flatMapLatest { (filter, urut) ->
+            productRepository.products(filter, urut) { meta -> _state.update { it.copy(jumlahProduk = meta.total) } }
+        }
         .cachedIn(viewModelScope)
+
+    // ---------- Sheet "Atur layar kasir" ----------
+
+    fun bukaAturLayar() {
+        val s = _state.value
+        ubahDraft(DraftKasir(s.categoryId, s.ketersediaan, s.urut, s.ringkas))
+    }
+
+    fun ubahDraft(baru: DraftKasir) {
+        val lama = _state.value.draft
+        _state.update { it.copy(draft = baru.copy(jumlah = null)) }
+        hitungDraft?.cancel()
+        hitungDraft = viewModelScope.launch {
+            if (lama != null) delay(150)
+            val hasil = productRepository.count(
+                ProductFilter(_state.value.search, baru.categoryId, ketersediaan = baru.ketersediaan),
+            )
+            if (hasil is ApiResult.Success) {
+                _state.update { s -> s.copy(draft = s.draft?.copy(jumlah = hasil.data?.total ?: 0)) }
+            }
+        }
+    }
+
+    fun aturUlangDraft() = ubahDraft(DraftKasir())
+
+    fun terapkanDraft() {
+        val d = _state.value.draft ?: return
+        _state.update { it.copy(categoryId = d.categoryId, ketersediaan = d.ketersediaan, urut = d.urut, ringkas = d.ringkas, draft = null) }
+    }
+
+    fun tutupAturLayar() {
+        hitungDraft?.cancel()
+        _state.update { it.copy(draft = null) }
+    }
+
+    /** Lencana filter di baris ringkasan ditekan: kembalikan filter itu ke bawaan. */
+    fun hapusKetersediaan() = _state.update { it.copy(ketersediaan = Ketersediaan.Semua) }
+    fun hapusUrutan() = _state.update { it.copy(urut = ProductSort.Terlaris) }
+
+    private var hitungDraft: Job? = null
 
     /** Panggilan keranjang dijalankan berurutan agar hasilnya tidak saling menimpa. */
     private val cartMutex = Mutex()
+
+    private var scanFeedbackSeq = 0L
 
     /** UUID id_permintaan transaksi yang sedang dibayar; dipakai ulang saat kirim ulang. */
     private var pendingRequestId: String? = null
 
     init {
+        // Masuk akun -> muat keranjang supaya lencana di tab Kasir langsung benar.
+        viewModelScope.launch {
+            session.map { it.isLoggedIn }
+                .distinctUntilChanged()
+                .collect { loggedIn -> if (loggedIn) loadCart() }
+        }
         // Keluar akun -> bersihkan keranjang dan data kasir lama dari layar.
         viewModelScope.launch {
             session.map { it.isLoggedIn }
@@ -173,6 +234,39 @@ class CashierViewModel(
         message(reason)
     }
 
+    // ---------- Pemindai terus-menerus (kamera tetap terbuka) ----------
+
+    fun onScannerOpened() {
+        _state.update { it.copy(scanFeedback = null) }
+    }
+
+    /**
+     * Kasir menekan tombol scan setelah barcode terbaca di kamera: tepat satu kali masuk keranjang
+     * per tekanan. Hasilnya ditampilkan sebagai [ScanFeedback], bukan toast, karena layar pemindai
+     * tetap terbuka.
+     */
+    fun onScanConfirmed(raw: String) {
+        val code = raw.trim()
+        val s = _state.value
+        if (s.cartBusy) return // tekanan beruntun saat permintaan sebelumnya belum selesai
+        when {
+            !CashierMath.looksLikeBarcode(code) -> showScanFeedback("Kode ini bukan barcode produk.", isError = true)
+            !s.storeOpen -> showScanFeedback(s.closedMessage, isError = true)
+            else -> cartCall(
+                onSuccess = { showScanFeedback(it ?: "Produk ditambahkan ke keranjang.", isError = false) },
+                onError = { showScanFeedback(it, isError = true) },
+            ) { cashierRepository.addBarcode(code) }
+        }
+    }
+
+    fun clearScanFeedback(id: Long) {
+        _state.update { if (it.scanFeedback?.id == id) it.copy(scanFeedback = null) else it }
+    }
+
+    private fun showScanFeedback(text: String, isError: Boolean) {
+        _state.update { it.copy(scanFeedback = ScanFeedback(++scanFeedbackSeq, text, isError)) }
+    }
+
     fun addByBarcode(barcode: String, clearSearch: Boolean = false) {
         if (!guardStoreOpen()) return
         cartCall(onSuccess = { serverMessage ->
@@ -184,14 +278,15 @@ class CashierViewModel(
 
     // ---------- Keranjang ----------
 
-    fun addProduct(product: Product) {
+    /** [onAdded] dipanggil setelah server menerima, mis. untuk menutup lembar detail produk. */
+    fun addProduct(product: Product, onAdded: () -> Unit = {}) {
         if (!guardStoreOpen()) return
         when {
             product.stokHabis || product.stok <= 0 ->
                 message("${product.nama} sedang habis.")
             product.stok - _state.value.qtyInCart(product.id) <= 0 ->
                 message("Semua stok ${product.nama} sudah di keranjang.")
-            else -> cartCall { cashierRepository.addProduct(product.id) }
+            else -> cartCall(onSuccess = { onAdded() }) { cashierRepository.addProduct(product.id) }
         }
     }
 
@@ -210,7 +305,12 @@ class CashierViewModel(
     }
 
     fun remove(item: CartItem) {
-        cartCall { cashierRepository.remove(item.productId) }
+        cartCall(onSuccess = { _events.trySend(CashierEvent.Removed(item)) }) { cashierRepository.remove(item.productId) }
+    }
+
+    /** "Urungkan": kembalikan produk yang baru dihapus dengan jumlah semula. */
+    fun undoRemove(item: CartItem) {
+        cartCall { cashierRepository.addProduct(item.productId, item.qty) }
     }
 
     /** Juga dipakai saat kasir membatalkan penjualan; stok tidak berubah. */
@@ -220,6 +320,7 @@ class CashierViewModel(
 
     private fun cartCall(
         onSuccess: (serverMessage: String?) -> Unit = {},
+        onError: (String) -> Unit = { message(it) },
         call: suspend () -> ApiResult<Cart>,
     ) {
         viewModelScope.launch {
@@ -232,7 +333,7 @@ class CashierViewModel(
                     }
                     is ApiResult.Error -> {
                         _state.update { it.copy(cartBusy = false) }
-                        message(result.message)
+                        onError(result.message)
                         if (result.code == HTTP_LOCKED) refreshStoreStatus()
                     }
                 }
@@ -264,6 +365,10 @@ class CashierViewModel(
 
     fun setCashReceived(amount: Long) = onCashReceivedChange(amount.toString())
 
+    fun onNoteChange(note: String) {
+        _state.update { it.copy(note = note.take(CashierMath.MAKS_CATATAN)) }
+    }
+
     fun onQrisConfirmedChange(confirmed: Boolean) {
         _state.update { it.copy(qrisConfirmed = confirmed, saveError = null) }
     }
@@ -293,6 +398,7 @@ class CashierViewModel(
             metodeBayar = s.paymentMethod.apiValue,
             uangDiterima = if (s.paymentMethod == PaymentMethod.Tunai) s.cashReceivedAmount else null,
             danaDikonfirmasi = if (s.paymentMethod == PaymentMethod.Qris) true else null,
+            catatan = CashierMath.catatanUntukApi(s.note),
         )
 
         _state.update { it.copy(isSaving = true, saveError = null) }
@@ -306,6 +412,11 @@ class CashierViewModel(
                             cart = Cart(), // server sudah mengosongkan keranjang
                             cashReceived = "",
                             qrisConfirmed = false,
+                            note = "",
+                            // Transaksi berikutnya mulai lagi dari metode bawaan, bukan metode terakhir.
+                            paymentMethod = PaymentMethod.entries
+                                .firstOrNull { m -> it.paymentMethods?.infoOf(m)?.aktif != false }
+                                ?: PaymentMethod.Tunai,
                             receipt = result.data,
                             productsVersion = it.productsVersion + 1, // stok sudah berubah
                         )
@@ -332,7 +443,7 @@ class CashierViewModel(
     fun startNewTransaction() {
         pendingRequestId = null
         _state.update {
-            it.copy(receipt = null, cashReceived = "", qrisConfirmed = false, saveError = null)
+            it.copy(receipt = null, cashReceived = "", qrisConfirmed = false, note = "", saveError = null)
         }
     }
 

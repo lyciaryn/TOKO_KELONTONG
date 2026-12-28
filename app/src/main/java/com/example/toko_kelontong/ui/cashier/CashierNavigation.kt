@@ -11,7 +11,6 @@ import androidx.navigation.NavHostController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.ui.navigation.Routes
 import com.example.toko_kelontong.ui.navigation.detailScreen
-import com.example.toko_kelontong.ui.navigation.navigateToTab
 import com.example.toko_kelontong.ui.navigation.tabScreen
 
 /**
@@ -24,6 +23,19 @@ fun NavGraphBuilder.cashierGraph(container: AppContainer, navController: NavHost
         CashierScreen(
             viewModel = cashierViewModel(container),
             onNext = { navController.navigate(Routes.CASHIER_CART) },
+            onOpenScanner = { navController.navigate(Routes.CASHIER_SCAN) },
+        )
+    }
+    detailScreen(Routes.CASHIER_SCAN) {
+        CashierScanScreen(
+            viewModel = cashierViewModel(container),
+            onBack = { navController.popBackStack() },
+            // Selesai memindai -> langsung ke keranjang; tombol kembali di sana kembali ke layar kasir.
+            onNext = {
+                navController.navigate(Routes.CASHIER_CART) {
+                    popUpTo(Routes.CASHIER_SCAN) { inclusive = true }
+                }
+            },
         )
     }
     detailScreen(Routes.CASHIER_CART) {
@@ -37,6 +49,7 @@ fun NavGraphBuilder.cashierGraph(container: AppContainer, navController: NavHost
         CashierPayScreen(
             viewModel = cashierViewModel(container),
             onBack = { navController.popBackStack() },
+            onPilihProduk = { navController.popBackStack(Routes.CASHIER, inclusive = false) },
             onSaved = {
                 // Buang layar keranjang dan bayar dari back stack.
                 navController.navigate(Routes.CASHIER_SUCCESS) { popUpTo(Routes.CASHIER) }
@@ -51,14 +64,14 @@ fun NavGraphBuilder.cashierGraph(container: AppContainer, navController: NavHost
                 viewModel.startNewTransaction()
                 navController.popBackStack(Routes.CASHIER, inclusive = false)
             },
-            // TODO FR-09: buka detail transaksi (GET /transaksi/{id}) setelah layar riwayat dibuat.
-            onViewReceipt = { navController.navigateToTab(Routes.HISTORY) },
+            onViewReceipt = { navController.navigate(Routes.detailTransaksi(it)) },
         )
     }
 }
 
+/** Dipakai juga oleh tab Produk supaya kasir bisa menambah produk ke keranjang yang sama. */
 @Composable
-private fun cashierViewModel(container: AppContainer): CashierViewModel {
+internal fun cashierViewModel(container: AppContainer): CashierViewModel {
     val activity = LocalActivity.current as ComponentActivity
     return viewModel(
         viewModelStoreOwner = activity,

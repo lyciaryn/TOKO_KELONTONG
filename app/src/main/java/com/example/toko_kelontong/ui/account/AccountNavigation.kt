@@ -1,6 +1,5 @@
 package com.example.toko_kelontong.ui.account
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,7 +11,10 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import com.example.toko_kelontong.AppContainer
 import com.example.toko_kelontong.data.local.Session
+import com.example.toko_kelontong.data.model.Notifikasi
+import com.example.toko_kelontong.ui.catalog.DataTab
 import com.example.toko_kelontong.ui.common.appViewModel
+import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.components.EmptyState
 import com.example.toko_kelontong.ui.components.JenisToast
 import com.example.toko_kelontong.ui.components.LocalToast
@@ -22,14 +24,16 @@ import com.example.toko_kelontong.ui.kasir.KelolaKasirViewModel
 import com.example.toko_kelontong.ui.kasir.TambahKasirScreen
 import com.example.toko_kelontong.ui.kasir.TambahKasirViewModel
 import com.example.toko_kelontong.ui.navigation.Routes
+import com.example.toko_kelontong.ui.navigation.detailScreen
+import com.example.toko_kelontong.ui.navigation.navigateToTab
+import com.example.toko_kelontong.ui.navigation.tabScreen
 import com.example.toko_kelontong.ui.notifikasi.NotifikasiScreen
 import com.example.toko_kelontong.ui.notifikasi.NotifikasiViewModel
-import com.example.toko_kelontong.ui.navigation.detailScreen
-import com.example.toko_kelontong.ui.navigation.tabScreen
 import com.example.toko_kelontong.ui.profil.GantiPasswordViewModel
 import com.example.toko_kelontong.ui.profil.LembarEditProfil
 import com.example.toko_kelontong.ui.profil.LembarUbahPassword
 import com.example.toko_kelontong.ui.profil.ProfilViewModel
+import com.example.toko_kelontong.ui.theme.FavrIcons
 import com.example.toko_kelontong.ui.toko.JamOperasionalScreen
 import com.example.toko_kelontong.ui.toko.JamOperasionalViewModel
 import com.example.toko_kelontong.ui.toko.MetodePembayaranScreen
@@ -62,7 +66,10 @@ fun NavGraphBuilder.accountGraph(
     detailScreen(Routes.PENGATURAN) {
         val pemilik = session().isPemilik
         val viewModel = appViewModel {
-            PengaturanViewModel(container.authRepository, container.kasirRepository, container.tokoRepository, pemilik)
+            PengaturanViewModel(
+                container.authRepository, container.kasirRepository, container.tokoRepository, pemilik,
+                container.productRepository, container.categoryRepository,
+            )
         }
         val profilViewModel = appViewModel { ProfilViewModel(container.authRepository) }
         val passwordViewModel = appViewModel { GantiPasswordViewModel(container.authRepository) }
@@ -90,6 +97,18 @@ fun NavGraphBuilder.accountGraph(
             onUbahNotifikasi = { kunci, nyala ->
                 viewModel.ubahPreferensi(kunci, nyala)
                 toast.tampilkan(if (nyala) "Alert diaktifkan" else "Alert dimatikan untuk akun Anda", JenisToast.Info)
+            },
+            onUbahAturan = { baru ->
+                val lama = state.aturan
+                viewModel.ubahAturan(baru)
+                toast.tampilkan(
+                    if (lama != null && baru.batasTransaksiBesar != lama.batasTransaksiBesar) {
+                        "Batas transaksi besar: ${PilihanAturan.labelBatas(baru.batasTransaksiBesar)}"
+                    } else {
+                        "Stok minimum bawaan produk baru: ${formatQuantity(baru.stokMinimumDefault)}"
+                    },
+                    JenisToast.Info,
+                )
             },
             onOpenProfilToko = { navController.navigate(Routes.PROFIL_TOKO) },
             onOpenJamOperasional = { navController.navigate(Routes.JAM_OPERASIONAL) },
@@ -151,19 +170,8 @@ fun NavGraphBuilder.accountGraph(
         NotifikasiScreen(
             viewModel = viewModel,
             onBack = { navController.popBackStack() },
-            // Buka layar yang berhubungan, seperti openNotif() di prototype. Pengaturan toko dan
-            // form produk khusus pemilik; untuk kasir notifikasinya cukup ditandai dibaca.
-            onBuka = { n ->
-                when {
-                    n.tipe == "pembayaran" && pemilik -> navController.navigate(Routes.METODE_PEMBAYARAN)
-                    n.tipe == "jam_operasional" && pemilik -> navController.navigate(Routes.JAM_OPERASIONAL)
-                    n.idProduk != null && pemilik -> navController.navigate(Routes.productForm(n.idProduk))
-                    n.tipe == "transaksi_besar" && pemilik -> navController.navigate(Routes.HISTORY) {
-                        popUpTo(Routes.HOME)
-                        launchSingleTop = true
-                    }
-                }
-            },
+            onBuka = { n -> navController.bukaNotifikasi(n, pemilik) },
+            onPengaturan = { navController.navigate(Routes.PENGATURAN) },
         )
     }
 
@@ -214,7 +222,7 @@ fun NavGraphBuilder.accountGraph(
 private fun AksesDitolak(judul: String) {
     ScreenLayout(title = judul) {
         EmptyState(
-            icon = Icons.Outlined.Lock,
+            icon = FavrIcons.Lock,
             title = "Akses ditolak",
             message = "Halaman ini hanya untuk pemilik toko.",
         )
@@ -223,3 +231,26 @@ private fun AksesDitolak(judul: String) {
 
 /** Kunci untuk menitipkan pesan antar-layar lewat savedStateHandle. */
 private const val PESAN_KASIR = "pesan_kasir"
+
+/**
+ * Buka layar yang berhubungan dengan notifikasi, seperti openNotif() di prototype. Dipakai layar
+ * Notifikasi dan pop-up notifikasi. Pengaturan toko dan form produk khusus pemilik; untuk kasir
+ * kebanyakan notifikasi cukup ditandai dibaca.
+ */
+internal fun NavHostController.bukaNotifikasi(n: Notifikasi, pemilik: Boolean) {
+    when {
+        n.tipe == "pembayaran" && pemilik -> navigate(Routes.METODE_PEMBAYARAN)
+        n.tipe == "pembayaran" -> navigateToTab(Routes.CASHIER)
+        (n.tipe == "keamanan" || n.tipe == "akun_kasir") && pemilik -> navigate(Routes.KELOLA_KASIR)
+        n.tipe == "impor" && pemilik -> navigate(Routes.categories(DataTab.Impor.key))
+        n.tipe == "perubahan_harga" && !pemilik -> navigateToTab(Routes.PRODUCTS)
+        n.tipe == "jam_operasional" && pemilik -> navigate(Routes.JAM_OPERASIONAL)
+        n.tipe == "tutup_kas" -> navigate(Routes.TUTUP_KAS)
+        n.idProduk != null && pemilik -> navigate(Routes.productForm(n.idProduk))
+        n.idTransaksi != null && pemilik -> navigate(Routes.detailTransaksi(n.idTransaksi))
+        n.tipe == "transaksi_besar" && pemilik -> navigate(Routes.HISTORY) {
+            popUpTo(Routes.HOME)
+            launchSingleTop = true
+        }
+    }
+}

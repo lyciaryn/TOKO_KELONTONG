@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tanda FAVR untuk splash sistem: kotak membulat 96dp (sudut 32dp) berisi simbol tas.
+  Kanvas 288dp adalah ukuran ikon splash Android 12+; tanda 96dp muat di lingkaran aman 192dp.
+  Bentuk simbolnya sama dengan SimbolFavr di ui/warung/TandaFavr.kt (ruang gambar 760 x 560).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:fillColor="@color/splash_tanda"
+        android:pathData="M128,96H160A32,32 0,0 1,192 128V160A32,32 0,0 1,160 192H128A32,32 0,0 1,96 160V128A32,32 0,0 1,128 96Z" />
+    <group
+        android:pivotX="405"
+        android:pivotY="290"
+        android:scaleX="0.1052"
+        android:scaleY="0.1052"
+        android:translateX="-261"
+        android:translateY="-146">
+        <!-- Tiga garis kecepatan. -->
+        <path android:pathData="M135,212 L245,190" android:strokeColor="#D8DFE9" android:strokeWidth="36" android:strokeLineCap="round" />
+        <path android:pathData="M58,272 L198,262" android:strokeColor="#CFDECA" android:strokeWidth="40" android:strokeLineCap="round" />
+        <path android:pathData="M102,330 L172,327" android:strokeColor="#CFDECA" android:strokeWidth="32" android:strokeLineCap="round" />
+        <!-- Badan tas dan pegangan. -->
+        <path android:pathData="M200,410 L338,158 L676,206 L670,300" android:strokeColor="@color/splash_ikon" android:strokeWidth="44" android:strokeLineJoin="round" />
+        <path android:pathData="M405,182 L405,152 A101,101 0 0 1 607,152 L607,200" android:strokeColor="@color/splash_ikon" android:strokeWidth="44" android:strokeLineJoin="round" />
+        <!-- Lengkungan atas bergradasi mist ke lime. -->
+        <path android:pathData="M140,555 C170,470 300,400 470,368 C600,345 700,320 768,232 C772,300 745,360 705,385 C600,397 420,407 300,442 C220,467 175,510 140,555 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="140" android:startY="0" android:endX="770" android:endY="0">
+                    <item android:offset="0" android:color="#D8DFE9" />
+                    <item android:offset="1" android:color="#EFF0A3" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Lengkungan bawah. -->
+        <path android:pathData="M232,474 C330,440 460,412 600,400 L748,386 C725,430 692,447 640,456 C540,462 400,448 232,474 Z" android:fillColor="@color/splash_ikon" />
+    </group>
+</vector>

@@ -24,8 +24,13 @@ class ThemeManager(context: Context) {
     private val store = context.applicationContext.settingsDataStore
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    val mode: StateFlow<ThemeMode> = store.data
+    /** Null selama pilihan tema belum terbaca dari penyimpanan; splash sistem menunggu ini. */
+    val modeTersimpan: StateFlow<ThemeMode?> = store.data
         .map { prefs -> ThemeMode.entries.find { it.name == prefs[KEY_THEME] } ?: ThemeMode.System }
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    val mode: StateFlow<ThemeMode> = modeTersimpan
+        .map { it ?: ThemeMode.System }
         .stateIn(scope, SharingStarted.Eagerly, ThemeMode.System)
 
     fun setMode(mode: ThemeMode) {

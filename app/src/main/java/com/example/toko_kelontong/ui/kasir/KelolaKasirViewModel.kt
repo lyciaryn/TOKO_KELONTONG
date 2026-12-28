@@ -135,11 +135,11 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
     }
 
     /**
-     * Seperti prototype: aplikasi membuat password sementara sendiri (mis. "laris-4821"),
+     * Seperti prototype: aplikasi membuat password sementara sendiri (mis. "favr-4821"),
      * mengirimnya ke server, lalu menampilkannya supaya pemilik bisa memberikannya ke kasir.
      */
     fun resetPassword(kasir: Kasir) {
-        val password = buatPasswordSementara("laris")
+        val password = buatPasswordSementara("favr")
         proses {
             when (val result = repository.resetPassword(kasir.idPengguna, password, password)) {
                 is ApiResult.Success -> {
@@ -246,5 +246,5 @@ class KelolaKasirViewModel(private val repository: KasirRepository) : ViewModel(
     private fun namaDepan(kasir: Kasir) = kasir.nama.trim().substringBefore(' ')
 }
 
-/** Password sementara yang mudah dibacakan, mis. "laris-4821" (10 karakter, ada angkanya). */
+/** Password sementara yang mudah dibacakan, mis. "favr-4821" (9 karakter, ada angkanya). */
 fun buatPasswordSementara(awalan: String): String = "$awalan-${Random.nextInt(1000, 10000)}"

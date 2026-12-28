@@ -54,6 +54,8 @@ interface CatalogApi {
         @Query("page") page: Int,
         @Query("per_page") perPage: Int,
         @Query("urut") sort: String?,
+        @Query("status") status: String? = null,
+        @Query("ketersediaan") ketersediaan: String? = null,
     ): Response<ProductPage>
 
     @GET("produk/{id}")

@@ -54,7 +54,7 @@ class ProductPagingSourceTest {
     fun load_newestSort_sendsSortAndReportsTotal() = runTest {
         val api = FakeCatalogApi(Response.success(page(current = 1, last = 1, total = 18)))
         var total = 0
-        val source = ProductPagingSource(api, ProductFilter(), ProductSort.Newest) { total = it }
+        val source = ProductPagingSource(api, ProductFilter(), ProductSort.Newest) { total = it.total }
 
         source.load(PagingSource.LoadParams.Refresh(key = null, loadSize = 20, placeholdersEnabled = false))
 
@@ -93,6 +93,8 @@ class ProductPagingSourceTest {
             page: Int,
             perPage: Int,
             sort: String?,
+            status: String?,
+            ketersediaan: String?,
         ): Response<ProductPage> {
             lastSearch = search
             lastCategoryId = categoryId

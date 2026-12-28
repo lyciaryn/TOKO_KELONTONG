@@ -31,3 +31,7 @@ fun dayLabel(key: String, now: Calendar = Calendar.getInstance()): String {
             .getOrDefault(key)
     }
 }
+
+/** "7 Des 2026, 14.03" untuk kepala struk. */
+fun formatTanggalJam(iso: String): String =
+    parseWaktu(iso)?.let { SimpleDateFormat("d MMM yyyy, HH.mm", indonesia).format(it) } ?: iso

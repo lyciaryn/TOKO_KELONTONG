@@ -1,13 +1,11 @@
 package com.example.toko_kelontong.ui.components
 
+import com.example.toko_kelontong.ui.theme.tepiCahaya
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircleOutline
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +18,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
 /** Kotak keterangan berwarna kabut (mist) dengan ikon info, seperti di prototype. */
@@ -29,16 +28,16 @@ fun InfoBox(text: String, modifier: Modifier = Modifier) = InfoBox(AnnotatedStri
 
 @Composable
 fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().tepiCahaya(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         // Di tema gelap, warna kabut terlalu terang, jadi pakai warna "track" yang gelap.
         color = if (LocalDarkTheme.current) colors.track else colors.mist,
         contentColor = colors.ink,
     ) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(FavrIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -50,9 +49,9 @@ fun InfoBox(text: AnnotatedString, modifier: Modifier = Modifier) {
  */
 @Composable
 fun LimeNote(text: AnnotatedString, icon: ImageVector, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().tepiCahaya(MaterialTheme.shapes.medium),
         shape = MaterialTheme.shapes.medium,
         color = colors.accent,
         contentColor = colors.onLime,
@@ -70,7 +69,7 @@ fun LimeNote(text: AnnotatedString, icon: ImageVector, modifier: Modifier = Modi
  */
 @Composable
 fun Banner(text: String, isError: Boolean, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -83,7 +82,7 @@ fun Banner(text: String, isError: Boolean, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                if (isError) Icons.Outlined.ErrorOutline else Icons.Outlined.CheckCircleOutline,
+                if (isError) FavrIcons.Alert else FavrIcons.Check,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )

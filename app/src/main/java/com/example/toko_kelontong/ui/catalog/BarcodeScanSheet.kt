@@ -50,10 +50,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.toko_kelontong.ui.cashier.scanBarcode
 import com.example.toko_kelontong.ui.common.digitsOnly
-import com.example.toko_kelontong.ui.components.LarisSheet
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrSheet
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.SheetHeading
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun BarcodeScanSheet(onDismiss: () -> Unit, onDetected: (String) -> Unit) {
@@ -70,7 +70,7 @@ fun BarcodeScanSheet(onDismiss: () -> Unit, onDetected: (String) -> Unit) {
         }
     }
 
-    LarisSheet(onDismiss = onDismiss) {
+    FavrSheet(onDismiss = onDismiss) {
         SheetHeading("Scan barcode", "Arahkan kamera ke barcode di kemasan produk.")
         Viewfinder(
             onClick = {
@@ -83,7 +83,7 @@ fun BarcodeScanSheet(onDismiss: () -> Unit, onDetected: (String) -> Unit) {
             },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LarisTextField(
+            FavrTextField(
                 label = "Atau ketik kode barcode",
                 value = manualCode,
                 onValueChange = {
@@ -114,7 +114,7 @@ fun isProductBarcode(code: String): Boolean =
 
 @Composable
 private fun Viewfinder(onClick: () -> Unit) {
-    val lime = LarisTheme.colors.accent
+    val lime = FavrTheme.colors.accent
     val laserTop by rememberInfiniteTransition(label = "laser").animateFloat(
         initialValue = 40f,
         targetValue = 166f,

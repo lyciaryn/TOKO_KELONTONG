@@ -1,5 +1,6 @@
 package com.example.toko_kelontong.ui.report
 
+import com.example.toko_kelontong.ui.theme.tepiCahaya
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,24 +24,33 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 
 @Composable
 fun ReportCard(
     modifier: Modifier = Modifier,
-    color: Color = LarisTheme.colors.card,
+    color: Color = FavrTheme.colors.card,
     elevated: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(24.dp)
+    // Kartu putih bawaan jadi kaca; kartu berwarna (mis. lime) tetap padat dengan tepi cahaya.
+    val jadiKaca = elevated && color == FavrTheme.colors.card
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (elevated) Modifier.softShadow(shape) else Modifier),
+            .then(
+                when {
+                    jadiKaca -> Modifier.kaca(shape)
+                    elevated -> Modifier.softShadow(shape).tepiCahaya(shape)
+                    else -> Modifier.tepiCahaya(shape)
+                },
+            ),
         shape = shape,
-        color = color,
-        contentColor = LarisTheme.colors.ink,
+        color = if (jadiKaca) Color.Transparent else color,
+        contentColor = FavrTheme.colors.ink,
     ) {
         Column(Modifier.padding(16.dp), content = content)
     }
@@ -50,8 +60,8 @@ fun ReportCard(
 fun CardHeader(
     title: String,
     subtitle: String? = null,
-    titleColor: Color = LarisTheme.colors.ink,
-    subtitleColor: Color = LarisTheme.colors.ink2,
+    titleColor: Color = FavrTheme.colors.ink,
+    subtitleColor: Color = FavrTheme.colors.ink2,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -79,17 +89,17 @@ fun FileChip(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    iconColor: Color = LarisTheme.colors.sage,
+    iconColor: Color = FavrTheme.colors.sage,
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = RoundedCornerShape(18.dp)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .softShadow(shape),
+            .kaca(shape),
         shape = shape,
-        color = colors.card,
+        color = Color.Transparent,
         contentColor = colors.ink,
     ) {
         Row(

@@ -8,12 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,7 +29,7 @@ import com.example.toko_kelontong.data.model.ProfilToko
 import com.example.toko_kelontong.ui.components.DangerButton
 import com.example.toko_kelontong.ui.components.GhostButton
 import com.example.toko_kelontong.ui.components.InitialAvatar
-import com.example.toko_kelontong.ui.components.LarisSheet
+import com.example.toko_kelontong.ui.components.FavrSheet
 import com.example.toko_kelontong.ui.components.MenuGroup
 import com.example.toko_kelontong.ui.components.MenuRow
 import com.example.toko_kelontong.ui.components.PillTone
@@ -45,7 +40,8 @@ import com.example.toko_kelontong.ui.components.SheetHeading
 import com.example.toko_kelontong.ui.components.SheetIcon
 import com.example.toko_kelontong.ui.components.SquareIconButton
 import com.example.toko_kelontong.ui.components.StatusPill
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 /**
  * Layar Akun sesuai prototype: profil, kartu status toko, lalu menu Pengaturan dan Notifikasi.
@@ -76,7 +72,7 @@ fun AccountScreen(
             )
             MenuGroup {
                 MenuRow(
-                    icon = Icons.Outlined.Settings,
+                    icon = FavrIcons.Gear,
                     title = "Pengaturan",
                     subtitle = if (session.isPemilik) {
                         "Akun, toko, pembayaran, stok, kasir, notifikasi, tampilan"
@@ -86,7 +82,7 @@ fun AccountScreen(
                     onClick = onOpenPengaturan,
                 )
                 MenuRow(
-                    icon = Icons.Outlined.Notifications,
+                    icon = FavrIcons.Bell,
                     title = "Notifikasi",
                     subtitle = when (val n = state.belumDibaca) {
                         null -> "Pemberitahuan stok dan transaksi"
@@ -115,8 +111,8 @@ fun AccountScreen(
 /** Konfirmasi sebelum logout, seperti lembar "Keluar dari akun?" di prototype. */
 @Composable
 private fun LembarKeluar(onBatal: () -> Unit, onKeluar: () -> Unit) {
-    LarisSheet(onDismiss = onBatal) {
-        SheetIcon(Icons.AutoMirrored.Outlined.Logout)
+    FavrSheet(onDismiss = onBatal) {
+        SheetIcon(FavrIcons.Logout)
         SheetHeading("Keluar dari akun?", "Token sesi di perangkat ini akan dihapus.")
         SheetActions {
             GhostButton("Batal", onBatal, Modifier.weight(1f))
@@ -128,7 +124,7 @@ private fun LembarKeluar(onBatal: () -> Unit, onKeluar: () -> Unit) {
 /** Avatar besar, nama, email, dan label peran (pemilik: gelap dengan teks lime). */
 @Composable
 private fun Profil(session: Session) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         InitialAvatar(nama = session.nama.orEmpty(), toneKey = 2, size = 72.dp)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -145,7 +141,7 @@ private fun Profil(session: Session) {
 /** ".store-card": logo, nama, alamat, dan status buka/tutup toko. Pemilik bisa mengetuknya untuk ke Profil toko. */
 @Composable
 private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Boolean, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         onClick = onClick,
         enabled = bisaDibuka,
@@ -169,7 +165,7 @@ private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Bool
                             modifier = Modifier.matchParentSize(),
                         )
                     } else {
-                        Icon(Icons.Outlined.Storefront, contentDescription = null)
+                        Icon(FavrIcons.Store, contentDescription = null)
                     }
                 }
             }
@@ -185,17 +181,17 @@ private fun KartuToko(profil: ProfilToko?, keterangan: String?, bisaDibuka: Bool
                 }
                 Text(keterangan ?: "Memuat status toko...", style = MaterialTheme.typography.bodySmall)
             }
-            if (bisaDibuka) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
+            if (bisaDibuka) Icon(FavrIcons.ChevR, contentDescription = null)
         }
     }
 }
 
 /** Tombol lonceng di judul, dengan bulatan angka kalau ada notifikasi belum dibaca. */
 @Composable
-private fun LoncengNotifikasi(jumlah: Int, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+internal fun LoncengNotifikasi(jumlah: Int, onClick: () -> Unit) {
+    val colors = FavrTheme.colors
     Box {
-        SquareIconButton(Icons.Outlined.Notifications, "Notifikasi", onClick)
+        SquareIconButton(FavrIcons.Bell, "Notifikasi", onClick)
         if (jumlah > 0) {
             Surface(
                 modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp).size(22.dp),
@@ -213,4 +209,4 @@ private fun LoncengNotifikasi(jumlah: Int, onClick: () -> Unit) {
 
 @Composable
 private fun TombolKeluar(onClick: () -> Unit) =
-    DangerButton("Keluar", onClick, leadingIcon = Icons.AutoMirrored.Outlined.Logout)
+    DangerButton("Keluar", onClick, leadingIcon = FavrIcons.Logout)

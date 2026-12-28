@@ -21,7 +21,7 @@ private fun urbanist(weight: FontWeight) = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-private val LarisFontFamily = FontFamily(
+private val FavrFontFamily = FontFamily(
     listOf(
         FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold,
         FontWeight.Bold, FontWeight.ExtraBold, FontWeight.Black,
@@ -29,14 +29,14 @@ private val LarisFontFamily = FontFamily(
 )
 
 private fun style(size: Int, weight: FontWeight, lineHeight: Int, tracking: Double = 0.0) = TextStyle(
-    fontFamily = LarisFontFamily,
+    fontFamily = FavrFontFamily,
     fontSize = size.sp,
     fontWeight = weight,
     lineHeight = lineHeight.sp,
     letterSpacing = tracking.sp,
 )
 
-val LarisTypography = Typography(
+val FavrTypography = Typography(
     headlineLarge = style(30, FontWeight.ExtraBold, 34, -0.6),
     headlineMedium = style(26, FontWeight.ExtraBold, 31, -0.4),
     titleLarge = style(19, FontWeight.ExtraBold, 23),

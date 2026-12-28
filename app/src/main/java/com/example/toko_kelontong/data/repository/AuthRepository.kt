@@ -26,9 +26,10 @@ class AuthRepository(
         noHp: String,
         password: String,
         konfirmasi: String,
+        namaToko: String? = null,
     ): ApiResult<AuthData> {
         val result = safeApiCall {
-            api.register(RegisterRequest(nama, email, noHp.ifBlank { null }, password, konfirmasi))
+            api.register(RegisterRequest(nama, email, noHp.ifBlank { null }, password, konfirmasi, namaToko?.ifBlank { null }))
         }
         return saveIfSuccess(result)
     }

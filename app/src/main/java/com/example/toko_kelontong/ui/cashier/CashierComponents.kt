@@ -1,9 +1,21 @@
 package com.example.toko_kelontong.ui.cashier
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import com.example.toko_kelontong.ui.common.rememberKurangiGerak
+import com.example.toko_kelontong.ui.components.FavrPegas
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,10 +25,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,20 +35,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.toko_kelontong.data.model.Product
 import com.example.toko_kelontong.ui.common.formatQuantity
 import com.example.toko_kelontong.ui.common.formatRupiah
+import com.example.toko_kelontong.ui.components.AksiToast
 import com.example.toko_kelontong.ui.components.JenisToast
 import com.example.toko_kelontong.ui.components.LocalToast
 import com.example.toko_kelontong.ui.theme.Elevation
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -55,37 +69,10 @@ fun CashierEventEffect(viewModel: CashierViewModel, onSaved: () -> Unit = {}) {
                 is CashierEvent.Message ->
                     toast.tampilkan(event.text, if (event.isError) JenisToast.Error else JenisToast.Info)
                 CashierEvent.Saved -> currentOnSaved()
-            }
-        }
-    }
-}
-
-/** Indikator 3 langkah kasir. [current] bernilai 1..3. */
-@Composable
-fun StepIndicator(current: Int, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
-    val labels = listOf("1. Pilih produk", "2. Keranjang", "3. Bayar")
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = LarisDimens.screenPadding),
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.itemSpacing),
-    ) {
-        labels.forEachIndexed { index, label ->
-            val step = index + 1
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(MaterialTheme.shapes.extraSmall)
-                        .background(if (step <= current) colors.ink else colors.track),
-                )
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (step == current) colors.ink else colors.ink3,
-                    maxLines = 1,
+                is CashierEvent.Removed -> toast.tampilkan(
+                    "${event.item.namaProduk} dihapus dari keranjang",
+                    JenisToast.Info,
+                    AksiToast("Urungkan") { viewModel.undoRemove(event.item) },
                 )
             }
         }
@@ -105,14 +92,15 @@ fun ProductImage(
     toneKey: Int,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LarisTheme.colors
-    Box(
+    val colors = FavrTheme.colors
+    BoxWithConstraints(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .background(colors.tones[toneKey.mod(colors.tones.size)]),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Outlined.Inventory2, null, Modifier.size(28.dp), tint = colors.onAccent)
+        // Ikon mengikuti besar kotak, seperti ".thumb.sq" (38) dan ".thumb" (24) di prototype.
+        Icon(FavrIcons.Box, null, Modifier.size((maxWidth * 0.4f).coerceIn(22.dp, 38.dp)), tint = colors.onAccent)
         val url = realPhotoUrl(imageUrl)
         if (url != null) {
             AsyncImage(
@@ -125,98 +113,6 @@ fun ProductImage(
     }
 }
 
-@Composable
-fun ProductCard(
-    product: Product,
-    qtyInCart: Double,
-    locked: Boolean,
-    onAdd: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LarisTheme.colors
-    val shape = MaterialTheme.shapes.large
-    val outOfStock = product.stokHabis || product.stok <= 0
-    // Hitung dari keranjang terbaru agar label langsung berubah saat produk ditambah.
-    val available = (product.stok - qtyInCart).coerceAtLeast(0.0)
-    val allInCart = !outOfStock && available <= 0.0
-    val unit = product.satuan?.singkatan.orEmpty()
-
-    Surface(
-        onClick = onAdd,
-        modifier = modifier
-            .softShadow(shape)
-            .alpha(if (outOfStock || locked) 0.55f else 1f),
-        shape = shape,
-        color = colors.card,
-    ) {
-        Column(Modifier.padding(10.dp)) {
-            Box {
-                ProductImage(
-                    imageUrl = product.gambar,
-                    toneKey = product.category?.id ?: 0,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1.25f),
-                )
-                if (qtyInCart > 0) {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp),
-                        shape = MaterialTheme.shapes.small,
-                        color = colors.card,
-                        contentColor = colors.ink,
-                    ) {
-                        Text(
-                            formatQuantity(qtyInCart),
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                product.nama,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Text(formatRupiah(product.hargaJual), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        text = when {
-                            outOfStock -> "Stok habis"
-                            allInCart -> "Semua sudah di keranjang"
-                            else -> "Tersedia ${formatQuantity(available)} $unit"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = when {
-                            outOfStock -> colors.danger
-                            product.stokMenipis -> colors.onLime
-                            else -> colors.ink3
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Box(
-                    Modifier
-                        .size(36.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .background(colors.accent),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.Add, "Tambah ${product.nama}", Modifier.size(20.dp), tint = colors.onAccent)
-                }
-            }
-        }
-    }
-}
-
 /** Bar gelap di atas navbar yang merangkum isi keranjang. */
 @Composable
 fun CartBar(
@@ -225,54 +121,80 @@ fun CartBar(
     total: Double,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Posisi tengah kotak jumlah (koordinat root), tujuan animasi "terbang ke keranjang". */
+    onPosisiJumlah: (Offset) -> Unit = {},
+    /** Naik setiap ada produk yang mendarat, untuk memantulkan kotak jumlah. */
+    pantul: Int = 0,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val shape = MaterialTheme.shapes.extraLarge
+    val kurangiGerak = rememberKurangiGerak()
+    val skala = remember { Animatable(1f) }
+    val putar = remember { Animatable(0f) }
+    LaunchedEffect(pantul) {
+        if (pantul > 0 && !kurangiGerak) {
+            launch { skala.animateTo(1.28f, tween(150)); skala.animateTo(1f, tween(230, easing = FavrPegas)) }
+            putar.animateTo(-6f, tween(150)); putar.animateTo(0f, tween(230, easing = FavrPegas))
+        }
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .softShadow(shape, Elevation.Floating)
             .clip(shape)
-            .background(colors.ink)
-            .padding(10.dp),
+            .background(colors.hero)
+            .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LarisDimens.sectionSpacing),
+        horizontalArrangement = Arrangement.spacedBy(FavrDimens.sectionSpacing),
     ) {
         Box(
             Modifier
-                .size(48.dp)
+                .onGloballyPositioned {
+                    val p = it.positionInRoot()
+                    onPosisiJumlah(Offset(p.x + it.size.width / 2f, p.y + it.size.height / 2f))
+                }
+                .graphicsLayer {
+                    scaleX = skala.value
+                    scaleY = skala.value
+                    rotationZ = putar.value
+                }
+                .size(42.dp)
                 .clip(MaterialTheme.shapes.medium)
                 .background(colors.accent),
             contentAlignment = Alignment.Center,
         ) {
-            Text(formatQuantity(itemCount), style = MaterialTheme.typography.titleLarge, color = colors.onAccent)
+            Text(formatQuantity(itemCount), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black, fontSize = 16.sp), color = colors.onAccent)
         }
         Column(Modifier.weight(1f)) {
             Text(
                 "$productCount produk di keranjang",
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.paper.copy(alpha = 0.7f),
+                color = HeroTeks.copy(alpha = 0.6f),
             )
-            Text(formatRupiah(total), style = MaterialTheme.typography.titleLarge, color = colors.paper)
+            Text(formatRupiah(total), style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp), color = HeroTeks)
         }
         Row(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.medium)
-                .background(colors.paper)
+                .background(HeroTeks.copy(alpha = 0.1f))
                 .clickable(onClick = onNext)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(start = 16.dp, end = 12.dp, top = 13.dp, bottom = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Lanjut", style = MaterialTheme.typography.labelLarge, color = colors.ink)
-            Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = colors.ink)
+            Text("Lanjut", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = HeroTeks)
+            Icon(FavrIcons.ChevR, null, Modifier.size(17.dp), tint = HeroTeks)
         }
     }
 }
 
+/** Teks di atas kartu gelap (hero-fg), sama di tema terang dan gelap. */
+private val HeroTeks = androidx.compose.ui.graphics.Color(0xFFF6F5FA)
+
 /** Satu baris label-nilai di kartu ringkasan/struk. */
 @Composable
 fun SummaryRow(label: String, value: String, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = colors.ink3)
         Text(value, style = MaterialTheme.typography.bodySmall, color = colors.ink)
@@ -286,9 +208,9 @@ fun CashierCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .softShadow(shape),
+            .kaca(shape),
         shape = shape,
-        color = LarisTheme.colors.card,
+        color = Color.Transparent,
     ) {
         Box(Modifier.padding(16.dp)) { content() }
     }

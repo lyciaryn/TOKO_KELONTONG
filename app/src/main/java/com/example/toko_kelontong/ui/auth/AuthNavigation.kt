@@ -39,6 +39,7 @@ fun NavGraphBuilder.authGraph(container: AppContainer, navController: NavHostCon
     composable(Routes.REGISTER) {
         val viewModel = appViewModel { AuthViewModel(container.authRepository) }
         val toast = LocalToast.current
+        val gelap = LocalDarkTheme.current
         RegisterScreen(
             viewModel = viewModel,
             onSuccess = { pengguna ->
@@ -46,6 +47,9 @@ fun NavGraphBuilder.authGraph(container: AppContainer, navController: NavHostCon
                 openHome()
             },
             onBackToLogin = { navController.popBackStack() },
+            onGantiTema = {
+                container.themeManager.setMode(if (gelap) ThemeMode.Light else ThemeMode.Dark)
+            },
         )
     }
 }

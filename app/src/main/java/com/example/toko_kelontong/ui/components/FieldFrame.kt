@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,8 +26,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 
 @Composable
 fun FieldFrame(
@@ -40,7 +38,7 @@ fun FieldFrame(
     labelAction: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         if (label != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -58,7 +56,7 @@ fun FieldFrame(
 
 @Composable
 fun FieldLink(text: String, onClick: () -> Unit, icon: ImageVector? = null, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
@@ -85,13 +83,13 @@ fun FieldLink(text: String, onClick: () -> Unit, icon: ImageVector? = null, modi
 
 @Composable
 fun FieldError(message: String, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(
         modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
+        Icon(FavrIcons.Alert, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
         Text(message, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold), color = colors.danger)
     }
 }
@@ -106,7 +104,7 @@ fun PickerBox(
     hasError: Boolean = false,
     enabled: Boolean = true,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Surface(
         onClick = onClick,
         enabled = enabled,

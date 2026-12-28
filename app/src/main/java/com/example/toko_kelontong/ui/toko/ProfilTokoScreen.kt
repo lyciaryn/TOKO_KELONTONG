@@ -15,12 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.toko_kelontong.ui.account.Bagian
@@ -44,7 +41,7 @@ import com.example.toko_kelontong.ui.common.UiState
 import com.example.toko_kelontong.ui.common.rememberImagePicker
 import com.example.toko_kelontong.ui.components.ErrorState
 import com.example.toko_kelontong.ui.components.FieldLink
-import com.example.toko_kelontong.ui.components.LarisTextField
+import com.example.toko_kelontong.ui.components.FavrTextField
 import com.example.toko_kelontong.ui.components.MenuGroup
 import com.example.toko_kelontong.ui.components.MenuRow
 import com.example.toko_kelontong.ui.components.PillTone
@@ -54,8 +51,9 @@ import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
 import com.example.toko_kelontong.ui.theme.LocalDarkTheme
 
 /**
@@ -70,6 +68,7 @@ fun ProfilTokoScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectFormEvents(viewModel.events)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.muatRingkasanJam() }
 
     ScreenLayout(
         title = "Profil toko",
@@ -102,15 +101,15 @@ private fun ColumnScope.IsiForm(
         HeroToko(state, onPilihLogo = pilihLogo, onHapusLogo = viewModel::hapusLogo)
 
         Bagian("Profil toko") {
-            LarisTextField(
+            FavrTextField(
                 "Nama toko", state.nama, viewModel::ubahNama,
                 error = state.namaError, placeholder = "mis. Toko Berkah Sari",
             )
-            LarisTextField(
+            FavrTextField(
                 "Alamat", state.alamat, viewModel::ubahAlamat,
                 error = state.alamatError, placeholder = "Jalan, nomor, kota",
             )
-            LarisTextField(
+            FavrTextField(
                 "Nomor WhatsApp toko", state.noWhatsapp, viewModel::ubahNoWhatsapp,
                 error = state.noWhatsappError,
                 placeholder = "08xx-xxxx-xxxx",
@@ -121,7 +120,7 @@ private fun ColumnScope.IsiForm(
 
         Bagian("Jam operasional") {
             MenuGroup {
-                MenuRow(Icons.Outlined.Schedule, "Atur jadwal mingguan", "Jadwal buka per hari", onOpenJamOperasional)
+                MenuRow(FavrIcons.Clock, "Atur jadwal mingguan", state.ringkasanJam ?: "Jadwal buka per hari", onOpenJamOperasional)
             }
         }
     }
@@ -130,17 +129,17 @@ private fun ColumnScope.IsiForm(
         text = if (state.menyimpan) "Menyimpan..." else "Simpan profil toko",
         onClick = viewModel::simpan,
         enabled = !state.menyimpan,
-        leadingIcon = if (state.menyimpan) null else Icons.Outlined.Check,
+        leadingIcon = if (state.menyimpan) null else FavrIcons.Check,
         modifier = Modifier
             .navigationBarsPadding()
-            .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp),
+            .padding(horizontal = FavrDimens.screenPadding, vertical = 12.dp),
     )
 }
 
 /** ".store-hero": kotak logo (ketuk untuk ganti), nama toko yang ikut berubah saat diketik, dan status. */
 @Composable
 private fun HeroToko(state: ProfilTokoUiState, onPilihLogo: () -> Unit, onHapusLogo: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             KotakLogo(state.logo.model, onPilihLogo)
@@ -156,7 +155,7 @@ private fun HeroToko(state: ProfilTokoUiState, onPilihLogo: () -> Unit, onHapusL
                     StatusPill(it.keterangan, if (it.buka) PillTone.Positive else PillTone.Neutral)
                 }
                 if (state.logo.model != null) {
-                    FieldLink("Hapus logo", onHapusLogo, icon = Icons.Outlined.Delete)
+                    FieldLink("Hapus logo", onHapusLogo, icon = FavrIcons.Trash)
                 }
             }
         }
@@ -169,7 +168,7 @@ private fun HeroToko(state: ProfilTokoUiState, onPilihLogo: () -> Unit, onHapusL
 /** ".logo-up": kotak gelap 76dp berisi logo atau ikon toko, dengan lencana kamera lime di pojok. */
 @Composable
 private fun KotakLogo(model: Any?, onClick: () -> Unit) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val bentuk = RoundedCornerShape(24.dp)
     // Sama dengan kotak di lembar Tentang: hitam di tema terang, abu gelap di tema gelap.
     val latar = if (LocalDarkTheme.current) colors.track else colors.primary
@@ -189,7 +188,7 @@ private fun KotakLogo(model: Any?, onClick: () -> Unit) {
                 modifier = Modifier.matchParentSize(),
             )
         } else {
-            Icon(Icons.Outlined.Storefront, contentDescription = null, tint = colors.accent, modifier = Modifier.size(30.dp))
+            Icon(FavrIcons.Store, contentDescription = null, tint = colors.accent, modifier = Modifier.size(30.dp))
         }
         Box(
             Modifier
@@ -200,7 +199,7 @@ private fun KotakLogo(model: Any?, onClick: () -> Unit) {
                 .background(colors.accent),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.PhotoCamera, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(14.dp))
+            Icon(FavrIcons.Camera, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(14.dp))
         }
     }
 }

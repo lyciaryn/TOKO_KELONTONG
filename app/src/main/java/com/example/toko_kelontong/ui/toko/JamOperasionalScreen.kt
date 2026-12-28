@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -56,8 +55,10 @@ import com.example.toko_kelontong.ui.components.ScreenScrollColumn
 import com.example.toko_kelontong.ui.components.SkeletonBlock
 import com.example.toko_kelontong.ui.components.StatusPill
 import com.example.toko_kelontong.ui.components.rememberSkeletonColor
-import com.example.toko_kelontong.ui.theme.LarisDimens
-import com.example.toko_kelontong.ui.theme.LarisTheme
+import com.example.toko_kelontong.ui.theme.FavrDimens
+import com.example.toko_kelontong.ui.theme.FavrIcons
+import com.example.toko_kelontong.ui.theme.FavrTheme
+import com.example.toko_kelontong.ui.theme.kaca
 import com.example.toko_kelontong.ui.theme.softShadow
 import java.util.Calendar
 
@@ -81,7 +82,7 @@ fun JamOperasionalScreen(viewModel: JamOperasionalViewModel, onBack: () -> Unit)
 
 @Composable
 private fun ColumnScope.IsiJadwal(state: JamOperasionalUiState, viewModel: JamOperasionalViewModel) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     val toast = LocalToast.current
     val hariIni = remember { (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1 }
     val jumlahBuka = state.jadwal.count { it.buka }
@@ -110,9 +111,9 @@ private fun ColumnScope.IsiJadwal(state: JamOperasionalUiState, viewModel: JamOp
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth().softShadow(MaterialTheme.shapes.large),
+            modifier = Modifier.fillMaxWidth().kaca(MaterialTheme.shapes.large),
             shape = MaterialTheme.shapes.large,
-            color = colors.card,
+            color = Color.Transparent,
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 2.dp)) {
                 state.jadwal.forEachIndexed { i, h ->
@@ -147,10 +148,10 @@ private fun ColumnScope.IsiJadwal(state: JamOperasionalUiState, viewModel: JamOp
         text = if (state.menyimpan) "Menyimpan..." else "Simpan jam operasional",
         onClick = viewModel::simpan,
         enabled = !state.menyimpan,
-        leadingIcon = if (state.menyimpan) null else Icons.Outlined.Check,
+        leadingIcon = if (state.menyimpan) null else FavrIcons.Check,
         modifier = Modifier
             .navigationBarsPadding()
-            .padding(horizontal = LarisDimens.screenPadding, vertical = 12.dp),
+            .padding(horizontal = FavrDimens.screenPadding, vertical = 12.dp),
     )
 }
 
@@ -165,7 +166,7 @@ private fun BarisHari(
     onJamTutup: (String) -> Unit,
     onSalin: () -> Unit,
 ) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Column(Modifier.padding(vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier
@@ -211,7 +212,7 @@ private fun BarisHari(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KolomJam(jam: String?, label: String, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     var buka by remember { mutableStateOf(false) }
 
     Surface(
@@ -249,9 +250,9 @@ private fun KolomJam(jam: String?, label: String, onPilih: (String) -> Unit, mod
 
 @Composable
 private fun PesanError(pesan: String) {
-    val colors = LarisTheme.colors
+    val colors = FavrTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
+        Icon(FavrIcons.Alert, contentDescription = null, tint = colors.danger, modifier = Modifier.size(14.dp))
         Text(pesan, style = MaterialTheme.typography.bodySmall, color = colors.danger)
     }
 }

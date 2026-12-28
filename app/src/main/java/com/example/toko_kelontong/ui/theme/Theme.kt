@@ -12,12 +12,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 val LocalDarkTheme = staticCompositionLocalOf { false }
 
-object LarisTheme {
-    val colors: LarisColors
-        @Composable @ReadOnlyComposable get() = LocalLarisColors.current
+object FavrTheme {
+    val colors: FavrColors
+        @Composable @ReadOnlyComposable get() = LocalFavrColors.current
 }
 
-private fun LarisColors.toColorScheme(base: ColorScheme): ColorScheme = base.copy(
+private fun FavrColors.toColorScheme(base: ColorScheme): ColorScheme = base.copy(
     primary = primary,
     onPrimary = paper,
     primaryContainer = accent,
@@ -49,17 +49,17 @@ fun TokoKelontongTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val colors = if (darkTheme) DarkLarisColors else LightLarisColors
+    val colors = if (darkTheme) DarkFavrColors else LightFavrColors
     val baseScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
 
     CompositionLocalProvider(
-        LocalLarisColors provides colors,
+        LocalFavrColors provides colors,
         LocalDarkTheme provides darkTheme,
     ) {
         MaterialTheme(
             colorScheme = colors.toColorScheme(baseScheme),
-            typography = LarisTypography,
-            shapes = LarisShapes,
+            typography = FavrTypography,
+            shapes = FavrShapes,
             content = content,
         )
     }
